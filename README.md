@@ -20,7 +20,9 @@ npm run preview    # посмотреть собранный dist/
 SITE_URL=https://ваш-домен.com/ npm run build
 ```
 
-Папку `dist/` можно загрузить на любой статический хостинг. Cloudflare Pages и Netlify умеют сами собирать сайт из приватного репозитория: команда сборки `npm run build`, папка `dist`.
+Сайт сам публикуется на GitHub Pages после каждого изменения в ветке main: https://valtar1999.github.io/foundation-terminal/ (настройка — `.github/workflows/deploy.yml`).
+
+Папку `dist/` также можно загрузить на любой статический хостинг. Cloudflare Pages и Netlify умеют сами собирать сайт из приватного репозитория: команда сборки `npm run build`, папка `dist`.
 
 ## Структура
 
