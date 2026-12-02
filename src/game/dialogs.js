@@ -1,0 +1,114 @@
+// Диалоги: допросы объектов и задания смены.
+// Структура (узлы, переходы, условия, таймеры) — в story.js (D.dialogs); тексты — в языковых файлах (L().dialogs).
+// Узел: { opts: [ид вариантов], timer: секунд, timeout: узел, end: 'ok'|'fail', set: флаг }
+// Вариант: { go: узел, need: флаг, not: флаг, min: уровень, set: флаг }
+import { S, save, flag, setFlag } from '../core/state.js';
+import { D, L, M, fmt, ALIAS, cmdName } from '../core/i18n.js';
+import { CH, pastOk } from '../core/chapters.js';
+import { has } from '../core/util.js';
+import { sfx } from '../audio/sound.js';
+import { line, lines, call, bar, push, rule } from '../ui/output.js';
+import { hud, renderChips, setGoal } from '../ui/hud.js';
+
+const dlgVisible = id => { const d = D.dialogs[id]; return (d.only ? S.ch === (d.ch || 1) : S.ch >= (d.ch || 1)) && pastOk(d); };
+export const dlgOk = id => S.level >= (D.dialogs[id].min || 1) && (!D.dialogs[id].need || flag(D.dialogs[id].need)) && !(D.dialogs[id].noAfterEnd && S.ending);
+export const dlgList = kind => Object.keys(D.dialogs).filter(id => D.dialogs[id].kind === kind && L().dialogs[id] && dlgVisible(id));
+
+function listDialogs(kind) {
+  const ids = dlgList(kind);
+  line(M(kind === 'task' ? 'tasksHead' : 'intHead'));
+  ids.forEach((id, i) => {
+    const d = D.dialogs[id], t = L().dialogs[id];
+    const st = d.noAfterEnd && S.ending ? '<span class="dim">' + M('dlgGone') + '</span>'
+      : !dlgOk(id) ? '<span class="al">' + M('needShort', { n: d.min || 1 }) + '</span>'
+      : flag('done_' + id) ? '<span class="ok">' + M('done') + '</span>'
+      : '<span class="dim">' + M('notDone') + '</span>';
+    const title = (i + 1) + '. ' + t.title;
+    line('  ' + (dlgOk(id) ? '<span class="cmd" data-c="' + cmdName(kind === 'task' ? 'task' : 'interview') + ' ' + (i + 1) + '">' + title + '</span>' : title) + ' · ' + st);
+  });
+  line(M(kind === 'task' ? 'tasksHow' : 'intHow'), 'dim');
+}
+
+export function startDialog(kind, arg) {
+  const ids = dlgList(kind);
+  if (!arg) return listDialogs(kind);
+  // «допрос 2» — по номеру в списке; «допрос 49» / «допрос 049» — по номеру объекта
+  const obj = /^\d{1,3}$/.test(arg) ? arg.padStart(3, '0') : arg;
+  const id = ids.find(x => D.dialogs[x].obj === obj || (D.dialogs[x].alias || []).includes(arg))
+    || (/^\d{1,2}$/.test(arg) && +arg >= 1 && +arg <= ids.length ? ids[+arg - 1] : ids.find(x => x === arg));
+  if (!id) { line(M('dlgNone'), 'dim'); return; }
+  if (D.dialogs[id].noAfterEnd && S.ending) { line(M('dlgGone'), 'dim'); return; }
+  if (!dlgOk(id)) { sfx.denied(); line(M('dlgLocked', { n: D.dialogs[id].min || 1 }), 'al'); return; }
+  S.dlg = { id, node: null, seq: 0, timer: null }; hud();
+  if (D.dialogs[id].kind === 'interview') bar(L().dialogs[id].connect || M('intConnect'), 1100);
+  rule();
+  line('<span class="hd">' + L().dialogs[id].title + '</span>');
+  goNode('start');
+}
+
+function goNode(name) {
+  const g = S.dlg; if (!g) return;
+  const n = D.dialogs[g.id].nodes[name], t = L().dialogs[g.id];
+  g.node = name; g.seq++; clearTimeout(g.timer);
+  lines((t.nodes[name] || []).map(l => fmt(l)));
+  if (n.set) call(() => setFlag(n.set));
+  if (n.end) { call(() => endDialog(n.end)); return; }
+  call(showOpts);
+}
+
+// варианты ответа, доступные сейчас (с учётом флагов и допуска)
+export const optsOf = () => {
+  const g = S.dlg, d = D.dialogs[g.id];
+  return d.nodes[g.node].opts.filter(o => { const x = d.opts[o]; return (!x.need || flag(x.need)) && (!x.not || !flag(x.not)) && S.level >= (x.min || 0); });
+};
+
+function showOpts() {
+  const g = S.dlg; if (!g) return;
+  const t = L().dialogs[g.id], n = D.dialogs[g.id].nodes[g.node];
+  optsOf().forEach((o, i) => line('  <span class="cmd opt" data-c="' + (i + 1) + '">' + (i + 1) + '. ' + t.opts[o] + '</span>'));
+  line('  <span class="cmd opt" data-c="0">0. ' + M('dlgLeave') + '</span>', 'dim');
+  renderChips(); setGoal();
+  if (n.timer) {
+    line(M('dlgTimer', { s: n.timer }), 'al');
+    const seq = g.seq;
+    call(() => {
+      g.timer = setTimeout(() => {
+        if (S.dlg === g && g.seq === seq) {
+          g.seq++; g.lockUntil = performance.now() + 1200;
+          push({ t: 'c', fn: () => { line(M('dlgTimeout'), 'al'); goNode(n.timeout); } });
+        }
+      }, n.timer * 1000);
+    });
+  }
+}
+
+export function answer(c) {
+  const g = S.dlg; if (!g || g.node === null) return;
+  // ответ, набранный в момент истечения таймера, не должен попасть в следующий узел
+  if (g.lockUntil && performance.now() < g.lockUntil) { line(M('dlgLate'), 'dim'); return; }
+  const w = c.trim().toLowerCase();
+  if (w === '0' || has(ALIAS, w) && (ALIAS[w] === 'exit' || ALIAS[w] === 'end')) return endDialog('quit');
+  const list = optsOf(), k = parseInt(w, 10);
+  if (!(k >= 1 && k <= list.length)) { line(M('dlgPick', { n: list.length }), 'dim'); return; }
+  const o = D.dialogs[g.id].opts[list[k - 1]];
+  clearTimeout(g.timer); g.seq++;
+  if (o.set) setFlag(o.set);
+  goNode(o.go);
+}
+
+// kind: 'ok' | 'fail' | 'quit' | null (тихий выход при сбросе терминала)
+export function endDialog(kind) {
+  const g = S.dlg; if (!g) return;
+  clearTimeout(g.timer); S.dlg = null; hud();
+  if (kind === null) return;
+  const d = D.dialogs[g.id];
+  if (kind === 'ok') {
+    setFlag('done_' + g.id); sfx.granted();
+    line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
+    // задание, которое открывает финальный выбор главы
+    if (d.onOk === 'choice' && !S.choice) { S.choice = true; save(); hud(); rule(); lines((CH().events.final || []).map(l => fmt(l))); return; }
+  } else if (kind === 'fail') {
+    sfx.denied(); line(M(d.kind === 'task' ? 'taskFail' : 'intFail', { n: dlgList(d.kind).indexOf(g.id) + 1 }), 'al');
+  } else line(M('dlgQuit'), 'dim');
+  rule();
+}

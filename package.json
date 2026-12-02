@@ -1,0 +1,22 @@
+{
+  "name": "foundation-terminal",
+  "version": "1.0.0",
+  "description": "Foundation Terminal — interactive SCP horror story in an old Site-19 CRT terminal (EN/RU)",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/run.cjs"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1"
+  },
+  "private": true,
+  "type": "module"
+}

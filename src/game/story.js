@@ -1,0 +1,100 @@
+// Сюжет: коды допуска, сюжетные сцены, прорыв 682, концовки, переход между главами, подсказки.
+import { S, rt, save, flag } from '../core/state.js';
+import { D, L, M, fmt } from '../core/i18n.js';
+import { DC, CH, hasCode, codeOk, lastCh, avail, pastOk } from '../core/chapters.js';
+import { sfx } from '../audio/sound.js';
+import { flicker } from '../audio/ambient.js';
+import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
+import { hud } from '../ui/hud.js';
+
+export function raise(code) {
+  const want = S.level + 1;
+  if (!code) { line(M('needCode'), 'dim'); return; }
+  if (!hasCode(want)) { line(M('noLevel'), 'dim'); return; }
+  if (!codeOk(want, code)) { sfx.denied(); line(M('badCode'), 'al'); return; }
+  S.level = want; if (want === DC().maxLevel && !DC().choiceByTask) S.choice = true;
+  save(); // состояние меняется сразу и не зависит от вывода на экран
+  bar(M('checking'), 900);
+  call(() => { hud(); sfx.granted(); if (want > 3) document.body.classList.remove('breach'); });
+  line(M('granted', { n: want }), 'ok');
+  const ev = CH().events[want] || [];
+  if (want === 3 && S.ch === 1) { pause(1400); call(breach); call(() => markSeen(3)); return; }
+  if (ev.length) { pause(1200); call(flicker); lines(ev.map(l => fmt(l))); }
+  call(() => markSeen(want));
+  if (avail(CH().mail).some(m => m.min === want)) line(M('newMail'), 'dim');
+}
+
+export function markSeen(n) { if (S.seen < n) { S.seen = n; save(); } }
+
+// после перезагрузки: недосмотренная сюжетная сцена повторяется (без сирены), решение по 079 — напоминается
+export function replayMissed() {
+  if (S.seen < S.level && CH().events[S.level]) { pause(600); lines(CH().events[S.level].map(l => fmt(l))); call(() => markSeen(S.level)); }
+  else if (S.choice && !S.ending && S.ch > 1 && CH().events.final) { pause(600); lines(CH().events.final.map(l => fmt(l))); }
+  else if (S.choice && !S.ending) line(CH().pending || M('pending'));
+}
+
+// уровень 3 главы 1: прорыв 682, затем голос 079 с подсказкой к следующему коду
+function breach() {
+  if (S.breach) return; S.breach = true;
+  document.body.classList.add('breach'); sfx.alarm();
+  lines(L().events.alarm, 'al');
+  pause(1800);
+  call(flicker);
+  lines(L().events[3].map(l => fmt(l)));
+  call(() => { sfx.stopAlarm(); document.body.classList.remove('breach'); });
+  line(M('newMail'), 'dim');
+}
+
+// финал главы: выбор концовки
+export function decide(kind) {
+  const dc = DC(), opt = (dc.choiceNeed || {})[kind];
+  if (!S.choice || !(dc.choices || []).includes(kind)) { line(CH().noChoice || M('noChoice'), 'dim'); return; }
+  if (S.ending) { line(endedMsg()); return; }
+  if (opt && !flag(opt)) { line(CH().choiceLocked[kind], 'dim'); return; } // концовка закрыта, пока не сделано нужное
+  const e = CH().endings[kind], fx = (D.endFx || {})[kind] || {};
+  S.ending = kind; save(); hud();
+  bar(e.bar, fx.long ? 2600 : 2200);
+  if (fx.alarm) { call(() => { flicker(); sfx.alarm(); document.body.classList.add('breach'); }); pause(900); }
+  else call(() => sfx.granted());
+  // строки концовки могут зависеть от прошлых выборов: { past: {1:'release'}, flag: 'x', html } — показываются при совпадении
+  lines(e.lines.filter(l => typeof l === 'string' || pastOk(l)).map(l => fmt(typeof l === 'string' ? l : l.html)));
+  if (fx.alarm) call(() => { sfx.stopAlarm(); document.body.classList.remove('breach'); });
+  line(endedMsg());
+}
+
+export function endedMsg() {
+  const name = CH().endings[S.ending] ? CH().endings[S.ending].name : '';
+  return S.ch < lastCh() ? fmt(M('endedNext', { ch: S.ch, ending: name, next: S.ch + 1 })) : fmt(M('ended', { ch: S.ch, ending: name }));
+}
+
+// переход к следующей главе: начало зависит от концовки предыдущей
+export function nextChapter() {
+  if (!S.ending) { line(M('chNotYet', { ch: S.ch }), 'dim'); return; }
+  if (S.ch >= lastCh()) { line(M('chLast'), 'dim'); return; }
+  S.past[S.ch] = S.ending; S.ch++; rt.hintStep = { at: null, n: 0 };
+  const dc = DC(); S.level = dc.start; S.seen = dc.start; S.choice = false; S.ending = null; save();
+  clearScreen();
+  call(() => { hud(); flicker(); });
+  bar(M('chLoad', { ch: S.ch }), 1800);
+  line('<span class="hd">' + CH().title + '</span>');
+  line('');
+  const intro = CH().intro, prev = S.past[S.ch - 1];
+  lines((intro[prev] || intro.any || []).map(l => fmt(l)));
+  if (avail(CH().mail).some(m => (m.min || 0) <= S.level)) line(M('newMail'), 'dim');
+}
+
+// подсказки: каждый повторный вызов на том же этапе — ступенью яснее
+export function hint() {
+  const H = CH().hints;
+  const at = S.ending ? (S.ch === 1 && !S.secret ? 'done' : null) : (S.choice && H.choice ? 'choice' : S.level);
+  if (!at || !H[at]) { line(S.ending ? endedMsg() : M('noHint'), 'dim'); return; }
+  const hk = S.ch + ':' + at;
+  if (rt.hintStep.at !== hk) rt.hintStep = { at: hk, n: 0 };
+  const list = H[at], i = Math.min(rt.hintStep.n, list.length - 1); rt.hintStep.n++;
+  line('<span class="dim">[' + (i + 1) + '/' + list.length + ']</span> ' + list[i]);
+}
+
+// голос 079 отвечает по-разному в зависимости от того, как далеко зашёл игрок
+export const tier = (arr, cuts) => arr[Math.min(arr.length - 1, cuts.filter(c => S.level >= c).length)];
+const gone079 = () => S.ch === 1 ? S.ending : S.past[1] === 'isolate' ? 'isolate' : null;
+export const voice = arr => lines((gone079() ? L().secret.gone[gone079()] : S.ch > 1 && arr !== L().secret.sudo ? L().secret.outside : arr).map(l => fmt(l)));
