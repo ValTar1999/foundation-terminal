@@ -172,3 +172,15 @@ body.site17 .send:hover{background:#1d3150}
 body.site17 .chips button{color:#d6e4f5;background:#0b1220}
 body.site17 footer{color:#7a8ba3;border-top-color:#1a2638}
 body.site17 footer a{color:#a9c2e0}
+/* Зона-17: всё, что было зелёным вне экрана, тоже переходит в холодный тон */
+body.site17 .room{background:radial-gradient(ellipse 80% 55% at 50% 30%,#0f1828 0%,#070a10 55%,var(--room) 100%)}
+body.site17 #out .cmd,body.site17 #out .typed,body.site17 .clr b{color:#eef4ff}
+body.site17 .lamp.pwr{background:#9cc4ff;box-shadow:0 0 8px #9cc4ff}
+body.site17 .lamp,body.site17 .lvl i{background:#2c3340}
+body.site17 .lvl i.on{background:var(--ph)}
+body.site17 form{background:#070b12}
+body.site17 #in::placeholder{color:#5a7194}
+body.site17 .send:hover{background:#1d2f4b}
+body.site17 .chips button{color:#dbe6f5;background:#0b111c}
+body.site17 footer{color:#7a8aa3;border-top-color:#1a2333}
+body.site17 .screen::before{background:radial-gradient(ellipse at center,rgba(215,230,255,.9),rgba(160,190,240,.35) 40%,rgba(160,190,240,.06) 75%,transparent 90%)}
