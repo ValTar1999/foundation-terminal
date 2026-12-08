@@ -184,3 +184,4 @@ body.site17 .send:hover{background:#1d2f4b}
 body.site17 .chips button{color:#dbe6f5;background:#0b111c}
 body.site17 footer{color:#7a8aa3;border-top-color:#1a2333}
 body.site17 .screen::before{background:radial-gradient(ellipse at center,rgba(215,230,255,.9),rgba(160,190,240,.35) 40%,rgba(160,190,240,.06) 75%,transparent 90%)}
+body.site17 .chips button.main{background:var(--ph);border-color:var(--ph);color:#06101f}
