@@ -6,8 +6,9 @@ Attribution-ShareAlike 3.0: https://creativecommons.org/licenses/by-sa/3.0/
 Authors of each original article are listed on the site (command: credits / лицензии).
 
 Sounds:
-- sfx/key*, up*, space*, enter*, back* — from bucklespring by Ico Doornekamp,
-  GPL-2.0: https://github.com/zevv/bucklespring
+- sfx/key*, space, enter, back — "Keyboard Soundpack #1" by unicaegames (Cherry KC 1000),
+  CC0 1.0: https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes
+  (trimmed and level-matched for this project).
 - sfx/granted, denied, alarm, load, boot, tick* — from Space Station 13 (tgstation),
   CC BY-SA 3.0: https://github.com/tgstation/tgstation ; processed for this project,
   shared under the same license.

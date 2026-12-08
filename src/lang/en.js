@@ -27,7 +27,7 @@ export default {
     needLevel: 'Clearance {n} required',
     classified: 'classified',
     footer: 'Object files are retellings of SCP Wiki articles under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Each file credits its original author; for the full list, type <span class="cmd">credits</span>. ' +
-      'IBM Model M keyboard sounds from <a href="https://github.com/zevv/bucklespring">bucklespring</a> (Ico Doornekamp), <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GPL-2.0</a>. ' +
+      'Cherry KC 1000 keyboard sounds by <a href="https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes">unicaegames</a>, CC0. ' +
       'Lock, denial, alarm, loading, power-on and text-printing sounds — "boltsup", "buzz-two", "engine_alert1", "computer_mid1", "generator_start/mid1" and "terminal_button" from <a href="https://github.com/tgstation/tgstation">Space Station 13 (tgstation)</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; processed for this project and shared under the same license. The "Site-19" ambience was made for this project. ' +
       'The chapter story, logs, mail and puzzles were written for this project and are also shared under CC BY-SA 3.0. This is a fan project, not affiliated with the SCP Wiki.',
     credit: '<a href="{url}">{id}</a> ({author})',
@@ -623,7 +623,7 @@ export default {
   creditsTail: [
     '',
     '<span class="hd">Foundation concepts</span> (motto, object classes, O5 Council, Chaos Insurgency) — <a href="https://scp-wiki.wikidot.com/about-the-scp-foundation" target="_blank" rel="noopener">About the SCP Foundation</a>, <a href="https://scp-wiki.wikidot.com/chaos-insurgency-hub" target="_blank" rel="noopener">Chaos Insurgency Hub</a>, <a href="https://scp-wiki.wikidot.com/serpent-s-hand-hub" target="_blank" rel="noopener">Serpent\'s Hand Hub</a> (the Wanderers\' Library, Ways), and the Ethics Committee — SCP Wiki concepts, CC BY-SA 3.0.',
-    '<span class="hd">Sounds:</span> keyboard — bucklespring (Ico Doornekamp, GPL-2.0); lock, denial, alarm, loading, power-on and text-printing — Space Station 13 / tgstation (CC BY-SA 3.0), processed for this project.',
+    '<span class="hd">Sounds:</span> keyboard — unicaegames (Cherry KC 1000, CC0); lock, denial, alarm, loading, power-on and text-printing — Space Station 13 / tgstation (CC BY-SA 3.0), processed for this project.',
     '<span class="dim">The story, logs, mail and puzzles were written for this project and are shared under CC BY-SA 3.0.</span>'
   ],
   events: {

@@ -6,8 +6,8 @@ let actx = null, bus = null, alarmSrc = null, alarmT0 = 0;
 let muted = store.get('scp-mute') === '1';
 const B = {}; // имя → { buf, start, end }
 
-const SFX_NAMES = ['key0', 'key1', 'key2', 'key3', 'key4', 'key5', 'key6', 'key7', 'up0', 'up1', 'up2', 'up3', 'up4', 'up5', 'up6', 'up7',
-  'space', 'space-up', 'enter', 'enter-up', 'back', 'back-up', // клавиатура IBM Model M (bucklespring)
+const SFX_NAMES = ['key0', 'key1', 'key2', 'key3', 'key4', 'key5', 'key6', 'key7',
+  'space', 'enter', 'back', // офисная клавиатура Cherry KC 1000 (unicaegames, CC0); звука отпускания нет — keyUp молчит
   'granted', 'denied', 'alarm', 'load', 'boot', 'tick1', 'tick3', 'tick5']; // Space Station 13 (tgstation)
 
 // путь к файлам из public/ с учётом base (сайт может жить не в корне домена)

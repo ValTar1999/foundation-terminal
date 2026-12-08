@@ -27,7 +27,7 @@ export default {
     needLevel: 'Требуется допуск {n}',
     classified: 'засекречено',
     footer: 'Материалы об объектах — пересказ статей SCP Wiki по лицензии <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ru">CC BY-SA 3.0</a>. Автор оригинала указан в каждом досье; полный список авторов — команда <span class="cmd">лицензии</span>. ' +
-      'Звуки клавиатуры IBM Model M — проект <a href="https://github.com/zevv/bucklespring">bucklespring</a> (Ico Doornekamp), лицензия <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GPL-2.0</a>. ' +
+      'Звуки клавиатуры Cherry KC 1000 — <a href="https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes">unicaegames</a>, лицензия CC0. ' +
       'Звуки замка, отказа, тревоги, загрузки, включения и печати текста — «boltsup», «buzz-two», «engine_alert1», «computer_mid1», «generator_start/mid1» и «terminal_button» из <a href="https://github.com/tgstation/tgstation">Space Station 13 (tgstation)</a>, лицензия <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ru">CC BY-SA 3.0</a>; обработаны для проекта и распространяются под той же лицензией. Фоновый звук «Зона-19» создан для проекта. ' +
       'Сюжет главы, журналы, почта и загадки написаны для проекта и тоже распространяются по CC BY-SA 3.0. Проект фанатский и не связан с SCP Wiki.',
     credit: '<a href="{url}">{id}</a> ({author})',
@@ -629,7 +629,7 @@ export default {
   creditsTail: [
     '',
     '<span class="hd">Понятия Фонда</span> (девиз, классы объектов, Совет O5, Повстанцы Хаоса) — <a href="https://scp-wiki.wikidot.com/about-the-scp-foundation" target="_blank" rel="noopener">About the SCP Foundation</a>, <a href="https://scp-wiki.wikidot.com/chaos-insurgency-hub" target="_blank" rel="noopener">Chaos Insurgency Hub</a>, <a href="https://scp-wiki.wikidot.com/serpent-s-hand-hub" target="_blank" rel="noopener">Serpent\'s Hand Hub</a> (Библиотека Странников, Пути), а также Комитет по этике — понятия SCP Wiki, CC BY-SA 3.0.',
-    '<span class="hd">Звуки:</span> клавиатура — bucklespring (Ico Doornekamp, GPL-2.0); замок, отказ, тревога, загрузка, включение и печать текста — Space Station 13 / tgstation (CC BY-SA 3.0), обработано для проекта.',
+    '<span class="hd">Звуки:</span> клавиатура — unicaegames (Cherry KC 1000, CC0); замок, отказ, тревога, загрузка, включение и печать текста — Space Station 13 / tgstation (CC BY-SA 3.0), обработано для проекта.',
     '<span class="dim">Сюжет, журналы, почта и загадки написаны для проекта и распространяются по CC BY-SA 3.0.</span>'
   ],
   // сюжетные события при получении уровня допуска

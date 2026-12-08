@@ -67,6 +67,6 @@ tools/audio/          скрипты, которыми сделаны звуки
 
 ## Лицензия
 
-Тексты основаны на материалах [SCP Wiki](https://scp-wiki.wikidot.com) и распространяются по лицензии **CC BY-SA 3.0**. Авторы оригиналов перечислены на сайте (команда `credits` / `лицензии`). Звуки взяты из bucklespring (GPL-2.0) и Space Station 13 (CC BY-SA 3.0). Подробности — в [LICENSE.md](LICENSE.md).
+Тексты основаны на материалах [SCP Wiki](https://scp-wiki.wikidot.com) и распространяются по лицензии **CC BY-SA 3.0**. Авторы оригиналов перечислены на сайте (команда `credits` / `лицензии`). Звуки клавиатуры — unicaegames (CC0), звуки терминала — Space Station 13 (CC BY-SA 3.0). Подробности — в [LICENSE.md](LICENSE.md).
 
 Это фанатский проект, он не связан с SCP Wiki.
