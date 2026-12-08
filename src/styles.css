@@ -154,3 +154,15 @@ footer a{color:var(--ink);white-space:nowrap}
   .chips button{flex:none;min-height:44px;font-size:14px;padding:0 14px}
   form{height:50px}
 }
+
+/* Зона-17 (сезон 2): новый терминал с холодным бело-голубым люминофором и светлым корпусом.
+   Цвета лора сохраняются: 079 — янтарь, тревога — красный. */
+body.site17{--screen:#060b14;--ph:#cfe4ff;--ph-dim:#7d97b5;--ink:#c4d4ea;--line:#2a3f5e;--plastic:#3a3d43;--label:#9aa0a8}
+body.site17 #out{text-shadow:0 0 6px rgba(150,190,255,.35)}
+body.site17 .hd{color:#f2f7ff}
+body.site17 .cur{box-shadow:0 0 8px rgba(150,190,255,.6)}
+body.site17 #in{color:#eef4ff}
+body.site17 .send{background:#16243a}
+body.site17 .chips button.main{color:#06101f;box-shadow:0 0 18px rgba(150,190,255,.25)}
+body.site17 form:focus-within{box-shadow:0 0 0 1px var(--ph),0 0 18px rgba(150,190,255,.15)}
+body.site17 .lvl i.on{box-shadow:0 0 6px var(--ph)}

@@ -49,8 +49,8 @@ async function branchA(){ // RU: изоляция → правда → хаос
   await t.cmd('доклад'); await t.cmd('1'); await t.cmd('1'); o=await t.cmd('1'); ck(P+'неверный доклад гл.3 не отклоняется, но флага нет', o.includes('Доклад принят к сведению') && o.includes('На пульте три команды') && st(s).choice===true && !st(s).flags.report3_ok);
   o=await t.cmd('хаос'); ck(P+'хаос закрыт без встречи', o.includes('Сначала выйдите на связь'));
   await t.cmd('допрос повстанцы'); await t.cmd('3'); await t.cmd('0');
-  await t.cmd('хаос'); o=await t.cmd('хаос'); ck(P+'концовка «Хаос» после встречи, вариант для «Правды»', o.includes('концовка «Хаос»') && o.includes('в другой графе') && o.includes('последняя глава сезона') && o.includes('03:41 · смена: Анна · первая ночь'));
-  o=await t.cmd('глава 4'); ck(P+'глав больше нет', o.includes('последняя глава'));
+  await t.cmd('хаос'); o=await t.cmd('хаос'); ck(P+'концовка «Хаос» после встречи, вариант для «Правды»', o.includes('концовка «Хаос»') && o.includes('в другой графе') && o.includes('глава 4') && o.includes('03:41 · смена: Анна · первая ночь'));
+  o=await t.cmd('глава 4'); ck(P+'после главы 3 открывается сезон 2 (вступление после «Хаоса»)', o.includes('СЕЗОН 2') && o.includes('Документы, которые сделал Ривз'));
   ck(P+'ошибок JS нет', !t.errs.length);
 }
 async function branchB(){ // EN: release + promise → silence → foundation
@@ -83,8 +83,8 @@ async function branchC(){ // RU: длань из сохранения + пере
   await t.cmd('длань'); o=await t.cmd('длань'); ck(P+'концовка «Длань» + вариант для «Молчания»', o.includes('концовка «Длань»') && o.includes('четырнадцати именах') && o.includes('Ривз сдаёт смену как обычно'));
   const s2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:2,past:{1:'isolate'},level:3,seen:2})}; t=mk(s2); await t.wake(); o=t.out();
   ck(P+'перезагрузка в гл.2: недосмотренная сцена', o.includes('река забвения'));
-  const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:9,past:{1:'zzz'},level:9})}; t=mk(s3); await t.wake();
-  ck(P+'испорченное сохранение (глава 9) не ломает', !t.errs.length && t.chn()==='3');
+  const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:99,past:{1:'zzz'},level:9})}; t=mk(s3); await t.wake();
+  ck(P+'испорченное сохранение (глава 99) не ломает', !t.errs.length && t.chn()==='9');
   o=await t.cmd('выход'); o=await t.cmd('выход'); await wait(2000);
   ck(P+'выход сбрасывает главу', t.chn()==='1');
 }

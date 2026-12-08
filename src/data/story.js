@@ -7,6 +7,8 @@ export default {
     'neumann', '1730', 'lethe',
     // глава 3
     'staff', '105', '076', 'insurgency', 'hand',
+    // сезоны 2 и 3
+    'lethe17', 'cards', 'reg7341', 'kranz',
     // открытый архив (вне сюжета главы)
     '053', '066', '093', '343', '426', '457', '662', '1000', '2316', '5000'],
   files: {
@@ -37,6 +39,11 @@ export default {
     '076':        { min: 4, ch: 3, authors: ['Kain Pathos Crow', 'DrClef'] },
     'insurgency': { min: 3, ch: 3, url: 'https://scp-wiki.wikidot.com/chaos-insurgency-hub', alias: ['повстанцы', 'хаос', 'пх', 'insurgency', 'ci', 'chaos'] },
     'hand':       { min: 4, ch: 3, url: 'https://scp-wiki.wikidot.com/serpent-s-hand-hub', alias: ['длань', 'дланьзмея', 'змея', 'hand', 'serpentshand', 'serpent'] },
+    // сезон 2 (Зона-17) и сезон 3 (снова Зона-19)
+    'lethe17':    { min: 3, ch: 4, orig: true, alias: ['лета17', 'протокол', 'lethe17', 'protocol'] },
+    'cards':      { min: 3, ch: 5, orig: true, alias: ['карты', 'cards'] },
+    'reg7341':    { min: 2, ch: 7, orig: true, alias: ['регламент', 'regulation', '7341', '7-341'] },
+    'kranz':      { min: 2, ch: 8, orig: true, alias: ['кранц', 'kranz', 'т0341', 't0341', 'т-0341', 't-0341'] },
     // открытый архив: доступен с уровня 1, часть фрагментов раскрывается с ростом допуска
     '053':  { min: 1, authors: ['Dr Gears'], archive: true },
     '066':  { min: 1, authors: ['Akumeoy'], archive: true }, // переписал Akumeoy, исходный автор неизвестен
@@ -55,7 +62,7 @@ export default {
   maxLevel: 5,
   choiceByTask: true, // выбор главы 1 открывает принятый доклад (report1)
   choices: ['isolate', 'release'], // финальный выбор главы 1 (главы 2+ — в ch)
-  endFx: { release: { alarm: true, long: true }, chaos: { alarm: true, long: true }, hand: { long: true } }, // эффекты концовок
+  endFx: { release: { alarm: true, long: true }, chaos: { alarm: true, long: true }, hand: { long: true }, both: { long: true }, show: { long: true }, transfer: { long: true } }, // эффекты концовок
 
   // ── Допросы и задания смены: структура. Тексты — в lang/*.js → dialogs ──
   // kind: interview | task; obj — номер объекта для «допрос 049»; min — допуск; noAfterEnd — недоступен после финала
@@ -150,6 +157,76 @@ export default {
       opts: { aCI: { go: 'q2' }, aHand: { go: 'q2' }, aO5: { go: 'q2' }, aNone: { go: 'q2' },
               bChen: { go: 'q3' }, bNone: { go: 'q3' }, bClark: { go: 'q3' }, bReeves: { go: 'q3' },
               cGate: { go: 'send' }, cLift: { go: 'send' }, cPath: { go: 'send' }, cVent: { go: 'send' } } },
+    // ── глава 4 ──
+    intLab: { kind: 'interview', obj: 'lab', alias: ['лаборант', 'нейман', 'lab', 'labtech', 'neumann'], ch: 4, only: true, min: 2, nodes: {
+      start: { opts: ['know', 'note', 'name', 'bye'] }, hub: { opts: ['know', 'note', 'name', 'bye'] },
+      know: { opts: ['back'] }, note: { opts: ['back'], set: 'lab_note' }, name: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { know: { go: 'know' }, note: { go: 'note' }, name: { go: 'name', min: 3 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    report4: { kind: 'report', ch: 4, only: true, min: 4, onOk: 'choice', key: { start: 'aNeu', q2: 'bLetter', q3: 'cTwice' }, nodes: {
+      start: { opts: ['a079', 'aSelf', 'aNeu', 'aWald'] }, q2: { opts: ['b079', 'bLetter', 'bWald', 'bSelf'] }, q3: { opts: ['cOnce', 'cThrice', 'cNone', 'cTwice'] },
+      send: { end: 'report' } },
+      opts: { a079: { go: 'q2' }, aSelf: { go: 'q2' }, aNeu: { go: 'q2' }, aWald: { go: 'q2' },
+              b079: { go: 'q3' }, bLetter: { go: 'q3' }, bWald: { go: 'q3' }, bSelf: { go: 'q3' },
+              cOnce: { go: 'send' }, cThrice: { go: 'send' }, cNone: { go: 'send' }, cTwice: { go: 'send' } } },
+    // ── глава 5 ──
+    intClark: { kind: 'interview', obj: 'clark', alias: ['кларк', 'психолог', 'clark', 'psychologist'], ch: 5, only: true, min: 2, nodes: {
+      start: { opts: ['why', 'cards', 'wald', 'bye'] }, hub: { opts: ['why', 'cards', 'wald', 'bye'] },
+      why: { opts: ['back'] }, cards: { opts: ['back'], set: 'clark_cards' }, wald: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { why: { go: 'why' }, cards: { go: 'cards' }, wald: { go: 'wald' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    intReeves5: { kind: 'interview', obj: 'reeves5', alias: ['ривз', 'reeves'], ch: 5, only: true, min: 3, nodes: {
+      start: { opts: ['how', 'want', 'deal', 'bye'] }, hub: { opts: ['how', 'want', 'deal', 'bye'] },
+      how: { opts: ['back'] }, want: { opts: ['back'] }, deal: { opts: ['back'], set: 'reeves_deal' }, bye: { end: 'ok' } },
+      opts: { how: { go: 'how' }, want: { go: 'want' }, deal: { go: 'deal', not: 'reeves_deal' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    wald: { kind: 'task', ch: 5, only: true, min: 4, onOk: 'final', nodes: {
+      start: { opts: ['agree', 'coffee', 'refuse'], timer: 15, timeout: 'late' }, agree: { end: 'fail' }, coffee: { end: 'fail' }, late: { end: 'fail' },
+      press: { opts: ['cards', 'tired'], timer: 12, timeout: 'late' }, cards: { end: 'fail' }, ok: { end: 'ok' } },
+      opts: { agree: { go: 'agree' }, coffee: { go: 'coffee' }, refuse: { go: 'press' }, cards: { go: 'cards' }, tired: { go: 'ok' } } },
+    report5: { kind: 'report', ch: 5, only: true, min: 4, need: 'done_wald', onOk: 'choice', key: { start: 'aWald', q2: 'bCount', q3: 'cClark' }, nodes: {
+      start: { opts: ['aClark', 'aWald', 'aO5', 'aNeu'] }, q2: { opts: ['bName', 'b079', 'bCount', 'bPast'] }, q3: { opts: ['cClark', 'cReeves', 'cWald', 'cJanitor'] },
+      send: { end: 'report' } },
+      opts: { aClark: { go: 'q2' }, aWald: { go: 'q2' }, aO5: { go: 'q2' }, aNeu: { go: 'q2' },
+              bName: { go: 'q3' }, b079: { go: 'q3' }, bCount: { go: 'q3' }, bPast: { go: 'q3' },
+              cClark: { go: 'send' }, cReeves: { go: 'send' }, cWald: { go: 'send' }, cJanitor: { go: 'send' } } },
+    // ── глава 6 ──
+    channel: { kind: 'task', ch: 6, only: true, min: 5, onOk: 'final', nodes: {
+      start: { opts: ['connect', 'wait'], timer: 12, timeout: 'late' }, wait: { end: 'fail' }, late: { end: 'fail' },
+      guard: { opts: ['hide', 'talk'], timer: 8, timeout: 'late' }, talk: { end: 'fail' }, ok: { end: 'ok' } },
+      opts: { connect: { go: 'guard' }, wait: { go: 'wait' }, hide: { go: 'ok' }, talk: { go: 'talk' } } },
+    report6: { kind: 'report', ch: 6, only: true, min: 5, need: 'done_channel', onOk: 'choice', lenient: true, okFlag: 'report6_ok', key: { start: 'aO5', q2: 'bWald', q3: 'cKeep' }, nodes: {
+      start: { opts: ['aWald', 'aCommittee', 'aO5', 'a079'] }, q2: { opts: ['bClark', 'bWald', 'bReeves', 'bNeu'] }, q3: { opts: ['cErase', 'cO5', 'cNothing', 'cKeep'] },
+      send: { end: 'report' } },
+      opts: { aWald: { go: 'q2' }, aCommittee: { go: 'q2' }, aO5: { go: 'q2' }, a079: { go: 'q2' },
+              bClark: { go: 'q3' }, bWald: { go: 'q3' }, bReeves: { go: 'q3' }, bNeu: { go: 'q3' },
+              cErase: { go: 'send' }, cO5: { go: 'send' }, cNothing: { go: 'send' }, cKeep: { go: 'send' } } },
+    // ── глава 7 ──
+    report7: { kind: 'report', ch: 7, only: true, min: 3, onOk: 'choice', key: { start: 'aO5', q2: 'bReg', q3: 'cSame' }, nodes: {
+      start: { opts: ['a079', 'aO5', 'aWald', 'aNeu'] }, q2: { opts: ['bChance', 'b079', 'bReg', 'bHabit'] }, q3: { opts: ['cDir', 'cCouncil', 'cWald', 'cSame'] },
+      send: { end: 'report' } },
+      opts: { a079: { go: 'q2' }, aO5: { go: 'q2' }, aWald: { go: 'q2' }, aNeu: { go: 'q2' },
+              bChance: { go: 'q3' }, b079: { go: 'q3' }, bReg: { go: 'q3' }, bHabit: { go: 'q3' },
+              cDir: { go: 'send' }, cCouncil: { go: 'send' }, cWald: { go: 'send' }, cSame: { go: 'send' } } },
+    // ── глава 8 ──
+    intJanitor: { kind: 'interview', obj: 'janitor', alias: ['уборщик', 'janitor'], ch: 8, only: true, min: 1, nodes: {
+      start: { opts: ['that', 'me', 'visit', 'bye'] }, hub: { opts: ['that', 'me', 'visit', 'bye'] },
+      that: { opts: ['back'], set: 'heard_kranz' }, me: { opts: ['back'] }, visit: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { that: { go: 'that' }, me: { go: 'me' }, visit: { go: 'visit', need: 'heard_kranz' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    report8: { kind: 'report', ch: 8, only: true, min: 2, onOk: 'choice', key: { start: 'aKranz', q2: 'bO5', q3: 'cNo' }, nodes: {
+      start: { opts: ['aSelf', 'aNeu', 'aKranz', 'a079'] }, q2: { opts: ['bO5', 'bDir', 'bWald', 'bJanitor'] }, q3: { opts: ['cYes', 'cPart', 'cUnknown', 'cNo'] },
+      send: { end: 'report' } },
+      opts: { aSelf: { go: 'q2' }, aNeu: { go: 'q2' }, aKranz: { go: 'q2' }, a079: { go: 'q2' },
+              bO5: { go: 'q3' }, bDir: { go: 'q3' }, bWald: { go: 'q3' }, bJanitor: { go: 'q3' },
+              cYes: { go: 'send' }, cPart: { go: 'send' }, cUnknown: { go: 'send' }, cNo: { go: 'send' } } },
+    // ── глава 9 ──
+    intO5: { kind: 'interview', obj: 'o5', alias: ['o5', 'о5', 'совет', 'council'], ch: 9, only: true, min: 1, nodes: {
+      start: { opts: ['time', 'lethe', 'name', 'bye'] }, hub: { opts: ['time', 'lethe', 'name', 'bye'] },
+      time: { opts: ['back'] }, lethe: { opts: ['back'] }, name: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { time: { go: 'time' }, lethe: { go: 'lethe' }, name: { go: 'name' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    report9: { kind: 'report', ch: 9, only: true, min: 1, need: 'done_intO5', onOk: 'choice', lenient: true, okFlag: 'report9_ok', key: { start: 'aKranz', q2: 'bOwn', q3: 'cKranz' }, nodes: {
+      start: { opts: ['aWald', 'aKranz', 'aDir', 'aCouncil'] }, q2: { opts: ['bChance', 'b19', 'bOwn', 'b079'] }, q3: { opts: ['cSelf', 'cNeu', 'c079', 'cKranz'] },
+      send: { end: 'report' } },
+      opts: { aWald: { go: 'q2' }, aKranz: { go: 'q2' }, aDir: { go: 'q2' }, aCouncil: { go: 'q2' },
+              bChance: { go: 'q3' }, b19: { go: 'q3' }, bOwn: { go: 'q3' }, b079: { go: 'q3' },
+              cSelf: { go: 'send' }, cNeu: { go: 'send' }, c079: { go: 'send' }, cKranz: { go: 'send' } } },
     night: { kind: 'task', ch: 3, only: true, min: 5, onOk: 'final', nodes: {
       start: { opts: ['lock', 'call', 'run'], timer: 12, timeout: 'late' }, run: { end: 'fail' }, late: { end: 'fail' },
       sector: { opts: ['able', 'seal'], timer: 12, timeout: 'late' }, able: { end: 'fail' },
@@ -163,7 +240,23 @@ export default {
     2: { start: 2, maxLevel: 4, choiceByTask: true, choices: ['expose', 'silence'],
          codes: { 3: /^(0?3:?41)$/ } },
     3: { start: 3, maxLevel: 5, choiceByTask: true, choices: ['foundation', 'chaos', 'hand'], choiceNeed: { chaos: 'ci_meet' },
-         codes: { 4: /^(н|n)?2207$/ } }
+         codes: { 4: /^(н|n)?2207$/ } },
+    // ── сезон 2: Зона-17, терминал 17-А-03 ──
+    4: { start: 1, maxLevel: 4, choiceByTask: true, site: '17', choices: ['remind', 'leave'],
+         codes: { 2: /^1703$/, 3: /^(л|l)?4471$/ },
+         // сверка почерка: приметы каждого образца (названия — в языковых файлах)
+         samples: { record17: ['lower', 'delete', 'reminder', 'time', 'handN'], labnote: ['handN', 'coffee'], record19: ['lower', 'delete', 'reminder', 'time', 'handL'], monitor17: ['handW'] } },
+    5: { start: 2, maxLevel: 4, choiceByTask: true, site: '17', choices: ['committee', 'reeves'], choiceNeed: { reeves: 'reeves_deal' },
+         codes: { 4: /^19$/ } },
+    6: { start: 3, maxLevel: 5, choiceByTask: true, site: '17', choices: ['keepself', 'keephim', 'nobody', 'both'], choiceNeed: { both: { past: { 5: 'reeves' } } },
+         codes: { 4: /^35$/, 5: /^(д|d)?1717$/ } },
+    // ── сезон 3: снова Зона-19, терминал 19-Б-07 ──
+    7: { start: 1, maxLevel: 3, choiceByTask: true, choices: ['tell', 'hide'],
+         codes: { 2: /^7-?341$/, 3: /^(т|t)-?0341$/ } },
+    8: { start: 1, maxLevel: 2, choiceByTask: true, choices: ['takebook', 'givebook'], codes: {},
+         samples: { scan: ['lower', 'delete', 'reminder', 'time', 'handK'], o5rec: ['lower', 'delete', 'reminder', 'time', 'handK'], record19: ['lower', 'delete', 'reminder', 'time', 'handL'] } },
+    9: { start: 1, maxLevel: 1, choiceByTask: true, choices: ['show', 'stay', 'transfer', 'forget'], choiceNeed: { show: 'report9_ok' },
+         codes: {} }
   },
 
   // ── Испытания SCP-914: «914 <предмет> <режим>» ──

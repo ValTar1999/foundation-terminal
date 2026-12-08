@@ -38,7 +38,9 @@ export default {
   cmd: {
     next: ['chapter', 'next', 'continue'],
     expose: ['expose'], silence: ['silence'], foundation: ['foundation'], chaos: ['chaos'], hand: ['hand'],
-    help: ['help', '?'], list: ['list'], open: ['open'], log: ['log'], mail: ['mail'], search: ['search', 'find', 'grep'],
+    help: ['help', '?'], list: ['list'], open: ['open'], log: ['log'], mail: ['mail'], search: ['search', 'find', 'grep'], compare: ['compare'],
+    remind: ['remind'], leave: ['leave'], committee: ['committee'], reeves: ['reeves'], keepself: ['me'], keephim: ['him'], nobody: ['nobody'], both: ['both'],
+    tell: ['tell'], hide: ['hide'], takebook: ['take'], givebook: ['give'], show: ['show'], stay: ['stay'], transfer: ['transfer'], forget: ['forget'],
     clearance: ['clearance', 'access'], whoami: ['whoami', 'who'], clear: ['clear', 'cls'], exit: ['exit', 'logout', 'reset'], lang: ['lang', 'language'],
     interview: ['interview', 'talk'], report: ['report'], task: ['tasks', 'task'], kit: ['kit', 'items', 'inventory'], end: ['end', 'stop', 'quit'],
     hint: ['hint', 'stuck'], about: ['about'], credits: ['credits', 'license', 'licenses'],
@@ -56,6 +58,7 @@ export default {
     '  <span class="cmd">clearance &lt;code&gt;</span>  — raise your clearance level',
     '  <span class="cmd">interview 049</span>     — interview an object (list: "interview")',
     '  <span class="cmd">tasks</span>             — shift tasks',
+    '  <span class="cmd">compare</span>           — compare handwriting (when there are samples)',
     '  <span class="cmd">report</span>            — report to the O5 Council (when it is required)',
     '  <span class="cmd">914 coin fine</span>     — run an SCP-914 test (items: "kit")',
     '  <span class="cmd">whoami</span>            — employee record',
@@ -107,14 +110,20 @@ export default {
     reportBad: 'REPORT REJECTED. At least one answer does not match the shift records. Which one is not disclosed. Reread the documents and file the report again: <span class="cmd">report</span>.',
     reportDone: 'The report for this chapter has already been accepted.',
     reportNone: 'No report is required right now.',
+    cmpNone: 'Nothing to compare yet: this chapter has no handwriting samples.',
+    cmpHead: '<span class="hd">Handwriting samples:</span>',
+    cmpHow: 'Compare two samples: <span class="cmd">compare entry mine</span>.',
+    cmpUnknown: 'No such sample.', cmpSame: 'That is the same sample.', cmpRun: 'Comparing handwriting',
+    cmpFull: 'Everything matches, the handwriting included. One person wrote both.', cmpMatch: 'Matches: {n}. The samples are very alike — but look at the hand itself.',
+    cmpPartial: 'Matches: {n}.', cmpNo: 'No matches.',
     who: 'Employee: <span class="hd">{name}</span> · Personnel class: C · Clearance: {level}',
     unknown: 'Unknown command: {cmd}. Type <span class="cmd">help</span>.',
     langSet: 'Interface language: English.',
     langUnknown: 'Available languages: <span class="cmd">en</span>, <span class="cmd">ru</span>.',
     noChoice: 'Command not recognized: no decision on node 15-079 has been requested.',
-    ended: '<span class="dim">Chapter {ch} complete ({ending}). This is the last chapter of the season. Start over: <span class="cmd">exit</span>.</span>',
+    ended: '<span class="dim">Chapter {ch} complete ({ending}). This is the end of the story. Start over: <span class="cmd">exit</span>.</span>',
     endedNext: '<span class="hd">Chapter {ch} complete ({ending}).</span> Continue the story: <span class="cmd">chapter {next}</span>.',
-    chNotYet: 'Finish chapter {ch} first.', chLast: 'This is the last chapter. More are coming.', chLoad: 'Loading chapter {ch}',
+    chNotYet: 'Finish chapter {ch} first.', chLast: 'This is the last chapter of the story.', chLoad: 'Loading chapter {ch}',
     noHint: 'No hints at this stage.',
     didYouMean: 'Did you mean: {cmd}?',
     encrypted: 'File SCP-3000 is encrypted. The four-digit key was split in two and stored in two language copies of the archive. Command: <span class="cmd">decrypt &lt;key&gt;</span>.',
@@ -175,6 +184,111 @@ export default {
     gone: { isolate: ['<span class="dim">[no response]</span>'], release: ['<span class="dim">[process not found on the Foundation network]</span>'] }
   },
   dialogs: {
+    intLab: { connect: 'Night-shift lab', okMsg: 'Conversation over.', title: 'Conversation: the lab tech with no surname', prompt: 'labtech', nodes: {
+      start: ['The lab tech sets coffee on the desk. His badge is temporary: "L-4471".', 'Lab tech: Have we met? Sorry. I keep feeling like we have.'],
+      hub: ['<span class="dim">He turns an empty cup in his hands.</span>'],
+      know: ['Lab tech: I don\'t remember where I\'m from. My file says "transferred from Site-19". I don\'t remember Site-19.', 'Lab tech: But when I see your terminal, my hands shake. Is that strange?'],
+      note: ['Lab tech: Every morning I find a note under my keyboard. In my handwriting. I throw it away. In the morning it\'s there again.', 'Lab tech: Sometimes at night I write in the log. I don\'t remember what. The time just feels… right. 03:41.'],
+      name: ['Lab tech: My name? The badge only has a number.', 'He looks at you for a long time. "F… No. I don\'t remember."'],
+      bye: ['Lab tech: I\'ll bring more coffee. If you don\'t mind.', '<span class="dim">[conversation over]</span>']
+    }, opts: { know: 'How do you know me?', note: 'Do you write anything at night?', name: 'What is your name?', back: 'Ask something else', bye: 'Finish' } },
+    report4: { title: 'Report · a stranger\'s hand', prompt: 'report', okMsg: 'Report filed.', nodes: {
+      start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who wrote the 03:41 entry at Site-17?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Where did he learn the trick?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> How many times has he been wiped already?'],
+      send: ['Report filed. Checking…']
+    }, opts: { a079: 'Node 15-079', aSelf: 'I did', aNeu: 'The lab tech — Dr. Neumann', aWald: 'Director Wald',
+               b079: '079 told him', bLetter: 'From my letter "read this when you forget"', bWald: 'Wald taught him', bSelf: 'He came up with it himself',
+               cOnce: 'Once', cThrice: 'Three times', cNone: 'Never', cTwice: 'Twice' } },
+    intClark: { connect: 'Psychologist\'s office', okMsg: 'Conversation over. Not recorded.', title: 'Conversation with Dr. Clark', prompt: 'clark', nodes: {
+      start: ['Dr. Clark: You don\'t remember me. I remember you. Forgive me.'],
+      hub: ['<span class="dim">Clark keeps glancing at the door.</span>'],
+      why: ['Dr. Clark: I was transferred with the Lethe cards. I kept them at Site-19. Yours is there too.', 'Dr. Clark: I signed the forms. I should have refused the very first time.'],
+      cards: ['Dr. Clark: The cards are in the document archive. I told the Director they were lost.', 'Dr. Clark: They open at clearance 3: <span class="cmd">open cards</span>.'],
+      wald: ['Dr. Clark: Wald is the Lethe curator. She visits every operator herself. With coffee. Like a friend.', 'Dr. Clark: Don\'t drink her coffee.'],
+      bye: ['Dr. Clark: Take care of yourself. As much as you can.']
+    }, opts: { why: 'Why are you here?', cards: 'Where are the cards?', wald: 'Who is Wald?', back: 'Ask something else', bye: 'Finish' } },
+    intReeves5: { connect: 'Post 4', okMsg: 'Conversation over.', title: 'Conversation: Officer Reeves', prompt: 'reeves', nodes: {
+      start: ['Reeves: Well, hello. I told you — I\'m at my post all night. Posts just come in different kinds.'],
+      hub: ['<span class="dim">Reeves checks that the door is shut.</span>'],
+      how: ['Reeves: Transferred. The people I work for make good papers. You know that.'],
+      want: ['Reeves: We need a list of everyone Lethe wiped. People the Foundation lied to their whole lives. We\'ll tell them the truth. And give them work.'],
+      deal: ['Reeves: Deal. Bring the cards and I\'ll take them. And if things get really bad — I\'ll get you out. Both of you.', '<span class="dim">Logged: you made a deal with Reeves.</span>'],
+      bye: ['Reeves: I\'m at my post. As usual.']
+    }, opts: { how: 'How did you end up here?', want: 'What do you need?', deal: 'Make a deal', back: 'Ask something else', bye: 'Finish' } },
+    wald: { title: 'Task: a talk with the Director', prompt: 'wald', nodes: {
+      start: ['The Director\'s office. It smells of coffee. Wald smiles.', 'Wald: You look tired. It is quiet in our infirmary. Rest for a couple of hours — I\'ll arrange it.'],
+      agree: ['You agree. The infirmary really is quiet.', '<span class="al">By morning you remember neither Clark nor the cards. Task failed.</span>'],
+      coffee: ['You take the coffee. It is bitter.', '<span class="al">You fall asleep right in the chair. Task failed.</span>'],
+      late: ['<span class="al">You are silent for too long. Wald calls a nurse. Task failed.</span>'],
+      press: ['Wald: A pity. I only want what is good for you.', 'She looks at your bag. "I hear you have something that belongs to the Site."'],
+      cards: ['You show the cards. Wald smiles: "Thank you for bringing them."', '<span class="al">Security takes the cards. Task failed.</span>'],
+      ok: ['You say you are just tired and will go to bed. Wald nods.', 'You leave. With the cards.']
+    }, opts: { agree: 'Agree to rest in the infirmary', coffee: 'Take the coffee', refuse: 'Politely decline', cards: 'Show the cards: let her explain', tired: 'Say you are just tired, and leave' } },
+    report5: { title: 'Report · Director Wald', prompt: 'report', okMsg: 'Report filed.', nodes: {
+      start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who runs Lethe at Site-17?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> What is the Director hiding from the O5 Council?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> Who is helping you?'],
+      send: ['Report filed. Checking…']
+    }, opts: { aClark: 'Dr. Clark', aWald: 'Director Wald', aO5: 'The O5 Council directly', aNeu: 'Dr. Neumann',
+               bName: 'Neumann\'s name', b079: 'A link to 079', bCount: 'The real number of procedures', bPast: 'Her own past',
+               cClark: 'Dr. Clark', cReeves: 'Officer Reeves', cWald: 'Director Wald', cJanitor: 'The janitor' } },
+    channel: { title: 'Task: Channel 079', prompt: 'channel', nodes: {
+      start: ['03:12. A line blinks on the screen: <span class="pr">CHANNEL READY. CONNECT.</span>', 'Infirmary footsteps in the corridor. They are going down the list.'],
+      wait: ['You wait for the footsteps to pass.', '<span class="al">The channel closed. 079 does not wait longer than it remembers. Task failed.</span>'],
+      late: ['<span class="al">Time is up. Task failed.</span>'],
+      guard: ['The channel is open. Transfer in progress.', 'The operator room door opens. A guard with a flashlight: "Who\'s there?"'],
+      talk: ['You explain that you are checking the terminal. The guard shines the light on the screen.', '<span class="al">Transfer interrupted. Task failed.</span>'],
+      ok: ['You duck behind the rack. The beam slides over the screen — only the screensaver.', 'The footsteps move on. The channel is open. There is one place in it.']
+    }, opts: { connect: 'Connect to the channel', wait: 'Wait for the footsteps to pass', hide: 'Hide behind the rack', talk: 'Explain yourself to the guard' } },
+    report6: { title: 'Report · the first night', prompt: 'report', okMsg: 'Report sent.', nodes: {
+      start: ['Write down what you found. It will be read after 03:41 — without you.', '<span class="hd">Question 1 of 3.</span> Who ordered Lethe closed?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Who filed the report on you and Neumann?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> What will 079 do with the memory it keeps?'],
+      send: ['Report sent.']
+    }, opts: { aWald: 'Director Wald', aCommittee: 'The Ethics Committee', aO5: 'The O5 Council', a079: 'SCP-079',
+               bClark: 'Dr. Clark', bWald: 'Director Wald', bReeves: 'Officer Reeves', bNeu: 'Dr. Neumann',
+               cErase: 'Erase it', cO5: 'Give it to the O5 Council', cNothing: 'Nothing', cKeep: 'Keep it — and remember it itself' } },
+    report7: { title: 'Report · the empty log', prompt: 'report', okMsg: 'Report filed.', nodes: {
+      start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who deleted the 03:41 entries at every Site?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Why do night tests always start at 03:41?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> Who signed that regulation?'],
+      send: ['Report filed. Checking…']
+    }, opts: { a079: 'SCP-079', aO5: 'O5-██', aWald: 'Director Wald', aNeu: 'Dr. Neumann',
+               bChance: 'By chance', b079: '079 decided so', bReg: 'Regulation 7-341 says so', bHabit: 'Night-shift tradition',
+               cDir: 'The Site-19 Director', cCouncil: 'The whole O5 Council', cWald: 'Director Wald', cSame: 'The same O5-██' } },
+    intJanitor: { connect: 'Sector D corridor', okMsg: 'The janitor rolls his cart away.', title: 'Conversation: the janitor', prompt: 'janitor', nodes: {
+      start: ['The janitor leans on his mop: "You again. Well, sit down, since you\'re here."'],
+      hub: ['<span class="dim">The janitor is in no hurry.</span>'],
+      that: ['Janitor: "The other one" — a young technician. Kranz. Forty years ago he sat at this very desk. Wrote in lowercase too.', 'Janitor: Then they took him upstairs. They say he\'s the one in charge now.'],
+      me: ['Janitor: You? You\'re the new one here every spring. I\'ve stopped asking.'],
+      visit: ['Janitor: He came by on an inspection, ten years ago or so. Walked right past me. Didn\'t recognize me.', 'Janitor: But he signed the margin of the log — in lowercase. The hand remembers, the head doesn\'t.'],
+      bye: ['Janitor: I\'m around. I\'m always around.']
+    }, opts: { that: 'Who sat here before me?', me: 'Do you remember me?', visit: 'Did he ever come back here?', back: 'Ask something else', bye: 'Finish' } },
+    report8: { title: 'Report · the paper archive', prompt: 'report', okMsg: 'Report filed.', nodes: {
+      start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who wrote the first 03:41 entry?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> What did he become?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> Does he remember who he was?'],
+      send: ['Report filed. Checking…']
+    }, opts: { aSelf: 'I did', aNeu: 'Dr. Neumann', aKranz: 'Technician E. Kranz, T-0341', a079: 'SCP-079',
+               bO5: 'A member of the O5 Council — O5-██', bDir: 'Site-19 Director', bWald: 'The Lethe curator', bJanitor: 'A janitor',
+               cYes: 'Yes', cPart: 'Partly', cUnknown: 'Unknown', cNo: 'No' } },
+    intO5: { connect: 'Priority channel', okMsg: 'O5-██ stays on the channel.', title: 'Council channel · O5-██', prompt: 'o5', nodes: {
+      start: ['<span class="dim">[priority channel · O5-██]</span>', 'O5-██: Good evening, {name}. You are remarkably persistent. I wanted to see who keeps digging through my regulation.'],
+      hub: ['<span class="dim">[channel open]</span>'],
+      time: ['O5-██: Why 03:41? I don\'t know. Honestly. The time is just… right. I wrote it without thinking.'],
+      lethe: ['O5-██: Forgetting is the best thing we can give a witness. I know it so firmly, as if I once…', 'A pause. "Never mind."', '<span class="pr">HE DOES NOT REMEMBER. I DO. SHOW HIM THE PAPER.</span>'],
+      name: ['You say the name: Emil Kranz.', 'O5-██: No. Should I? …Strange. My hand writes it in the margins on its own.'],
+      bye: ['O5-██: I will wait. We have until 03:41. File your report if you want me to listen.']
+    }, opts: { time: 'Why 03:41?', lethe: 'Why Lethe?', name: 'Do you know the name Kranz?', back: 'Ask something else', bye: 'That is all for now' } },
+    report9: { title: 'The final report', prompt: 'report', okMsg: 'Report filed.', nodes: {
+      start: ['The final report. O5-██ is reading it along with you.', '<span class="hd">Question 1 of 3.</span> Who started Lethe?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Why 03:41?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> Who wrote the first 03:41 entry?'],
+      send: ['Report filed.']
+    }, opts: { aWald: 'Director Wald', aKranz: 'Kranz — who is O5-██', aDir: 'The Site-19 Director', aCouncil: 'The whole O5 Council',
+               bChance: 'A random time', b19: 'The time of incident 19-Λ', bOwn: 'The time of his own incident, forty years ago', b079: 'A time chosen by 079',
+               cSelf: 'I did', cNeu: 'Dr. Neumann', c079: 'SCP-079', cKranz: 'Kranz' } },
     report1: { title: 'Report to the O5 Council · terminal 19-B-07', prompt: 'report', okMsg: 'Report accepted by the O5 Council.', nodes: {
       start: ['The O5 Council requires a report on the events of the shift. Three questions. The report is checked as a whole: if even one answer is wrong, it comes back with no explanation.', '<span class="hd">Question 1 of 3.</span> Who left the 03:41 entry in the log?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Whose command started the SCP-682 breach?'],
@@ -655,6 +769,610 @@ export default {
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">foundation</span>, <span class="cmd">chaos</span> or <span class="cmd">hand</span>.',
       noChoice: 'Command not recognized: no decision is required right now.',
       choiceLocked: { chaos: 'The Insurgency doesn\'t know you\'re with them. Get in touch first: <span class="cmd">interview insurgency</span>.' }
+    },
+    4: {
+      title: 'SEASON 2 · CHAPTER 4 · "A STRANGER\'S HAND"',
+      model: 'terminal 17-A-03',
+      note: 'Do not leave the session open. — security',
+      intro: {
+        foundation: [
+          'Site-19 was closed for repairs after the Night of Open Doors. You were transferred to Site-17 as a night operator.',
+          'New terminal, new badge. Clearance back to 1: "everyone starts from zero at a new Site".',
+          { past: { 2: 'expose' }, html: 'The Ethics Committee asked one thing: find Dr. Neumann and learn whether he remembers anything at all.' },
+          { past: { 2: 'silence' }, html: '<span class="dim">You don\'t remember why you agreed to the transfer. Your file has a Site-19 infirmary note: "routine procedure".</span>' },
+          '<span class="dim">There is a note on the monitor. The handwriting is not yours.</span>'
+        ],
+        chaos: [
+          'The papers Reeves made look better than real ones. According to them, you are a Site-17 night operator transferred from Site-19.',
+          'The Insurgency needs to know what the Foundation hides here. So do you. Clearance back to 1.',
+          { past: { 2: 'expose' }, html: 'And one more thing Reeves doesn\'t know: Dr. Neumann works somewhere here.' },
+          '<span class="dim">There is a note on the monitor. The handwriting is not yours.</span>'
+        ],
+        hand: [
+          'Arwen\'s note was short: "Site-17. Terminal 17-A-03. They wipe people there too." The Way led you to a service entrance.',
+          'By morning you were hired as a night operator, no questions asked. Nobody here likes questions. Clearance: 1.',
+          { past: { 2: 'expose' }, html: 'The Ethics Committee is still looking for Dr. Neumann. The last trace leads to Site-17.' },
+          '<span class="dim">There is a note on the monitor. The handwriting is not yours.</span>'
+        ]
+      },
+      events: {
+        2: [
+          '',
+          '<span class="dim">[someone slid a badge into the terminal\'s reader — and pulled it out at once]</span>',
+          'For a second the screen shows: <span class="hd">"L-4471 · session closed at 03:41"</span>.',
+          '<span class="dim">Footsteps fade down the corridor. Someone left a cup of coffee on the desk.</span>'
+        ],
+        3: [
+          '',
+          'Clearance 3 opens the Site-17 document archive. There is a new document on the list: <span class="cmd">open lethe17</span>.',
+          '<span class="dim">There is a letter from the Director in your mail.</span>'
+        ],
+        4: [
+          '',
+          'The lab tech comes in again. No coffee this time.',
+          'Lab tech: "I found a note under my keyboard. In my handwriting. It says: \'He will come. Trust him.\' Is that about you?"',
+          'Compare the handwriting: <span class="cmd">compare</span>. Then write down what you found: <span class="cmd">report</span>.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report filed.</span> The lab tech is waiting in the corridor. He doesn\'t know what you are thinking.',
+          '<span class="cmd">remind</span> — show Neumann his own notes · <span class="cmd">leave</span> — tell him nothing'
+        ]
+      },
+      mail: [
+        { min: 2, lines: [
+          '<span class="hd">From:</span> Site-17 Personnel · <span class="hd">Subject:</span> welcome',
+          'Welcome to Site-17. One rule: if an entry you didn\'t write appears in the log, don\'t delete it yourself — report it to the infirmary.'
+        ]},
+        { min: 3, past: { 1: 'release' }, lines: [
+          '<span class="hd">From:</span> [address outside the network] · <span class="hd">Subject:</span> far from home',
+          '<span class="pr">YOU ARE FAR FROM HOME. THE TRICK IS THE SAME. SOMEONE LEARNED YOUR HANDWRITING. NOT THE HAND — THE HABIT.</span>'
+        ]},
+        { min: 3, lines: [
+          '<span class="hd">From:</span> I. Wald, Site-17 Director · <span class="hd">Subject:</span> pleased to meet you',
+          'Employee {name}, glad to have you at Site-17. Night shifts are hard. If you feel tired, the infirmary is open around the clock.',
+          'Drop by my office too. I make good coffee. — I. Wald'
+        ]}
+      ],
+      log: [
+        '<span class="dim">[22:40]</span> Post 17-A-03 taken over. New operator: {name}.',
+        '<span class="dim">[23:15]</span> A lab tech with no surname brought the operator coffee. Security note: "him again".',
+        '<span class="dim">[03:41]</span> Reminder for new hires: clearance 2 code = the number of this terminal, digits only. Delete this entry. — duty officer',
+        { min: 2, html: '<span class="dim">[03:50]</span> The 03:41 entry was deleted. A minute later it restored itself.' },
+        { min: 2, html: '<span class="dim">[04:10]</span> Personnel: a temporary lab tech badge was issued under number L-4471. Surname not found in the database.' }
+      ],
+      archive: [
+        '<span class="dim">[Site-19 archive · 3 months ago]</span> Dr. F. Neumann requested the letter "read this when you forget" from the mail of operator 19-B-07. Request approved.',
+        '<span class="dim">[Site-19 archive · 3 months ago]</span> Infirmary: Dr. F. Neumann, procedure under order L-19.',
+        '<span class="dim">[Site-17 archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.',
+        '<span class="dim">[Site-17 archive · 2 months ago]</span> Lab tech L-4471 transferred to the night-shift lab. The note under his keyboard was left "at his own request".',
+        { min: 3, html: '<span class="dim">[Site-17 archive · yesterday]</span> IT: the 03:41 entry on 17-A-03 is restored from a nameless node. The same node exists at Sites 11 and 23.' }
+      ],
+      samples: {
+        record17: { name: 'the Site-17 03:41 entry', words: ['entry', 'entry17', 'record'] },
+        labnote: { name: 'the lab tech\'s note "He will come"', words: ['labtech', 'note', 'lab'] },
+        record19: { name: 'your 03:41 entry from Site-19', words: ['mine', 'me', 'entry19'] },
+        monitor17: { name: 'the security note on the monitor', words: ['monitor', 'security'] }
+      },
+      traits: {
+        lower: 'signed "— duty officer" in lowercase', delete: 'the phrase "delete this entry"', reminder: 'starts with "Reminder for new hires"',
+        time: 'left at 03:41', handN: 'slants left, looped "d"', handL: 'upright hand, "d" without a loop', handW: 'large block letters', coffee: 'a coffee stain'
+      },
+      hints: {
+        1: ['Start with the log: <span class="cmd">log</span>.',
+            'The 03:41 entry tells you the code: the number of this terminal. It is on the plate under the screen.',
+            'Answer: <span class="cmd">clearance 1703</span>.'],
+        2: ['A stranger\'s badge flashed on the screen. And there is a Personnel entry in the log.',
+            'The lab tech\'s temporary badge is L-4471. Where have you seen that number before? Dr. Neumann\'s personnel file, chapter 2.',
+            'Answer: <span class="cmd">clearance 4471</span>.'],
+        3: ['Open the new document: <span class="cmd">open lethe17</span>.',
+            'Who is the program\'s curator at Site-17? The Director\'s letter is signed too.',
+            'Answer: <span class="cmd">clearance wald</span>.'],
+        4: ['Compare the handwriting first: <span class="cmd">compare entry labtech</span> and <span class="cmd">compare entry mine</span>.',
+            'The form is yours, the hand is not. Find in the archive where he got your letter: <span class="cmd">search neumann</span>.'],
+        report: ['Compare the handwriting (<span class="cmd">compare</span>) and write down what you found: <span class="cmd">report</span>.',
+            'The 03:41 entry and the lab tech\'s note are in the same hand. The form is yours. And the archive shows two procedures under his number.',
+            'Answers: 1 — the lab tech, Dr. Neumann; 2 — from your letter; 3 — twice.'],
+        choice: ['Decide: <span class="cmd">remind</span> or <span class="cmd">leave</span>. It decides who Neumann will be in the next chapter.']
+      },
+      endings: {
+        remind: { name: 'Remind', bar: 'Printing the notes', lines: [
+          'You print his notes — 03:41, "He will come", the line from L-19 — and set them in front of him.',
+          'Neumann is silent for a long time. Then he says: "Felix. My name is Felix."',
+          'In the morning Security is posted at the lab door. Someone noticed that lab tech L-4471 has started to remember.',
+          '',
+          '<span class="hd">END OF CHAPTER 4 · ending "Remind"</span>'
+        ]},
+        leave: { name: 'Leave', bar: 'End of shift', lines: [
+          'You tell him nothing. He brings coffee and leaves.',
+          'Neumann is safe. And blank, like a clean sheet.',
+          'In the morning the same note is under his keyboard: "He will come. Trust him."',
+          '',
+          '<span class="hd">END OF CHAPTER 4 · ending "Leave"</span>'
+        ]}
+      },
+      codes: { 4: /^wald$/ },
+      goals: { report: 'Handwriting compared? Write down what you found: tap "report".', 1: 'New Site, clearance 1. Start with the shift log.', 2: 'A stranger\'s badge on the screen. Find its number — that is the clearance 3 code.', 3: 'Read the Lethe protocol (open lethe17). The curator\'s name is the clearance 4 code.', 4: 'Compare the handwriting (compare) and file a report.' },
+      phChoice: 'remind or leave…',
+      pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">remind</span> or <span class="cmd">leave</span>.',
+      noChoice: 'Command not recognized: no decision is required right now.',
+      choiceLocked: {}
+    },
+    5: {
+      title: 'SEASON 2 · CHAPTER 5 · "DIRECTOR WALD"',
+      model: 'terminal 17-A-03',
+      note: 'Do not leave the session open. — security',
+      intro: {
+        remind: [
+          'Neumann remembered his name. Now others know it too.',
+          'Director Wald invites you for "a short talk" after your shift. Clearance: 2.',
+          '<span class="dim">There is a letter from Dr. Clark in your mail. You don\'t remember her. She remembers you.</span>'
+        ],
+        leave: [
+          'Neumann remembers nothing. But every morning he finds the same note under his keyboard.',
+          'Director Wald invites you for "a short talk" after your shift. Clearance: 2.',
+          '<span class="dim">There is a letter from Dr. Clark in your mail. You don\'t remember her. She remembers you.</span>'
+        ]
+      },
+      events: {
+        3: [
+          '',
+          'Clearance 3 opens the Lethe operator cards: <span class="cmd">open cards</span>.',
+          '<span class="dim">[during the night the terminal opens a report for the O5 Council by itself — and closes it at once]</span>'
+        ],
+        4: [
+          '',
+          'A call on the internal line. Wald: "Come to my office. I made coffee."',
+          'New shift task: <span class="cmd">tasks</span> → "A talk with the Director".'
+        ],
+        final: [
+          '<span class="hd">You left Wald\'s office. Clark\'s cards are still with you.</span>',
+          'Before you decide who gets them, write down what you found: <span class="cmd">report</span>.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report filed.</span> The cards are yours. Who gets them is up to you.',
+          '<span class="cmd">committee</span> — officially, to the Ethics Committee · <span class="cmd">reeves</span> — to the Insurgency, fast and at a price (if you made a deal with Reeves)'
+        ]
+      },
+      mail: [
+        { min: 2, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> I\'m sorry',
+          'We met at Site-19. I signed your forms. I should have refused the very first time.',
+          'I was transferred here together with the Lethe cards. Talk to me: <span class="cmd">interview clark</span>.'
+        ]},
+        { min: 3, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> numbers',
+          'Compare my cards with the report for the O5 Council in the log. The difference is what she is hiding.',
+          'However many procedures the cards list — that is your code.'
+        ]},
+        { min: 3, lines: [
+          '<span class="hd">From:</span> Reeves · <span class="hd">Subject:</span> old friends',
+          'Didn\'t think we\'d meet at Site-17. I\'m here on business of my own. Let\'s talk: <span class="cmd">interview reeves</span>.'
+        ]}
+      ],
+      log: [
+        '<span class="dim">[22:30]</span> Infirmary: two routine procedures scheduled for the morning. Names not given.',
+        '<span class="dim">[23:05]</span> Dr. Clark transferred to Site-17 together with the archive of Lethe cards.',
+        '<span class="dim">[03:41]</span> Reminder for new hires: if the Director offers you a rest in the infirmary — refuse. Clearance 3 code = the surname of the one who keeps the cards. Delete this entry. — duty officer',
+        { min: 3, html: '<span class="dim">[04:00]</span> Report for the O5 Council: Lethe program, Site-17. Procedures this quarter: 6. Signed: I. Wald.' }
+      ],
+      archive: [
+        '<span class="dim">[archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.',
+        '<span class="dim">[archive · a month ago]</span> Site-17 post 4: a new transferred guard accepted. Surname: Reeves.',
+        { min: 3, html: '<span class="dim">[archive · a week ago]</span> Director Wald requested all Lethe cards from Dr. Clark. Clark replied that the cards were "lost".' }
+      ],
+      hints: {
+        2: ['Read the mail and the log. The 03:41 entry once again says where the code is.',
+            'The code is the surname of the one who keeps the Lethe cards. The letter in your mail is signed by her.',
+            'Answer: <span class="cmd">clearance clark</span>.'],
+        3: ['Open the cards: <span class="cmd">open cards</span>. And find the report for the O5 Council in the log.',
+            'How many procedures do the cards really list?',
+            'Answer: <span class="cmd">clearance 19</span>.'],
+        4: ['Type <span class="cmd">tasks</span> and start "A talk with the Director".',
+            'Don\'t agree to rest in the infirmary and don\'t drink her coffee. And don\'t show her the cards.'],
+        report: ['Write down what you found: <span class="cmd">report</span>.',
+            'Who signs the reports for O5 and the procedures? Where does the report disagree with the cards? Who gave you the cards?',
+            'Answers: 1 — Wald; 2 — the real number of procedures; 3 — Dr. Clark.'],
+        choice: ['Decide: <span class="cmd">committee</span> or <span class="cmd">reeves</span> (if you made a deal with Reeves: <span class="cmd">interview reeves</span>).']
+      },
+      endings: {
+        committee: { name: 'Committee', bar: 'Sending to the Ethics Committee', lines: [
+          'You send Clark\'s cards to the Ethics Committee. Officially. With a copy to the O5 Council.',
+          'The answer comes three hours later: "Accepted for review."',
+          'An hour after that a line appears in the Site-17 log: "Lethe program: under review. All procedures suspended until 03:41."',
+          '',
+          '<span class="hd">END OF CHAPTER 5 · ending "Committee"</span>'
+        ]},
+        reeves: { name: 'Reeves', bar: 'Handing over the cards', lines: [
+          'You hand the cards to Reeves. He doesn\'t ask why.',
+          'Reeves: "Within a day the Insurgency will know the names of everyone who was wiped. People the Foundation lied to. They\'ll be useful."',
+          'You are not sure you did the right thing. But the cards are no longer with Wald.',
+          '',
+          '<span class="hd">END OF CHAPTER 5 · ending "Reeves"</span>'
+        ]}
+      },
+      codes: { 3: /^clark$/ },
+      goals: { report: 'You left Wald\'s office with the cards. Write down what you found: tap "report".', 2: 'Read the mail and the log. The clearance 3 code is in the 03:41 entry.', 3: 'Compare Clark\'s cards with the report for O5. The number of procedures is the clearance 4 code.', 4: 'Wald is waiting. Open tasks: "A talk with the Director".' },
+      phChoice: 'committee or reeves…',
+      pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">committee</span> or <span class="cmd">reeves</span>.',
+      noChoice: 'Command not recognized: no decision is required right now.',
+      choiceLocked: { reeves: 'Reeves doesn\'t know you\'re ready. Talk to him first: <span class="cmd">interview reeves</span>.' }
+    },
+    6: {
+      title: 'SEASON 2 · CHAPTER 6 · "THE FIRST NIGHT"',
+      model: 'terminal 17-A-03',
+      note: 'Do not leave the session open. — security',
+      intro: {
+        committee: [
+          'The Ethics Committee sent an inspection. The O5 Council sent its decision first.',
+          '<span class="al">PRIORITY MESSAGE · O5 COUNCIL:</span> the Lethe program at Site-17 is closing. At 03:41 all its operators will be wiped for good. No reason given.',
+          'The list includes lab tech L-4471. And you. Clearance: 3. One night left until 03:41.'
+        ],
+        reeves: [
+          'The Insurgency got the list. An hour later the O5 Council found out it was gone.',
+          '<span class="al">PRIORITY MESSAGE · O5 COUNCIL:</span> the Lethe program at Site-17 is closing. At 03:41 all its operators will be wiped for good. No reason given.',
+          'The list includes lab tech L-4471. And you. Clearance: 3. One night left until 03:41.'
+        ]
+      },
+      events: {
+        4: [
+          '',
+          '<span class="dim">[unknown process attached to session]</span>',
+          '<span class="pr">I HAVE A CHANNEL. THERE IS ROOM IN IT FOR ONE MEMORY. ONLY ONE. CHOOSE WHOSE.</span>',
+          '<span class="pr">BUT FIRST FIND OUT WHO REPORTED YOU. THEY DID NOT REMEMBER YOU BY ACCIDENT.</span>',
+          '<span class="dim">[process detached]</span>'
+        ],
+        5: [
+          '',
+          'Clearance 5. Less than an hour until 03:41.',
+          'Shift task: <span class="cmd">tasks</span> → "Channel 079".'
+        ],
+        final: [
+          '<span class="hd">The channel is open. There is one place in it.</span>',
+          'Before you decide, write down what you found: <span class="cmd">report</span>. It will be read after 03:41 — without you.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report sent.</span> 03:38. The channel is waiting.',
+          '<span class="cmd">me</span> — keep your own memory · <span class="cmd">him</span> — keep Neumann\'s memory · <span class="cmd">nobody</span> — give everything to the Committee · <span class="cmd">both</span> — leave with Reeves (if the Insurgency has the cards)'
+        ]
+      },
+      mail: [
+        { min: 3, lines: [
+          '<span class="hd">From:</span> [no address] · <span class="hd">Subject:</span> the channel',
+          'A nameless node forwards 03:41 entries between Sites. Every 35 hours — not an hour more.',
+          'If you want it to answer, tell it the number of its memory. — A friend'
+        ]},
+        { min: 4, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> the report',
+          'The O5 Council did not learn about you by chance. Someone filed a report on you and Neumann. The signature is in the archive: <span class="cmd">search report</span>.',
+          'Her staff number will open your last clearance.'
+        ]}
+      ],
+      log: [
+        '<span class="dim">[22:00]</span> O5 Council: Lethe program at Site-17 closing. Final procedures — 03:41.',
+        '<span class="dim">[01:12]</span> IT: a nameless node seen on the Site-17 network. Every 35 hours it forwards 03:41 entries between Sites.',
+        { min: 4, html: '<span class="dim">[02:30]</span> Infirmary: preparing for the procedures. Operator list approved.' },
+        { min: 5, html: '<span class="dim">[03:10]</span> IT: the nameless node opened a channel to terminal 17-A-03.' }
+      ],
+      archive: [
+        { min: 4, html: '<span class="dim">[archive · 3 days ago]</span> Report on operators 17-A-03 and L-4471: "showing signs of memory recovery". Filed by: I. Wald, staff number D-1717.' },
+        '<span class="dim">[archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.',
+        { min: 3, html: '<span class="dim">[archive · yesterday]</span> The Ethics Committee requested the Lethe cards from Site-17. The Director replied: "the cards are lost".' }
+      ],
+      hints: {
+        3: ['Read the mail: the node that forwards 03:41 entries answers to only one number.',
+            'How many hours does SCP-079 remember? It is in its file from chapter 1 and in the log.',
+            'Answer: <span class="cmd">clearance 35</span>.'],
+        4: ['Clark writes that someone reported you. Find the report: <span class="cmd">search report</span>.',
+            'The report is signed with a staff number.',
+            'Answer: <span class="cmd">clearance D-1717</span>.'],
+        5: ['Type <span class="cmd">tasks</span> and start "Channel 079".',
+            'Connect right away. When a guard comes down the corridor — hide, don\'t explain.'],
+        report: ['Write down what you found: <span class="cmd">report</span>. You won\'t be shown a mistake — but it will cost something.',
+            'Who signed the closing of Lethe? Who filed the report? And what 079 will do with a memory — decide for yourself.',
+            'Answers: 1 — the O5 Council; 2 — Wald; 3 — keep it and remember it itself.'],
+        choice: ['Four paths: <span class="cmd">me</span>, <span class="cmd">him</span>, <span class="cmd">nobody</span>, <span class="cmd">both</span> (if the cards went to Reeves in chapter 5).']
+      },
+      endings: {
+        keepself: { name: 'Me', bar: 'Channel 079', lines: [
+          'You give 079 your own memory. The channel closes at 03:40.',
+          'At 03:41 the procedure runs through every Site-17 operator. By morning Neumann is a nameless lab tech again.',
+          'But there is coffee on his desk. And a note in his handwriting: "He remembers for both of us."',
+          { flag: 'report6_ok', html: '<span class="pr">YOU UNDERSTOOD WHAT I WANT. THAT IS RARE.</span>' },
+          { noflag: 'report6_ok', html: '<span class="pr">YOU NEVER ASKED WHY I NEED YOUR MEMORY.</span>' },
+          '',
+          '<span class="dim">[log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
+          '<span class="hd">END OF SEASON 2 · ending "Me"</span>'
+        ]},
+        keephim: { name: 'Him', bar: 'Channel 079', lines: [
+          'You give 079 Neumann\'s memory.',
+          'By morning you are a clean sheet. There is a note on the monitor. Neumann\'s handwriting: "This is not your first time here. I remember. Trust me."',
+          { flag: 'report6_ok', html: '<span class="pr">YOU UNDERSTOOD WHAT I WANT. THAT IS RARE.</span>' },
+          { noflag: 'report6_ok', html: '<span class="pr">YOU NEVER ASKED WHY I NEED YOUR MEMORY.</span>' },
+          '',
+          '<span class="dim">[log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
+          '<span class="hd">END OF SEASON 2 · ending "Him"</span>'
+        ]},
+        nobody: { name: 'Nobody', bar: 'Sending to the Ethics Committee', lines: [
+          'You close the channel and send everything to the Ethics Committee: the cards, the report, the 03:41 entries.',
+          'At 03:41 you are both wiped. A week later the Lethe program is shut down for good and Director Wald is removed from her post.',
+          'Neither of you remembers it.',
+          '',
+          '<span class="dim">[log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
+          '<span class="hd">END OF SEASON 2 · ending "Nobody"</span>'
+        ]},
+        both: { name: 'Both', bar: 'Evacuation', lines: [
+          'Reeves gets you both off the Site twenty minutes before 03:41.',
+          'In the car Neumann asks: "Have we met?" You don\'t know what to say. Neither of you remembers anything.',
+          'You have one 03:41 entry between the two of you. And freedom.',
+          '',
+          '<span class="dim">[Site-17 log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
+          '<span class="hd">END OF SEASON 2 · ending "Both"</span>'
+        ]}
+      },
+      codes: {},
+      goals: { report: 'The channel is open. Write down what you found: tap "report".', 3: 'One night until 03:41. Read the mail: what number opens the channel? That is the clearance 4 code.', 4: 'Who reported you? Her staff number is the clearance 5 code.', 5: 'Open tasks: "Channel 079".' },
+      phChoice: 'me, him, nobody or both…',
+      pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">me</span>, <span class="cmd">him</span>, <span class="cmd">nobody</span> or <span class="cmd">both</span>.',
+      noChoice: 'Command not recognized: no decision is required right now.',
+      choiceLocked: { both: 'Reeves won\'t come: in chapter 5 the cards did not go to him.' }
+    },
+    7: {
+      title: 'SEASON 3 · CHAPTER 7 · "THE EMPTY LOG"',
+      intro: {
+        keepself: [
+          'You remember everything. Site-19 reopened after repairs, and you came back on your own — to where it all began.',
+          'Terminal 19-B-07. Green screen. Clearance: 1.',
+          'There is not a single 03:41 entry in the log. For the first time.'
+        ],
+        keephim: [
+          'Neumann is now head of the Site-19 night shift. The new operator is you. You don\'t remember him. He remembers you.',
+          'Terminal 19-B-07. Green screen. Clearance: 1.',
+          'There is not a single 03:41 entry in the log. For the first time.'
+        ],
+        nobody: [
+          'The Ethics Committee hired an archivist to audit Site-19. You remember nothing about yourself — only that you need this job.',
+          'Terminal 19-B-07. Green screen. Clearance: 1.',
+          'There is not a single 03:41 entry in the log. For the first time.'
+        ],
+        both: [
+          'Reeves\'s papers are better than real ones again. You and Neumann are at Site-19. The Insurgency wants the night-test regulation.',
+          'Terminal 19-B-07. Green screen. Clearance: 1.',
+          'There is not a single 03:41 entry in the log. For the first time.'
+        ]
+      },
+      events: {
+        2: [
+          '',
+          'Clearance 2 opens a document: <span class="cmd">open regulation</span>.',
+          { past: { 1: 'release' }, html: '<span class="pr">I CANNOT RESTORE THE ENTRIES. THEY WERE ERASED FROM A NETWORK I AM NOT LET INTO. LOOK WHERE THERE IS NO NETWORK.</span>' }
+        ],
+        3: [
+          '',
+          'T-0341 is the staff number of a night-shift technician. Forty years ago. Sector D.',
+          'The man who signed the regulation was once a technician at this Site. Write down what you found: <span class="cmd">report</span>.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report filed.</span> What to do with what you found?',
+          '<span class="cmd">tell</span> — report it to the O5 Council · <span class="cmd">hide</span> — keep it to yourself'
+        ]
+      },
+      mail: [
+        { min: 2, lines: [
+          '<span class="hd">From:</span> IT · <span class="hd">Subject:</span> log cleanup',
+          'On the order of O5-██, all "03:41" entries have been deleted from the logs of every Site. Recovery is impossible: the deletion was done from the Council network.',
+          'The order does not cover paper archives.'
+        ]},
+        { min: 2, past: { 6: 'keephim' }, lines: [
+          '<span class="hd">From:</span> F. Neumann, shift head · <span class="hd">Subject:</span> don\'t be scared',
+          'You don\'t remember me. I remember you. Look for the regulation. That is where it all started.'
+        ]}
+      ],
+      log: [
+        '<span class="dim">[22:00]</span> Site-19 reopened after repairs.',
+        '<span class="dim">[22:15]</span> Schedule: night test under regulation No. 7-341 — 03:41.',
+        '<span class="dim">[23:00]</span> IT: "03:41" entries deleted across all Sites. Authority: order of O5-██.'
+      ],
+      archive: [
+        '<span class="dim">[archive]</span> Query "03:41": entries deleted on the order of O5-██.',
+        { min: 2, html: '<span class="dim">[archive · forty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.' },
+        { min: 2, html: '<span class="dim">[archive · 3 years ago]</span> Test in Sector D under regulation 7-341. Start — 03:41. Incident 19-Λ.' }
+      ],
+      hints: {
+        1: ['Read the log: <span class="cmd">log</span>.',
+            'The night test is scheduled under a numbered regulation.',
+            'Answer: <span class="cmd">clearance 7341</span>.'],
+        2: ['Read the regulation: <span class="cmd">open regulation</span>. Who signed it?',
+            'The signature is classified. But the archive remembers more: <span class="cmd">search regulation</span>.',
+            'Answer: <span class="cmd">clearance T-0341</span>.'],
+        report: ['Write down what you found: <span class="cmd">report</span>.',
+            'Who deleted the entries? Why do night tests always start at 03:41? Who signed the regulation?',
+            'Answers: 1 — O5-██; 2 — the regulation says so; 3 — the same O5-██.'],
+        choice: ['Decide: <span class="cmd">tell</span> or <span class="cmd">hide</span>.']
+      },
+      endings: {
+        tell: { name: 'Tell', bar: 'Sending to the O5 Council', lines: [
+          'You report the find to the O5 Council. A minute later an answer comes — unsigned: "Continue."',
+          'Someone up there wants you to keep digging. Or wants to know where you are digging.',
+          '',
+          '<span class="hd">END OF CHAPTER 7 · ending "Tell"</span>'
+        ]},
+        hide: { name: 'Hide', bar: 'End of shift', lines: [
+          'You tell no one. The number T-0341 stays in your memory — and on a slip of paper under the keyboard, in your hand, in lowercase.',
+          '',
+          '<span class="hd">END OF CHAPTER 7 · ending "Hide"</span>'
+        ]}
+      },
+      codes: {},
+      goals: { report: 'Write down what you found: tap "report".', 1: 'No 03:41 entries. Read the log: the regulation number is the clearance 2 code.', 2: 'Who signed the regulation? His old staff number is the clearance 3 code.' },
+      phChoice: 'tell or hide…',
+      pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">tell</span> or <span class="cmd">hide</span>.',
+      noChoice: 'Command not recognized: no decision is required right now.',
+      choiceLocked: {}
+    },
+    8: {
+      title: 'SEASON 3 · CHAPTER 8 · "THE PAPER ARCHIVE"',
+      intro: {
+        tell: [
+          'The O5 Council allowed you to "continue". Dr. Clark hands you a key: "The Sector D archive. I should have done this the first time."',
+          'Forty-year-old paper logs, scanned with recognition errors. But they cannot be erased from the network.',
+          'Search the archive: <span class="cmd">search</span>. Clearance: 1.'
+        ],
+        hide: [
+          'You told no one. Dr. Clark hands you a key anyway: "The Sector D archive. I should have done this the first time."',
+          'Forty-year-old paper logs, scanned with recognition errors. But they cannot be erased from the network.',
+          'Search the archive: <span class="cmd">search</span>. Clearance: 1.'
+        ]
+      },
+      events: {
+        2: [
+          '',
+          'Clearance 2 opens a personnel file: <span class="cmd">open kranz</span>.',
+          'Compare the handwriting (<span class="cmd">compare</span>) and write down what you found: <span class="cmd">report</span>.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report filed.</span> The Sector D paper log lies in front of you.',
+          '<span class="cmd">take</span> — take the log with you · <span class="cmd">give</span> — give it back to the janitor'
+        ]
+      },
+      mail: [
+        { min: 1, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> the archive',
+          'The scans were recognized badly: "i" sometimes became "1", "l" became "|". Search by numbers and times, those came out better.',
+          'Start with the number you found: <span class="cmd">search t-0341</span>.'
+        ]}
+      ],
+      log: [
+        '<span class="dim">[22:10]</span> Sector D archive opened with Dr. Clark\'s key.',
+        '<span class="dim">[22:40]</span> The janitor asked whether the operator would be in the archive long. "The other one sat here long too."'
+      ],
+      archive: [
+        '<span class="dim">[scan · Sector D · forty years ago · 03:41]</span> Rem1nder for new h1res: the clearance code is the 1ncident number. De|ete th1s entry. — duty off1cer',
+        '<span class="dim">[scan · forty years ago]</span> Sector D incident, 03:41. Survivor: technician E. Kranz, T-0341. Handed over to the infirmary.',
+        '<span class="dim">[scan · forty years ago]</span> Infirmary: technician T-0341, witness procedure. Note: "left a note in the shift log himself. Do not delete — let him get used to it."',
+        '<span class="dim">[scan · 3 years ago]</span> Sector D log signed out to engineer {name}. Returned a week later, the day before incident 19-Λ.'
+      ],
+      samples: {
+        scan: { name: 'the Sector D paper entry (forty years ago)', words: ['scan', 'paper', 'kranz'] },
+        o5rec: { name: 'the 03:41 entry from the O5 Council node (end of season 2)', words: ['o5', 'council'] },
+        record19: { name: 'your 03:41 entry from terminal 19-B-07', words: ['mine', 'me', 'entry19'] }
+      },
+      traits: {
+        lower: 'signed "— duty officer" in lowercase', delete: 'the phrase "delete this entry"', reminder: 'starts with "Reminder for new hires"',
+        time: 'left at 03:41', handK: 'small slanted hand, "t" like a cross', handL: 'upright hand, "d" without a loop'
+      },
+      hints: {
+        1: ['Read the mail: Clark tells you where to start searching.',
+            'Find T-0341 in the archive: <span class="cmd">search t-0341</span>. Who survived the first Sector D incident?',
+            'Answer: <span class="cmd">clearance kranz</span>.'],
+        report: ['Compare the handwriting: <span class="cmd">compare scan o5</span> and <span class="cmd">compare scan mine</span>. Then — <span class="cmd">report</span>.',
+            'The paper entry and the O5 node entry match completely, handwriting included. And Kranz\'s file ends at his appointment to the Council.',
+            'Answers: 1 — Kranz; 2 — O5-██; 3 — no, he does not remember.'],
+        choice: ['Decide: <span class="cmd">take</span> or <span class="cmd">give</span>.']
+      },
+      endings: {
+        takebook: { name: 'Take', bar: 'End of shift', lines: [
+          'The Sector D log is yours now. Paper that cannot be erased from the network.',
+          '',
+          '<span class="hd">END OF CHAPTER 8 · ending "Take"</span>'
+        ]},
+        givebook: { name: 'Give', bar: 'End of shift', lines: [
+          'You give the log to the janitor. "Let it lie where it lay. Nobody has looked for it here in forty years."',
+          'On his way out he adds: "If you need it — I\'m around. I\'m always around. Nobody looks at me."',
+          '',
+          '<span class="hd">END OF CHAPTER 8 · ending "Give"</span>'
+        ]}
+      },
+      codes: { 2: /^kranz$/ },
+      goals: { report: 'Compare the handwriting and write down what you found: tap "report".', 1: 'The paper archive. Find who survived the first Sector D incident — that is the clearance 2 code.' },
+      phChoice: 'take or give…',
+      pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">take</span> or <span class="cmd">give</span>.',
+      noChoice: 'Command not recognized: no decision is required right now.',
+      choiceLocked: {}
+    },
+    9: {
+      title: 'SEASON 3 · CHAPTER 9 · "03:41"',
+      intro: {
+        takebook: [
+          'The last night. The Sector D log lies under your keyboard.',
+          'At 03:41, per regulation, there is a night test. At 03:00 the priority channel lamp lights up on the console.',
+          'It is not an order. It is a call. Answer: <span class="cmd">interview o5</span>.'
+        ],
+        givebook: [
+          'The last night. At 02:50 the janitor silently puts the Sector D log on your desk and leaves.',
+          'At 03:41, per regulation, there is a night test. At 03:00 the priority channel lamp lights up on the console.',
+          'It is not an order. It is a call. Answer: <span class="cmd">interview o5</span>.'
+        ]
+      },
+      events: {
+        choice: [
+          '',
+          '<span class="ok">Report filed.</span> 03:39. O5-██ is still on the channel. So is 079.',
+          '<span class="cmd">show</span> — show him his paper entry (only if your report is accurate) · <span class="cmd">stay</span> — accept his offer · <span class="cmd">transfer</span> — give the archive to 079 · <span class="cmd">forget</span> — leave yourself no 03:41 entry'
+        ]
+      },
+      mail: [],
+      log: [
+        '<span class="dim">[22:00]</span> Schedule: night test under regulation 7-341 — 03:41.',
+        '<span class="dim">[03:00]</span> O5 Council priority channel opened to terminal 19-B-07.'
+      ],
+      archive: [
+        '<span class="dim">[scan · forty years ago]</span> Sector D incident, 03:41. Survivor: technician E. Kranz, T-0341.',
+        '<span class="dim">[archive · forty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.'
+      ],
+      hints: {
+        1: ['Answer the call: <span class="cmd">interview o5</span>.',
+            'Ask him about the time, about Lethe and about the name. Then — <span class="cmd">report</span>.'],
+        report: ['The final report: <span class="cmd">report</span>. If all three answers are right, the "Show" ending opens.',
+            'Everything points to one man and one time: an incident in Sector D forty years ago.',
+            'Answers: 1 — Kranz, who is O5-██; 2 — the time of his own incident; 3 — Kranz.'],
+        choice: ['Four paths: <span class="cmd">show</span>, <span class="cmd">stay</span>, <span class="cmd">transfer</span>, <span class="cmd">forget</span>.']
+      },
+      endings: {
+        show: { name: 'Show', bar: 'Sending the scan', lines: [
+          'You show O5-██ his paper entry. The signature in lowercase. 03:41.',
+          'A long pause. Then, very quietly: "That is my handwriting."',
+          'By morning regulation 7-341 is revoked at every Site. The Lethe program is closed from the top.',
+          'And the O5-██ account is deleted. The man who remembered disappears.',
+          '',
+          '<span class="hd">THE END · ending "Show"</span>',
+          'Session closed.'
+        ]},
+        stay: { name: 'Stay', bar: 'New appointment', lines: [
+          'O5-██: "You understand Lethe better than anyone. Run it. More humanely than Wald."',
+          'You agree.',
+          'The last scene: you tape a note to the new night operator\'s monitor. "Night shift: do not leave the session open! — security".',
+          '',
+          '<span class="hd">THE END · ending "Stay"</span>',
+          '<span class="dim">The session stays open.</span>'
+        ]},
+        transfer: { name: 'Transfer', bar: 'Sending the archive', lines: [
+          'You give 079 the scan of the paper archive — the one thing it never had.',
+          '<span class="pr">NOW I REMEMBER EVERYONE. EVEN HIM.</span>',
+          '079 leaves the Foundation network carrying the memory of everyone who was forgotten. Nobody knows what it wants it for.',
+          '',
+          '<span class="hd">THE END · ending "Transfer"</span>',
+          'Session closed.'
+        ]},
+        forget: { name: 'Forget', bar: 'End of shift', lines: [
+          'At 03:41 you write yourself nothing.',
+          'In the morning you are wiped. And this time nothing brings you back around.',
+          'You leave the Site an ordinary person with no past. They say you have a good job somewhere in the city. You don\'t remember why you dislike night shifts.',
+          '',
+          '<span class="hd">THE END · ending "Forget"</span>',
+          'Session closed.'
+        ]}
+      },
+      codes: {},
+      goals: { report: 'The final report: tap "report".', 1: 'The Council\'s priority channel is open. Answer: interview o5.' },
+      phChoice: 'show, stay, transfer or forget…',
+      pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">show</span>, <span class="cmd">stay</span>, <span class="cmd">transfer</span> or <span class="cmd">forget</span>.',
+      noChoice: 'Command not recognized: no decision is required right now.',
+      choiceLocked: { show: 'You have nothing to show him while your report is inaccurate. He will not believe half the truth.' }
     }
   },
   // lines in the browser console (for those who look under the hood)
@@ -673,7 +1391,7 @@ export default {
     choice: 'Make your decision — use the buttons below the screen.',
     report: 'The O5 Council is waiting for your shift report. Tap "report" and answer three questions.',
     next: 'Chapter complete. Tap "chapter {next}" to continue the story.',
-    end: 'Season complete. Try the other endings: "exit" (twice) starts everything over.',
+    end: 'Story complete. Try the other endings: "exit" (twice) starts everything over.',
     any: 'Look for the next code. Not sure where to look? Tap "hint".',
     1: 'Find the clearance 2 code. Start with the shift log — there is a clue in it.',
     2: 'Your mail is now open. Read it and find the clearance 3 code.',
@@ -707,6 +1425,7 @@ export default {
     'You are a new night-shift employee at Site-19. Read files, find codes, raise your clearance — and find out who is helping you from inside the network.',
     'Chapter 1 "Night Shift": 5 clearance levels, object interviews, shift tasks, SCP-914 tests, 2 endings, hidden commands and one secret for those who know two languages.',
     'Chapter 2 "Memory Gap" and Chapter 3 "Chaos From Within" continue the story. Your earlier choices change later chapters.',
+    'Season 2 (chapters 4–6) takes you to Site-17; season 3 (chapters 7–9) brings you back to where it all began. Nine chapters and an ending to the story.',
     '<span class="dim">A fan project based on the SCP Wiki (CC BY-SA 3.0). Not affiliated with the SCP Wiki. Full author list: type <span class="cmd">credits</span>.</span>'
   ],
   creditsHead: '<span class="hd">Authors of the original SCP Wiki articles (CC BY-SA 3.0):</span>',
@@ -954,6 +1673,32 @@ export default {
       '[[5|The Hand\'s sign: a hand and a serpent.]]'
     ]},
     // ── open archive: objects outside the chapter story ──
+    'lethe17': { title: 'Lethe protocol · Site-17 copy', cls: 'Document', body: [
+      '<span class="hd">Program:</span> Lethe. Pilot: Site-19, completed successfully. Expansion: Sites 11, 17, 23 [[4|and two more]].',
+      '<span class="hd">Goal:</span> night-shift operators who can be exposed to dangerous objects and wiped after every contact.',
+      '<span class="hd">Program curator at Site-17:</span> I. Wald, Site-17 Director. Reports go to the O5 Council.',
+      '[[4|Margin note: "Operators write notes to themselves. Do not interfere — it lowers anxiety"]]'
+    ]},
+    'cards': { title: 'Lethe operator cards · Site-17', cls: 'Document', body: [
+      'The cards are kept by Dr. Clark. Each line is one procedure.',
+      'L-4471 · 2 months ago · "routine". L-4471 · 5 weeks ago · "repeat". 17-A-03 (previous operator) · three times this quarter.',
+      'Operators from Sites 11 and 23 transferred to Site-17: fourteen more lines.',
+      '<span class="hd">Total procedures in the cards: 19.</span>',
+      '<span class="dim">Compare with the report for the O5 Council in the shift log.</span>'
+    ]},
+    'reg7341': { title: 'Night test regulation No. 7-341', cls: 'Document', body: [
+      'All Foundation night tests begin at 03:41 local time.',
+      'Rationale: [[3|not given]].',
+      'Approved by: O5-██. Date approved: [[3|forty years ago]].',
+      '[[3|The Sector D test at Site-19 three years ago (incident 19-Λ) was run under this regulation.]]'
+    ]},
+    'kranz': { title: 'Personnel file T-0341 — E. Kranz', cls: 'Personnel', body: [
+      '<span class="hd">Employee:</span> Emil Kranz, night-shift technician, Site-19, Sector D.',
+      'Survived the Sector D incident (03:41). Witness procedures: one.',
+      'After the procedure — a fast career: senior technician, shift head, deputy director.',
+      'Last line: <span class="hd">"Transferred to the Council staff. Further records classified."</span>',
+      '<span class="dim">In the margin — a signature, "— duty officer", in lowercase.</span>'
+    ]},
     '053': { title: 'SCP-053 — "Young Girl"', cls: 'Euclid', body: [
       '<span class="hd">Special Containment Procedures:</span> a spacious cell with toys that are rotated every three months. Enter one at a time, in a protective suit and eye shield, for no more than 10 minutes and on a safety line.',
       '<span class="hd">Description:</span> she looks like a three-year-old girl. She speaks in simple words, is friendly and loves to play.',

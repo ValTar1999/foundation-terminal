@@ -15,11 +15,14 @@ export function hud() {
   $('lvlnum').textContent = S.level;
   $('lvlbar').innerHTML = [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= S.level ? 'on' : '') + '"></i>').join('');
   const short = (S.name || '').toLowerCase().replace(/\s+/g, '.').slice(0, 12);
-  promptEl.textContent = S.dlg ? (L().dialogs[S.dlg.id].prompt || '?') + ' >' : S.step === 'in' ? short + '@z19 >' : S.step === 'login' ? 'ID:' : '>';
+  promptEl.textContent = S.dlg ? (L().dialogs[S.dlg.id].prompt || '?') + ' >' : S.step === 'in' ? short + '@z' + (DC().site || '19') + ' >' : S.step === 'login' ? 'ID:' : '>';
   inp.setAttribute('aria-label', L().ui[S.step === 'login' ? 'ariaName' : 'ariaCmd']);
   inp.placeholder = L().ui[S.dlg ? 'phDialog' : S.step === 'standby' ? 'phStandby' : S.step === 'login' ? 'phLogin' : S.choice && !S.ending ? 'phChoice' : 'phIn'];
   if (S.choice && !S.ending && !S.dlg && S.step === 'in' && CH().phChoice) inp.placeholder = CH().phChoice;
   $('chnum').textContent = S.ch;
+  // терминал зависит от Зоны: цвет экрана, табличка модели и записка на мониторе
+  document.body.classList.toggle('site17', DC().site === '17');
+  $('t-note').textContent = CH().note || L().ui.note; $('t-model').textContent = CH().model || L().ui.model;
 }
 
 // все надписи вокруг терминала — на текущем языке
@@ -28,7 +31,7 @@ export function applyUI() {
   document.documentElement.lang = rt.lang; document.title = u.docTitle;
   $('t-title').textContent = u.title; $('t-sub').textContent = u.sub;
   $('t-emp').textContent = u.employee; $('t-clr').textContent = u.clearance; $('t-chap').textContent = u.chapter;
-  $('t-pwr').textContent = u.lampPower; $('t-proc').textContent = u.lampProc; $('t-note').textContent = u.note; $('t-model').textContent = u.model;
+  $('t-pwr').textContent = u.lampPower; $('t-proc').textContent = u.lampProc; 
   $('send').setAttribute('aria-label', u.send); $('send').title = u.send;
   screenEl.setAttribute('aria-label', u.screen); out.setAttribute('aria-label', u.out);
   $('chips').setAttribute('aria-label', u.quick);

@@ -23,7 +23,8 @@ export function raise(code) {
   line(M('granted', { n: want }), 'ok');
   const ev = CH().events[want] || [];
   if (want === 3 && S.ch === 1) { pause(1400); call(breach); call(() => markSeen(3)); return; }
-  if (ev.length) { pause(1200); call(flicker); lines(ev.map(l => fmt(l))); }
+  const evl = ev.filter(l => typeof l === 'string' || pastOk(l)).map(l => fmt(typeof l === 'string' ? l : l.html));
+  if (evl.length) { pause(1200); call(flicker); lines(evl); }
   call(() => markSeen(want));
   if (avail(CH().mail).some(m => m.min === want)) line(M('newMail'), 'dim');
 }
@@ -32,7 +33,7 @@ export function markSeen(n) { if (S.seen < n) { S.seen = n; save(); } }
 
 // после перезагрузки: недосмотренная сюжетная сцена повторяется (без сирены), решение по 079 — напоминается
 export function replayMissed() {
-  if (S.seen < S.level && CH().events[S.level]) { pause(600); lines(CH().events[S.level].map(l => fmt(l))); call(() => markSeen(S.level)); }
+  if (S.seen < S.level && CH().events[S.level]) { pause(600); lines(CH().events[S.level].filter(l => typeof l === 'string' || pastOk(l)).map(l => fmt(typeof l === 'string' ? l : l.html))); call(() => markSeen(S.level)); }
   else if (S.choice && !S.ending && S.ch > 1 && (CH().events.choice || CH().events.final)) { pause(600); lines((CH().events.choice || CH().events.final).map(l => fmt(l))); }
   else if (S.choice && !S.ending) line(CH().pending || M('pending'));
 }
@@ -54,7 +55,7 @@ export function decide(kind) {
   const dc = DC(), opt = (dc.choiceNeed || {})[kind];
   if (!S.choice || !(dc.choices || []).includes(kind)) { line(CH().noChoice || M('noChoice'), 'dim'); return; }
   if (S.ending) { line(endedMsg()); return; }
-  if (opt && !flag(opt)) { line(CH().choiceLocked[kind], 'dim'); return; } // концовка закрыта, пока не сделано нужное
+  if (opt && !(typeof opt === 'string' ? flag(opt) : pastOk(opt))) { line(CH().choiceLocked[kind], 'dim'); return; } // концовка закрыта, пока не сделано нужное
   const e = CH().endings[kind], fx = (D.endFx || {})[kind] || {};
   // решение необратимо: первый раз — предупреждение, повтор той же команды — выбор
   if (S.endArmed !== kind) { S.endArmed = kind; hud(); line(M('confirmEnd', { ch: S.ch, ending: e.name, cmd: cmdName(kind) })); return; }
@@ -86,7 +87,7 @@ export function nextChapter() {
   line('<span class="hd">' + CH().title + '</span>');
   line('');
   const intro = CH().intro, prev = S.past[S.ch - 1];
-  lines((intro[prev] || intro.any || []).map(l => fmt(l)));
+  lines((intro[prev] || intro.any || []).filter(l => typeof l === 'string' || pastOk(l)).map(l => fmt(typeof l === 'string' ? l : l.html)));
   if (avail(CH().mail).some(m => (m.min || 0) <= S.level)) line(M('newMail'), 'dim');
 }
 

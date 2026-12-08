@@ -13,6 +13,7 @@ import { startDialog, answer, endDialog, dlgList } from './dialogs.js';
 import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
 import { search } from './search.js';
+import { compare } from './compare.js';
 
 const who = () => line(M('who', { name: esc(S.name), level: esc(S.level) }));
 
@@ -61,6 +62,7 @@ export function exec(c) {
     case 'open': { const raw = rest.join('').replace(/^scp-?/, ''); return !raw ? line(M('openNoArg'), 'dim') : openFile(fileId(raw) !== raw ? fileId(raw) : arg); }
     case 'log': return lines(avail(CH().log).map(x => typeof x === 'string' ? x : x.html));
     case 'search': return search(rest.join(' '));
+    case 'compare': return compare(rest);
     case 'mail':
       if (S.level < 2) { sfx.denied(); return line(M('mailDenied'), 'al'); }
       bar(M('mailFetch'), 1200);
