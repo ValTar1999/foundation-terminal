@@ -60,7 +60,7 @@ export function exec(c) {
     case 'help': return help();
     case 'list': return list();
     case 'open': { const raw = rest.join('').replace(/^scp-?/, ''); return !raw ? line(M('openNoArg'), 'dim') : openFile(fileId(raw) !== raw ? fileId(raw) : arg); }
-    case 'log': return lines(avail(CH().log).map(x => typeof x === 'string' ? x : x.html));
+    case 'log': return lines(avail(CH().log).map(x => fmt(typeof x === 'string' ? x : x.html)));
     case 'search': return search(rest.join(' '));
     case 'compare': return compare(rest);
     case 'mail':

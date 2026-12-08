@@ -18,7 +18,7 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   // ── глава 4 ──
   let o=await t.cmd('глава 4'); ck('гл.4: вступление после «Фонда» и «Правды»', o.includes('ЧУЖОЙ ПОЧЕРК') && o.includes('Зону-19 закрыли на ремонт') && o.includes('найти д-ра Неймана') && t.lv()==='1');
   ck('гл.4: терминал Зоны-17 (цвет, табличка, записка, приглашение)', d.body.classList.contains('site17') && d.getElementById('t-model').textContent==='терминал 17-А-03' && d.getElementById('t-note').textContent.includes('Сеанс открытым') && d.getElementById('prompt').textContent.includes('@z17'));
-  o=await t.cmd('журнал'); ck('гл.4: запись 03:41 чужой рукой', o.includes('номер этого терминала'));
+  o=await t.cmd('журнал'); ck('гл.4: запись 03:41 чужой рукой, имя подставлено', o.includes('номер этого терминала') && o.includes('Новый оператор: Лев') && !o.includes('{name}'));
   o=await t.cmd('допуск 1703'); ck('гл.4: код 1703 → пропуск Л-4471', t.lv()==='2' && o.includes('Л-4471'));
   o=await t.cmd('допуск 4471'); ck('гл.4: код 4471 → архив документов', t.lv()==='3' && o.includes('лета17'));
   o=await t.cmd('открыть лета17'); ck('гл.4: протокол называет куратора', o.includes('И. Вальд') && o.includes('Пилот: Зона-19'));
