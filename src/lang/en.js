@@ -657,6 +657,8 @@ export default {
       choiceLocked: { chaos: 'The Insurgency doesn\'t know you\'re with them. Get in touch first: <span class="cmd">interview insurgency</span>.' }
     }
   },
+  // lines in the browser console (for those who look under the hood)
+  console: ['IF YOU ARE READING THIS, YOU LOOK DEEPER THAN THE OTHERS.', 'THE TERMINAL REMEMBERS MORE THAN YOU DO. TRY: SEARCH 19-B-07.'],
   brief: [
     '<span class="hd">Briefing.</span> You are a new night-shift employee. Your job is to read Foundation documents and raise your clearance level.',
     'Clearance codes are hidden in the log, the mail and the object files. Found a code? Enter <span class="cmd">clearance &lt;code&gt;</span>.',

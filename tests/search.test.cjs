@@ -19,6 +19,7 @@ function mk(store){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToB
   ck('записи выше допуска не видны', !o.includes('1 месяц назад'));
   o=await t.cmd('поиск 03:41'); ck('03:41 находит журнал', o.includes('[журнал]') && o.includes('Напоминание новичкам'));
   o=await t.cmd('найти ТЕСТЕР'); ck('синоним и регистр', o.includes('Ночная смена: Тестер'));
+  o=await t.cmd('поиск 19-Б-07'); ck('подсказка из консоли: поиск по номеру терминала', o.includes('Ночная смена: Тестер'));
   o=await t.cmd('помощь'); ck('поиск есть в помощи', o.includes('поиск <слово>'));
   await t.cmd('допуск 412');
   o=await t.cmd('поиск тестер'); ck('на допуске 2 — вторая запись', o.includes('1 месяц назад') && o.includes('Найдено записей по запросу «тестер»: 2'));

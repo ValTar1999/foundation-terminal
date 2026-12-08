@@ -20,9 +20,13 @@ import { initAmbient } from './audio/ambient.js';
 import { initInput } from './ui/input.js';
 import { applyUI } from './ui/hud.js';
 import { standby } from './game/boot.js';
+import { L } from './core/i18n.js';
 
 initScroll();
 initAmbient();
 initInput();
 applyUI();
 standby();
+
+// для тех, кто открыл консоль браузера: голос 079 (тексты — в lang/*.js → console). В тестах (jsdom) молчит.
+if (!/jsdom/i.test(navigator.userAgent)) (L().console || []).forEach(l => console.log('%c' + l, 'color:#ffb347;font-family:monospace;font-size:13px'));
