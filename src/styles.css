@@ -166,3 +166,9 @@ body.site17 .send{background:#16243a}
 body.site17 .chips button.main{color:#06101f;box-shadow:0 0 18px rgba(150,190,255,.25)}
 body.site17 form:focus-within{box-shadow:0 0 0 1px var(--ph),0 0 18px rgba(150,190,255,.15)}
 body.site17 .lvl i.on{box-shadow:0 0 6px var(--ph)}
+body.site17 form{background:#070c16}
+body.site17 #in::placeholder{color:#55708f}
+body.site17 .send:hover{background:#1d3150}
+body.site17 .chips button{color:#d6e4f5;background:#0b1220}
+body.site17 footer{color:#7a8ba3;border-top-color:#1a2638}
+body.site17 footer a{color:#a9c2e0}
