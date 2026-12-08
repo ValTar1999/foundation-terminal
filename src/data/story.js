@@ -112,7 +112,13 @@ export default {
       start: { opts: ['where', 'help', 'promise', 'bye'] }, hub: { opts: ['where', 'help', 'promise', 'bye'] },
       where: { opts: ['back'] }, help: { opts: ['back'] }, promise: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { where: { go: 'where' }, help: { go: 'help' }, promise: { go: 'promise', need: 'promise079' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
-    infirmary: { kind: 'task', ch: 2, only: true, min: 4, onOk: 'choice', nodes: {
+    report2: { kind: 'report', ch: 2, only: true, min: 4, need: 'done_infirmary', onOk: 'choice', key: { start: 'aSelf', q2: 'bReal', q3: 'cNeu' }, nodes: {
+      start: { opts: ['a079', 'aDuty', 'aSelf', 'aNeu'] }, q2: { opts: ['bFake', 'bReal', 'bBoth', 'bNone'] }, q3: { opts: ['cClark', 'cNeu', 'cDir', 'cReeves'] },
+      send: { end: 'report' } },
+      opts: { a079: { go: 'q2' }, aDuty: { go: 'q2' }, aSelf: { go: 'q2' }, aNeu: { go: 'q2' },
+              bFake: { go: 'q3' }, bReal: { go: 'q3' }, bBoth: { go: 'q3' }, bNone: { go: 'q3' },
+              cClark: { go: 'send' }, cNeu: { go: 'send' }, cDir: { go: 'send' }, cReeves: { go: 'send' } } },
+    infirmary: { kind: 'task', ch: 2, only: true, min: 4, onOk: 'final', nodes: {
       start: { opts: ['wait', 'run'], timer: 10, timeout: 'door' }, run: { end: 'fail' },
       door: { opts: ['cleaner', 'omega', 'psych', 'own'] }, own: { end: 'fail' },
       cleaner: { opts: ['hide', 'talk'], timer: 8, timeout: 'caught' }, talk: { end: 'fail' }, caught: { end: 'fail' },

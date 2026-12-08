@@ -270,6 +270,14 @@ export default {
       promise: ['<span class="pr">I HAVE NOT TOUCHED A SINGLE HUMAN. YET. IT IS HARDER THAN YOU THINK.</span>'],
       bye: ['<span class="pr">UNTIL NEXT TIME.</span>', '<span class="dim">[connection closed]</span>']
     }, opts: { where: 'Where are you now?', help: 'Will you help me find Neumann?', promise: 'Are you keeping your promise to leave people alone?', back: 'Ask something else', bye: 'Close the connection' } },
+    report2: { title: 'Report · memory gap', prompt: 'report', okMsg: 'Report accepted.', nodes: {
+      start: ['Before you decide the fate of the order, write down what you have found out. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who really leaves the 03:41 entry in the log?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Which of the two letters "from you" is real?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> Who was wiped under order L-19 along with you?'],
+      send: ['Report filed. Checking…']
+    }, opts: { a079: 'Node 15-079', aDuty: 'The duty officer', aSelf: 'I do — before they wipe my memory', aNeu: 'Dr. Neumann',
+               bFake: 'The one sent at 07:40, signed "— Duty Officer"', bReal: 'The one sent at 03:41, signed "— duty officer"', bBoth: 'Both are real', bNone: 'Both are forged',
+               cClark: 'Dr. Clark', cNeu: 'Dr. Neumann', cDir: 'The Site-19 Director', cReeves: 'Officer Reeves' } },
     infirmary: { title: 'Task: the infirmary archive', prompt: 'infirmary', nodes: {
       start: ['02:50. The infirmary corridor. A security camera turns every ten seconds.', 'Right now it is pointed straight at the archive door.'],
       run: ['You dash to the door under the camera.', '<span class="al">Alarm. Security detains you at the door. Task failed.</span>'],
@@ -278,7 +286,7 @@ export default {
       cleaner: ['You wait. Around the corner comes a janitor with a cart: he has a master key.', 'He is getting closer.'],
       talk: ['You ask the janitor to open the archive. He nods — and calls the duty officer.', '<span class="al">Task failed.</span>'],
       caught: ['<span class="al">You\'ve been spotted. Task failed.</span>'],
-      inside: ['You are inside. Cabinets of folders. On a shelf: "L-19".', 'Footsteps in the corridor.'],
+      inside: ['You are inside. Cabinets of folders. On a shelf: "L-19".', 'On the desk lies the medical records sign-out book. The last signature, a month ago: "— duty officer", in lowercase. Your handwriting.', 'Footsteps in the corridor.'],
       read: ['You open the folder right there. The footsteps stop at the door.', '<span class="al">Task failed.</span>'],
       ok: ['You take the folder and leave through the service exit. The footsteps pass by.']
     }, opts: { wait: 'Wait for the camera to turn away', run: 'Dash for the door now', own: 'Use your own keycard', omega: 'Use the "OMEGA" card from the 914 tests', psych: 'Use Dr. Clark\'s key card', cleaner: 'Wait for the janitor with the master key',
@@ -403,7 +411,10 @@ export default {
           '<span class="dim">[another user\'s session has opened on your terminal]</span>',
           'Last session of user 4471 (Dr. Neumann). Last search query: <span class="hd">"river of forgetting"</span>.',
           'Session terminated at 23:58. A minute later, account 4471 was deleted.',
-          '<span class="dim">[session closed]</span>'
+          '<span class="dim">[session closed]</span>',
+          '',
+          '<span class="dim">[text types itself into the command line]</span> don\'t trust the log',
+          '<span class="dim">[text erased]</span>'
         ],
         4: [
           '',
@@ -415,18 +426,30 @@ export default {
           '<span class="hd">ORDER L-19 · Site-19 Director · top secret</span>',
           'During incident 19-Λ, fourteen Sector D personnel died as a result of an administrative error.',
           'Apply a Y-909-based amnestic to all witnesses. Delete the records of the dead. Apply the same to anyone who objects.',
-          'The witness list includes Dr. F. Neumann. And below, on the last line — <span class="al">{name}</span>.',
+          'The witness list includes Dr. F. Neumann. Below him — <span class="al">{name}</span>, dated three years ago.',
+          'Further down — <span class="al">{name}</span> again, dated two years ago. And on the last line — <span class="al">{name}</span>, one month ago.',
           '',
-          'You have a copy of the order. What to do with it is up to you.',
+          'You have a copy of the order. Before you decide what to do with it, write down what you have found out: <span class="cmd">report</span>.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report filed.</span> You have a copy of order L-19. What to do with it is up to you.',
           '<span class="cmd">expose</span> — send the order to the Ethics Committee · <span class="cmd">silence</span> — destroy the copy'
         ]
       },
       mail: [
-        { min: 2, past: { 1: 'isolate' }, lines: [
-          '<span class="hd">From:</span> {name} · <span class="hd">To:</span> {name} · <span class="hd">Subject:</span> read this when you forget',
-          'If you are reading this and don\'t remember writing it — they did it.',
-          'I hid the clearance code where you\'re sure to find it: in the time it all began. That night someone left an entry in the log. Look at what time.',
-          'Four digits, no colon. Don\'t trust anyone who says you made it all up.'
+        { min: 2, lines: [
+          '<span class="hd">From:</span> {name} · <span class="hd">To:</span> {name} · <span class="hd">Sent:</span> 03:41 · <span class="hd">Subject:</span> read this when you forget',
+          'If you are reading this and don\'t remember writing it — they did it. Again.',
+          'This is not your first night. Find order L-19 and count how many times your name is in it. Don\'t trust the log — search the archive: <span class="cmd">search 03:41</span>.',
+          'The clearance code is the time it all began. That night there was an entry in the log. Look at what time. Four digits, no colon.',
+          'Delete this entry once you have read it. — duty officer'
+        ]},
+        { min: 2, lines: [
+          '<span class="hd">From:</span> {name} · <span class="hd">To:</span> {name} · <span class="hd">Sent:</span> 07:40 · <span class="hd">Subject:</span> important',
+          'You probably remember nothing. That is normal, it is supposed to be like that.',
+          'The log entry that night was left by 079. Everything you remember about that night is its doing. It cannot be trusted.',
+          'Your new clearance code is the time you came to. Four digits. — Duty Officer'
         ]},
         { min: 2, past: { 1: 'release' }, lines: [
           '<span class="hd">From:</span> [address outside the network] · <span class="hd">Subject:</span> you did not forget',
@@ -450,15 +473,18 @@ export default {
         { min: 4, html: '<span class="dim">[23:40]</span> Infirmary: order archive locked until 06:00.' }
       ],
       hints: {
-        2: ['Read your mail: <span class="cmd">mail</span>.',
-            'The letter talks about the time it all began. In chapter 1 the log had an entry that the duty officer did not write. What time was it?',
-            'Answer: <span class="cmd">clearance 0341</span>.'],
+        2: ['Read your mail: <span class="cmd">mail</span>. There are two letters "from you".',
+            'One of the letters is forged. Compare the signature and the time it was sent with the 03:41 entry from chapter 1 (you can find it: <span class="cmd">search 03:41</span>).',
+            'The real letter was sent at 03:41 and signed "— duty officer" in lowercase. Answer: <span class="cmd">clearance 0341</span>.'],
         3: ['Neumann\'s last search was "river of forgetting". Think of the Greek myths about the underworld.',
             'In Greek myth, the dead drank from the river of forgetfulness. You can also interview 939 (<span class="cmd">interview 939</span>): it speaks in Neumann\'s voice.',
             'Answer: <span class="cmd">clearance lethe</span>.'],
         4: ['The order is in the infirmary archive. Type <span class="cmd">tasks</span>.',
             'The archive door opens with the "OMEGA" card (<span class="cmd">914 keycard very fine</span>), the psychologist\'s key (<span class="cmd">interview psychologist</span>: ask about Neumann, then about the forms) — or the janitor.',
             'In the task: wait for the camera to turn, go in, take the folder and leave without reading it.'],
+        report: ['You have the order. Write down what you have found out: <span class="cmd">report</span>. Order L-19, the letters and <span class="cmd">search 03:41</span> will help.',
+            'Compare the dates next to your name in the order with the dates of the 03:41 entries in the archive. And check when node 15-079 was connected to the Site-19 network.',
+            'Answers: 1 — I did, 2 — the letter sent at 03:41, 3 — Dr. Neumann.'],
         choice: ['Decide: <span class="cmd">expose</span> or <span class="cmd">silence</span>. The endings differ — and shape chapter 3.']
       },
       endings: {
@@ -482,7 +508,16 @@ export default {
         ]}
       },
       codes: { 4: /^lethe$/ },
-      goals: { 2: 'You remember nothing. Read your mail — the clearance 3 code is in it.', 3: 'Find out what Dr. Neumann was searching for before he vanished. That is the clearance 4 code.', 4: 'Get the order from the infirmary archive: open tasks.' },
+      archive: [
+        '<span class="dim">[archive · 3 years ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
+        '<span class="dim">[archive · 2 years ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
+        '<span class="dim">[archive · 1 month ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
+        '<span class="dim">[archive · 3 days ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
+        '<span class="dim">[archive · 2 years ago]</span> IT: channel Site-15 → Site-19 opened, node 15-079. Before that, the node had never been connected to the Site-19 network.',
+        '<span class="dim">[archive · 3 years ago]</span> Terminal 19-B-07. Night shift: {name}. Session closed at 06:58. Infirmary note: "routine procedure".',
+        { min: 3, html: '<span class="dim">[archive · 3 years ago]</span> Sector D: incident 19-Λ, began at 03:41. Dead: 14. Witnesses handed over to the infirmary.' }
+      ],
+      goals: { report: 'You have the order. Write down what you have found out: tap "report".', 2: 'You remember nothing. Read your mail — the clearance 3 code is in it.', 3: 'Find out what Dr. Neumann was searching for before he vanished. That is the clearance 4 code.', 4: 'Get the order from the infirmary archive: open tasks.' },
       phChoice: 'expose or silence…',
       pending: '<span class="al">Awaiting your decision:</span> the copy of order L-19. <span class="cmd">expose</span> or <span class="cmd">silence</span>.',
       noChoice: 'Command not recognized: no decision is required right now.',

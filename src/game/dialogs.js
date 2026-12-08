@@ -110,7 +110,9 @@ export function endDialog(kind) {
     setFlag('done_' + g.id); sfx.granted();
     line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
     // задание, которое открывает финальный выбор главы
-    if (d.onOk === 'choice' && !S.choice) { S.choice = true; save(); hud(); rule(); lines((CH().events.final || []).map(l => fmt(l))); return; }
+    // задание, после которого показывается сцена главы (final), и доклад, который открывает выбор (choice)
+    if (d.onOk === 'final') { rule(); lines((CH().events.final || []).map(l => fmt(l))); return; }
+    if (d.onOk === 'choice' && !S.choice) { S.choice = true; save(); hud(); rule(); lines((CH().events.choice || CH().events.final || []).map(l => fmt(l))); return; }
   } else if (kind === 'fail') {
     sfx.denied(); line(M(d.kind === 'task' ? 'taskFail' : 'intFail', { n: dlgList(d.kind).indexOf(g.id) + 1 }), 'al');
   } else line(M('dlgQuit'), 'dim');

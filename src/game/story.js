@@ -6,6 +6,7 @@ import { sfx } from '../audio/sound.js';
 import { flicker } from '../audio/ambient.js';
 import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
 import { hud } from '../ui/hud.js';
+import { dlgList, dlgOk } from './dialogs.js';
 
 // сирена при прорыве и в концовке «Хаос» звучит хотя бы столько секунд, даже при быстром пропуске текста
 const ALARM_MIN = 5;
@@ -32,7 +33,7 @@ export function markSeen(n) { if (S.seen < n) { S.seen = n; save(); } }
 // после перезагрузки: недосмотренная сюжетная сцена повторяется (без сирены), решение по 079 — напоминается
 export function replayMissed() {
   if (S.seen < S.level && CH().events[S.level]) { pause(600); lines(CH().events[S.level].map(l => fmt(l))); call(() => markSeen(S.level)); }
-  else if (S.choice && !S.ending && S.ch > 1 && CH().events.final) { pause(600); lines(CH().events.final.map(l => fmt(l))); }
+  else if (S.choice && !S.ending && S.ch > 1 && (CH().events.choice || CH().events.final)) { pause(600); lines((CH().events.choice || CH().events.final).map(l => fmt(l))); }
   else if (S.choice && !S.ending) line(CH().pending || M('pending'));
 }
 
@@ -92,7 +93,8 @@ export function nextChapter() {
 // подсказки: каждый повторный вызов на том же этапе — ступенью яснее
 export function hint() {
   const H = CH().hints;
-  const at = S.ending ? (S.ch === 1 && !S.secret ? 'done' : null) : (S.choice && H.choice ? 'choice' : S.level);
+  const rep = !S.choice && H.report && dlgList('report').some(dlgOk);
+  const at = S.ending ? (S.ch === 1 && !S.secret ? 'done' : null) : (S.choice && H.choice ? 'choice' : rep ? 'report' : S.level);
   if (!at || !H[at]) { line(S.ending ? endedMsg() : M('noHint'), 'dim'); return; }
   const hk = S.ch + ':' + at;
   if (rt.hintStep.at !== hk) rt.hintStep = { at: hk, n: 0 };

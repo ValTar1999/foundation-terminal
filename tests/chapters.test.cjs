@@ -16,7 +16,8 @@ async function branchA(){ // RU: изоляция → правда → хаос
   o=await t.cmd('изолировать'); ck(P+'финал просит подтверждения', o.includes('нельзя отменить') && o.includes('«Изоляция»') && !o.includes('Продолжить историю'));
   o=await t.cmd('изолировать'); ck(P+'концовка гл.1 предлагает главу 2', o.includes('Продолжить историю') && o.includes('глава 2'));
   o=await t.cmd('глава 2'); ck(P+'глава 2: начало после изоляции', o.includes('ПРОБЕЛ В ПАМЯТИ') && o.includes('Вы просыпаетесь в медблоке') && t.lv()==='2' && t.chn()==='2');
-  o=await t.cmd('почта'); ck(P+'письмо самому себе', o.includes('прочитай, когда забудешь') && !o.includes('ТЫ НЕ ЗАБЫЛ МЕНЯ'));
+  o=await t.cmd('почта'); ck(P+'два письма самому себе: настоящее и поддельное', o.includes('прочитай, когда забудешь') && o.includes('Отправлено:') && o.includes('— дежурный') && o.includes('— Дежурный') && !o.includes('ТЫ НЕ ЗАБЫЛ МЕНЯ'));
+  o=await t.cmd('допуск 0740'); ck(P+'код из поддельного письма не подходит', o.includes('НЕВЕРНЫЙ КОД') && t.lv()==='2');
   o=await t.cmd('список'); ck(P+'в главе 2 досье 682 снова закрыто (допуск 2), новые документы видны', o.includes('Личное дело № 4471') && o.includes('SCP-682') && o.includes('допуск 3'));
   o=await t.cmd('допрос'); ck(P+'гл.2: допрос 079 «снаружи» скрыт после изоляции; 079 гл.1 скрыт', !o.includes('Входящее соединение') && !o.includes('Разговор с SCP-079') && o.includes('психологом'));
   o=await t.cmd('допуск 03:41'); ck(P+'код 03:41 → допуск 3 + сессия Неймана', t.lv()==='3' && o.includes('река забвения'));
@@ -29,7 +30,10 @@ async function branchA(){ // RU: изоляция → правда → хаос
   o=await t.cmd('задание '+n); ck(P+'задание началось, таймер', o.includes('10 секунд'));
   o=await t.cmd('1'); ck(P+'карточка «ОМЕГА» не предложена без находки', !o.includes('ОМЕГА') && o.includes('уборщика'));
   o=await t.cmd('1'); o=await t.cmd('1'); o=await t.cmd('1');
-  ck(P+'архив: забрал папку → приказ и выбор', o.includes('ПРИКАЗ L-19') && o.includes('Анна') && st(s).choice===true);
+  ck(P+'архив: забрал папку → приказ, имя трижды, выбор ещё закрыт', o.includes('ПРИКАЗ L-19') && (o.match(/Анна/g)||[]).length>=3 && o.includes('два года назад') && st(s).choice!==true && o.includes('доклад'));
+  o=await t.cmd('поиск 03:41'); ck(P+'поиск 03:41: четыре версии записи в смены героя', o.includes('3 года назад · 03:41') && o.includes('3 дня назад · 03:41') && (o.match(/смена: Анна/g)||[]).length===4);
+  await t.cmd('доклад'); await t.cmd('1'); await t.cmd('2'); o=await t.cmd('2'); ck(P+'доклад «079» в главе 2 отклонён', o.includes('ДОКЛАД ОТКЛОНЁН') && st(s).choice!==true);
+  await t.cmd('доклад'); await t.cmd('3'); await t.cmd('2'); o=await t.cmd('2'); ck(P+'доклад «я сам» принят → выбор', o.includes('Доклад записан') && st(s).choice===true);
   await t.cmd('раскрыть'); o=await t.cmd('раскрыть'); ck(P+'концовка «Правда» с вариантом для изоляции', o.includes('концовка «Правда»') && o.includes('Ночь с 079 вы так и не вспомнили') && !o.includes('ТЫ ВЫБРАЛ ПОМНИТЬ'));
   o=await t.cmd('глава 3'); ck(P+'глава 3: начало после «Правды»', o.includes('ХАОС ИЗНУТРИ') && o.includes('нам нужны люди, которые не молчат'.replace('нам','Нам')) && t.lv()==='3');
   o=await t.cmd('открыть персонал'); ck(P+'документ по имени: персонал', o.includes('Н-2207'));
@@ -49,13 +53,14 @@ async function branchA(){ // RU: изоляция → правда → хаос
 async function branchB(){ // EN: release + promise → silence → foundation
   const s={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',level:5,seen:5,choice:true,flags:{promise079:true,card_omega:true}})}; const t=mk(s); await t.wake(); const P='[B en] ';
   await t.cmd('release'); await t.cmd('release'); let o=await t.cmd('chapter 2'); ck(P+'ch2 intro after release', o.includes('MEMORY GAP') && o.includes('under Security review'));
-  o=await t.cmd('mail'); ck(P+'079 letter, no self-letter', o.includes('YOU DID NOT FORGET ME') && !o.includes('read this when you forget'));
+  o=await t.cmd('mail'); ck(P+'079 letter plus both self-letters', o.includes('YOU DID NOT FORGET ME') && o.includes('read this when you forget') && o.includes('Sent:</span> 07:40'.replace(/<[^>]+>/g,'')));
   o=await t.cmd('interview'); ck(P+'079 outside interview visible', o.includes('Incoming connection'));
   await t.cmd('interview 079'); o=await t.cmd('3'); ck(P+'079 promise question (flag from ch1)', o.includes('I HAVE NOT TOUCHED')); await t.cmd('0');
   await t.cmd('clearance 0341'); o=await t.cmd('clearance Lethe'); ck(P+'lethe → 4', t.lv()==='4');
   o=await t.cmd('tasks'); const m=o.match(/(\d)\. Task: the infirmary archive/); await t.cmd('task '+(m?m[1]:'4')); await t.cmd('1');
   o=await t.cmd('2'); ck(P+'OMEGA card route (ch1 flag)', o.includes('You are inside'));
-  o=await t.cmd('1'); ck(P+'order + choice', o.includes('ORDER L-19'));
+  o=await t.cmd('1'); ck(P+'order, then report', o.includes('ORDER L-19') && o.includes('report'));
+  await t.cmd('report'); await t.cmd('3'); await t.cmd('2'); o=await t.cmd('2'); ck(P+'EN report accepted', o.includes('Report filed') && st(s).choice===true);
   o=await t.cmd('silence'); ck(P+'confirm asked, other command cancels', o.includes('cannot be undone')); await t.cmd('mail'); o=await t.cmd('silence'); ck(P+'after cancel asks again', o.includes('cannot be undone')); o=await t.cmd('silence'); ck(P+'Silence ending with 079 line', o.includes('ending "Silence"') && o.includes('YOU CHOSE TO FORGET'));
   o=await t.cmd('next'); ck(P+'ch3 intro after silence', o.includes('CHAOS FROM WITHIN') && o.includes('kept his word'));
   o=await t.cmd('clearance arwen'); ck(P+'surname as code', t.lv()==='4' && o.includes('MODEERF'));
@@ -93,7 +98,7 @@ async function branchD(){ // проверки по отчёту второго �
   o=await t.cmd('список'); ck(P+'гл.2: «Лета» не выдана в списке до допуска 4', !o.includes('«Лета»') && o.includes('Протокол L-19'));
   // подсказки не переносятся между главами
   const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:2,past:{1:'isolate'},level:4,seen:4,choice:true,flags:{done_infirmary:true}})}; t=mk(s3); await t.wake();
-  o=t.out(); ck(P+'перезагрузка на выборе гл.2 — приказ показан снова', o.includes('ПРИКАЗ L-19'));
+  o=t.out(); ck(P+'перезагрузка на выборе гл.2 — напоминание о решении', o.includes('Копия приказа L-19 у вас') && o.includes('раскрыть'));
   await t.cmd('подсказка'); await t.cmd('подсказка'); await t.cmd('раскрыть'); await t.cmd('раскрыть'); await t.cmd('глава 3');
   o=await t.cmd('подсказка'); ck(P+'первая подсказка гл.3 — [1/3]', o.includes('[1/3]'));
   // ответ на границе таймера не засчитывается в новом узле
