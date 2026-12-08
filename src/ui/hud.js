@@ -21,8 +21,10 @@ export function hud() {
   if (S.choice && !S.ending && !S.dlg && S.step === 'in' && CH().phChoice) inp.placeholder = CH().phChoice;
   $('chnum').textContent = S.ch;
   // терминал зависит от Зоны: цвет экрана, табличка модели и записка на мониторе
-  document.body.classList.toggle('site17', DC().site === '17');
-  $('t-note').textContent = CH().note || L().ui.note; $('t-model').textContent = CH().model || L().ui.model;
+  // до входа (заставка, загрузка) — по сохранённой главе, чтобы терминал сразу был «своим»
+  const n = S.step === 'in' ? S.ch : (rt.peekCh || 1), dc = n > 1 ? D.ch[n] : D, ch = n > 1 ? L().ch[n] : L();
+  document.body.classList.toggle('site17', dc.site === '17');
+  $('t-note').textContent = ch.note || L().ui.note; $('t-model').textContent = ch.model || L().ui.model;
 }
 
 // все надписи вокруг терминала — на текущем языке

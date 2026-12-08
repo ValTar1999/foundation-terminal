@@ -1,6 +1,6 @@
 // Включение терминала: заставка, загрузка, вход по имени или восстановление сохранения.
-import { S } from '../core/state.js';
-import { M } from '../core/i18n.js';
+import { S, rt } from '../core/state.js';
+import { D, M } from '../core/i18n.js';
 import { load } from '../core/chapters.js';
 import { esc } from '../core/util.js';
 import { inp, screenEl } from '../dom.js';
@@ -10,19 +10,23 @@ import { line, lines, pause, call, bar, row, clearScreen } from '../ui/output.js
 import { hud } from '../ui/hud.js';
 import { replayMissed } from './story.js';
 
+// Зона терминала по сохранению: заставка и загрузка сразу показывают «свой» терминал
+const site = () => { const n = rt.peekCh || 1; return (n > 1 && D.ch[n].site) || '19'; };
+
 export function standby() {
-  line(M('standby1'), 'dim', true);
+  const s = load(); rt.peekCh = s ? s.ch : null; hud();
+  line(M('standby1', { site: site() }), 'dim', true);
   line(M('standby2'), 'dim', true);
 }
 
 export function bootSequence() {
   sfx.boot(); screenEl.classList.remove('wake'); void screenEl.offsetWidth; screenEl.classList.add('wake');
   pause(1700); // экран раскрывается на 1,4 с вместе с рывком генератора — текст после него
-  lines([M('boot1'), M('boot2'), ''], 'dim');
+  lines([M('boot1', { site: site() }), M('boot2'), ''], 'dim');
   line(row(M('mem'), M('memOk')), 'dim');
   bar(M('anchors'), 1400);
   line(row(M('hume'), M('humeOk')), 'dim');
-  line(row(M('link'), M('linkOk')), 'dim');
+  line(row(M('link', { site: site() }), M('linkOk')), 'dim');
   line('');
   call(() => {
     const saved = load();

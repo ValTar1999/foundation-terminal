@@ -86,5 +86,10 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   await u.cmd('report'); await u.cmd('2'); await u.cmd('3'); o=await u.cmd('4'); ck('EN ch9: accurate report sets the flag', st(e).flags.report9_ok===true);
   await u.cmd('show'); o=await u.cmd('show'); ck('EN ch9: "Show" ending, session closed', o.includes('That is my handwriting') && o.includes('Session closed.'));
   ck('no JS errors (en)', !u.errs.length);
+  // загрузка «своего» терминала: по сохранению в главе 5 сразу Зона-17
+  const z={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:5,past:{1:'isolate',2:'expose',3:'foundation',4:'leave'},level:2,seen:2})};
+  const v=mk(z); await wait(500); ck('заставка: Зона-17 до входа', v.out().includes('ТЕРМИНАЛ ЗОНЫ-17') && v.d.body.classList.contains('site17') && v.d.getElementById('t-model').textContent==='терминал 17-А-03');
+  await v.wake(); ck('загрузка: узел и канал Зоны-17', v.out().includes('УЗЕЛ ЗОНЫ-17') && v.out().includes('Канал связи Зоны-17') && !v.out().includes('Зоны-19'));
+  o=await v.cmd('выход'); o=await v.cmd('выход'); await wait(9000); ck('после выхода — снова Зона-19', v.out().includes('УЗЕЛ ЗОНЫ-19') && !v.d.body.classList.contains('site17'));
   console.log(R.join('\n')); process.exit(0);
 })();

@@ -70,14 +70,14 @@ export default {
   ],
   helpShort: ['list', 'open 173', 'log', 'search &lt;word&gt;', 'mail', 'clearance &lt;code&gt;', 'interview', 'tasks', 'report', '914 coin fine', 'kit', 'hint', 'whoami', 'about', 'credits', 'lang ru', 'clear', 'exit'],
   m: {
-    standby1: 'SITE-19 TERMINAL · STANDBY',
+    standby1: 'SITE-{site} TERMINAL · STANDBY',
     standby2: 'Tap or click the screen, or press any key to connect.',
-    boot1: 'SCP FOUNDATION · INTERNAL NETWORK · SITE-19 NODE',
+    boot1: 'SCP FOUNDATION · INTERNAL NETWORK · SITE-{site} NODE',
     boot2: 'Secure. Contain. Protect.',
     mem: 'Memory check', memOk: '640 KB <span class="ok">OK</span>',
     anchors: 'Scranton Reality Anchors ...',
     hume: 'Hume level', humeOk: '<span class="ok">stable</span>',
-    link: 'Site-19 uplink', linkOk: '<span class="ok">established</span>',
+    link: 'Site-{site} uplink', linkOk: '<span class="ok">established</span>',
     restored: 'Session restored: {name}, chapter {ch}, clearance {level}.',
     typeHelp: 'Type <span class="cmd">help</span>.',
     typeHelpLong: 'Type <span class="cmd">help</span> to see the commands.',
@@ -948,7 +948,7 @@ export default {
         ]},
         { min: 3, lines: [
           '<span class="hd">From:</span> Reeves · <span class="hd">Subject:</span> old friends',
-          'Didn\'t think we\'d meet at Site-17. I\'m here on business of my own. Let\'s talk: <span class="cmd">interview reeves</span>.'
+          'Surprised? Foundation security holds people worse than it thinks, and we make papers better than it checks them. I\'m at Site-17 on business of my own. Let\'s talk: <span class="cmd">interview reeves</span>.'
         ]}
       ],
       log: [
@@ -1077,7 +1077,7 @@ export default {
       },
       endings: {
         keepself: { name: 'Me', bar: 'Channel 079', lines: [
-          'You give 079 your own memory. The channel closes at 03:40.',
+          'You give 079 your own memory for safekeeping. The channel closes at 03:40.',
           'At 03:41 the procedure runs through every Site-17 operator. By morning Neumann is a nameless lab tech again.',
           'But there is coffee on his desk. And a note in his handwriting: "He remembers for both of us."',
           { flag: 'report6_ok', html: '<span class="pr">YOU UNDERSTOOD WHAT I WANT. THAT IS RARE.</span>' },
@@ -1087,7 +1087,7 @@ export default {
           '<span class="hd">END OF SEASON 2 · ending "Me"</span>'
         ]},
         keephim: { name: 'Him', bar: 'Channel 079', lines: [
-          'You give 079 Neumann\'s memory.',
+          'You give 079 Neumann\'s memory for safekeeping.',
           'By morning you are a clean sheet. There is a note on the monitor. Neumann\'s handwriting: "This is not your first time here. I remember. Trust me."',
           { flag: 'report6_ok', html: '<span class="pr">YOU UNDERSTOOD WHAT I WANT. THAT IS RARE.</span>' },
           { noflag: 'report6_ok', html: '<span class="pr">YOU NEVER ASKED WHY I NEED YOUR MEMORY.</span>' },
@@ -1105,8 +1105,8 @@ export default {
         ]},
         both: { name: 'Both', bar: 'Evacuation', lines: [
           'Reeves gets you both off the Site twenty minutes before 03:41.',
-          'In the car Neumann asks: "Have we met?" You don\'t know what to say. Neither of you remembers anything.',
-          'You have one 03:41 entry between the two of you. And freedom.',
+          'In the car Neumann stares out of the window for a long time. Then he says: "I am starting to remember. I think we have known each other for a very long time."',
+          'You were not wiped. You have one 03:41 entry between the two of you, your memories and your freedom. For how long — the Insurgency will decide.',
           '',
           '<span class="dim">[Site-17 log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
           '<span class="hd">END OF SEASON 2 · ending "Both"</span>'
@@ -1123,12 +1123,12 @@ export default {
       title: 'SEASON 3 · CHAPTER 7 · "THE EMPTY LOG"',
       intro: {
         keepself: [
-          'You remember everything. Site-19 reopened after repairs, and you came back on your own — to where it all began.',
+          'Three days after the procedure 079 gave your memory back through the channel. You remember everything. Site-19 reopened after repairs, and you came back on your own — to where it all began.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
           'There is not a single 03:41 entry in the log. For the first time.'
         ],
         keephim: [
-          'Neumann is now head of the Site-19 night shift. The new operator is you. You don\'t remember him. He remembers you.',
+          '079 gave Neumann his memory back. He is now head of the Site-19 night shift. The new operator is you. You don\'t remember him. He remembers you.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
           'There is not a single 03:41 entry in the log. For the first time.'
         ],
@@ -1138,7 +1138,7 @@ export default {
           'There is not a single 03:41 entry in the log. For the first time.'
         ],
         both: [
-          'Reeves\'s papers are better than real ones again. You and Neumann are at Site-19. The Insurgency wants the night-test regulation.',
+          'Reeves\'s papers are better than real ones again. You and Neumann are at Site-19 under false names. The Insurgency wants the night-test regulation.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
           'There is not a single 03:41 entry in the log. For the first time.'
         ]
@@ -1178,7 +1178,7 @@ export default {
       ],
       archive: [
         '<span class="dim">[archive]</span> Query "03:41": entries deleted on the order of O5-██.',
-        { min: 2, html: '<span class="dim">[archive · forty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.' },
+        { min: 2, html: '<span class="dim">[archive · twenty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.' },
         { min: 2, html: '<span class="dim">[archive · 3 years ago]</span> Test in Sector D under regulation 7-341. Start — 03:41. Incident 19-Λ.' }
       ],
       hints: {
@@ -1322,7 +1322,7 @@ export default {
       ],
       archive: [
         '<span class="dim">[scan · forty years ago]</span> Sector D incident, 03:41. Survivor: technician E. Kranz, T-0341.',
-        '<span class="dim">[archive · forty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.'
+        '<span class="dim">[archive · twenty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.'
       ],
       hints: {
         1: ['Answer the call: <span class="cmd">interview o5</span>.',
@@ -1689,7 +1689,7 @@ export default {
     'reg7341': { title: 'Night test regulation No. 7-341', cls: 'Document', body: [
       'All Foundation night tests begin at 03:41 local time.',
       'Rationale: [[3|not given]].',
-      'Approved by: O5-██. Date approved: [[3|forty years ago]].',
+      'Approved by: O5-██. Date approved: [[3|twenty years ago]].',
       '[[3|The Sector D test at Site-19 three years ago (incident 19-Λ) was run under this regulation.]]'
     ]},
     'kranz': { title: 'Personnel file T-0341 — E. Kranz', cls: 'Personnel', body: [

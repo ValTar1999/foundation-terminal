@@ -1,5 +1,5 @@
 // Разбор введённой строки и выполнение команд.
-import { S, fresh, save, SAVE_KEY } from '../core/state.js';
+import { S, rt, fresh, save, SAVE_KEY } from '../core/state.js';
 import { D, L, M, fmt, ALIAS, SECRET_WORDS } from '../core/i18n.js';
 import { DC, CH, fileId, avail } from '../core/chapters.js';
 import { esc, has, lev, normCode, store } from '../core/util.js';
@@ -30,7 +30,7 @@ function reset() {
   store.remove(SAVE_KEY);
   sfx.stopAlarm();
   endDialog(null);
-  Object.assign(S, fresh(), { step: 'boot' });
+  Object.assign(S, fresh(), { step: 'boot' }); rt.peekCh = null;
   document.body.classList.remove('breach'); clearScreen(); hud(); bootSequence();
   return 'drop'; // всё, что было набрано до выхода, отбрасывается
 }
