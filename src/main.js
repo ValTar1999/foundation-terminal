@@ -12,6 +12,8 @@ import '@fontsource/ibm-plex-sans/cyrillic-400.css';
 import '@fontsource/ibm-plex-sans/latin-600.css';
 import '@fontsource/ibm-plex-sans/latin-ext-600.css';
 import '@fontsource/ibm-plex-sans/cyrillic-600.css';
+import '@fontsource/caveat/latin-600.css';
+import '@fontsource/caveat/cyrillic-600.css'; // записка охраны на мониторе
 import './styles.css';
 import { initScroll } from './ui/output.js';
 import { initAmbient } from './audio/ambient.js';

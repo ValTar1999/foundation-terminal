@@ -22,6 +22,8 @@ export default {
     phChoice: 'изолировать или освободить…',
     sndOn: 'звук: вкл', sndOff: 'звук: выкл',
     ambOn: 'фон: вкл', ambOff: 'фон: выкл',
+    lampPower: 'пит.', lampProc: 'чужой процесс', model: 'терминал 19-Б-07', send: 'Выполнить команду',
+    note: 'Ночная смена: не оставлять сеанс открытым! — охрана',
     langOther: 'EN', langOtherLabel: 'Switch to English',
     confirmEnd: 'подтвердить: {cmd}', cancelEnd: 'отмена',
     needLevel: 'Требуется допуск {n}',

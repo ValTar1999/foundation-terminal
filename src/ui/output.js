@@ -64,8 +64,17 @@ function announce(p) {
   while (srLog.childNodes.length > 20) srLog.firstChild.remove();
 }
 
+// голос 079 в выводе: на панели загорается «чужой процесс», по экрану проходит янтарная помеха
+let intrT = null;
+function intrude() {
+  const b = document.body;
+  b.classList.add('intrude'); b.classList.remove('intrude-in'); void b.offsetWidth; b.classList.add('intrude-in');
+  clearTimeout(intrT); intrT = setTimeout(() => b.classList.remove('intrude', 'intrude-in'), 9000);
+}
+
 function typeLine(it, done) {
   const p = document.createElement('p'); if (it.cls) p.className = it.cls; p.innerHTML = it.html || '';
+  if (p.querySelector('.pr')) intrude();
   const nodes = []; const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
   while ((n = w.nextNode())) { nodes.push([n, n.nodeValue]); n.nodeValue = ''; }
   out.appendChild(p);

@@ -1,71 +1,142 @@
 /*
-VOICE: сухой, служебный, тревожный — внутренняя сеть секретной организации.
-IDEA: старый ЭЛТ-терминал Зоны-19, к которому сотрудник подключается после смены.
-PICTURE: сам терминал — экран с фосфорным свечением, строками и цензурой ███.
-COLOUR and TYPE: глубокий зелёно-чёрный экран, бледный фосфор, красный только для тревоги; IBM Plex Mono.
-LAYOUT: шапка с допуском, экран терминала, быстрые команды, подвал с авторами.
+ИДЕЯ (вариант A, выбран Владиславом): монитор терминала 19-Б-07 стоит в тёмной комнате сектора Б.
+ЛОР В ЦВЕТЕ: система Фонда — зелёный фосфор; неизвестный процесс (SCP-079) — янтарь и ЗАГЛАВНЫЕ;
+тревога — только красный. Засекреченное — сплошные полосы.
+СОСТОЯНИЯ: .intrude — 079 в сессии (лампа «чужой процесс», янтарная помеха); .breach — прорыв (красный).
 */
-:root{color-scheme:dark;--bg:#0b120f;--screen:#0e1a15;--ink:#cfe6d3;--dim:#7f9c88;--line:#21352b;--alert:#ff5a4f;--ok:#8fe0a4}
+:root{
+  color-scheme:dark;
+  --room:#050605;
+  --plastic:#26241f; --plastic-hi:rgba(255,255,255,.07); --plastic-lo:rgba(0,0,0,.6); --label:#8a8270;
+  --screen:#06110a;
+  --ph:#86ffaa;            /* фосфор: основной текст экрана */
+  --ph-dim:#46a96b;        /* служебные строки экрана (контраст на --screen > 5:1) */
+  --ink:#b8e2c4;           /* текст вне экрана */
+  --line:#245a37;
+  --amber:#ffb347;         /* голос 079 */
+  --alert:#ff5a4f;         /* тревога */
+  /* старые имена — для строк, которые размечены классами .ok/.dim */
+  --ok:var(--ph); --dim:var(--ph-dim);
+}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
-.wrap{max-width:1040px;margin:0 auto;padding:clamp(12px,3vw,32px) max(4vw,12px);display:flex;flex-direction:column;gap:14px;min-height:100%}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 20px;border-bottom:1px solid var(--line);padding-bottom:12px}
-h1{margin:0;font:600 clamp(22px,3.4vw,34px)/1.05 "IBM Plex Sans",system-ui,sans-serif;text-wrap:balance}
-.sub{color:var(--dim);font-size:13px;margin-top:6px}
-.status{display:flex;gap:16px;font-size:13px;color:var(--dim);flex-wrap:wrap}
-.status b{color:var(--ink);font-weight:600}
-.lvl{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
-.lvl i{width:12px;height:12px;border:1px solid var(--dim);display:block}
-.lvl i.on{background:var(--ok);border-color:var(--ok)}
-.screen{position:relative;flex:none;height:clamp(340px,64vh,640px);height:clamp(340px,64dvh,640px);background:var(--screen);border:1px solid var(--line);border-radius:10px;box-shadow:inset 0 0 80px rgba(0,0,0,.55),0 0 0 6px #08100c;overflow:hidden;display:flex;flex-direction:column}
-.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
-#out{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--dim) transparent;padding:18px 18px 6px;text-shadow:0 0 6px rgba(143,224,164,.25);white-space:pre-wrap;overflow-wrap:anywhere}
+body{margin:0;background:var(--room);color:var(--ink);font:16px/1.55 "IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip}
+.room{min-height:100%;background:radial-gradient(ellipse 80% 55% at 50% 30%,#0f2216 0%,#070c09 55%,var(--room) 100%)}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(14px,3vh,36px) max(3vw,12px) 24px;display:flex;flex-direction:column;gap:14px}
+
+/* ── монитор ── */
+.monitor{position:relative;background:var(--plastic);border-radius:26px;padding:26px 30px 16px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 30px 90px rgba(0,0,0,.8),inset 0 1px 0 var(--plastic-hi),inset 0 -2px 0 var(--plastic-lo);transition:box-shadow .6s}
+.note{position:absolute;top:60px;right:-150px;width:150px;margin:0;padding:10px 12px;transform:rotate(4deg);background:#e9e2c6;color:#2b2a26;
+  font:600 19px/1.15 "Caveat",cursive;box-shadow:0 6px 14px rgba(0,0,0,.5);pointer-events:none}
+@media (max-width:1320px){.note{display:none}}
+
+.screen{position:relative;display:flex;flex-direction:column;height:clamp(300px,calc(100dvh - 360px),600px);border-radius:20px;background:var(--screen);overflow:hidden;
+  box-shadow:inset 0 0 70px rgba(0,0,0,.95),inset 0 0 0 2px #020604,0 0 40px rgba(90,255,140,.05);transition:box-shadow .6s}
+.screen::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 1px,transparent 1px 3px),radial-gradient(ellipse 120% 90% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%)}
+.scr-head{display:flex;justify-content:space-between;gap:12px;padding:14px 22px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ph-dim)}
+.scr-head b{color:var(--ph);font-weight:600}
+#out{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ph-dim) transparent;padding:10px 22px 14px;
+  color:var(--ph);text-shadow:0 0 6px rgba(90,255,140,.4);white-space:pre-wrap;overflow-wrap:anywhere}
 #out p{margin:0 0 2px}
-#out a{color:var(--ok)}
-#out p:empty::before{content:"\200b"} /* пустая строка — тоже строка */
+#out a{color:var(--ph)}
+#out p:empty::before{content:"\200b"}
+#out::-webkit-scrollbar{width:8px}#out::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#out::-webkit-scrollbar{width:8px}#out::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}#out::-webkit-scrollbar-thumb:hover{background:var(--dim)}
-.pr{color:#e9cf7a;text-shadow:0 0 6px rgba(233,207,122,.35);letter-spacing:.02em} /* голос SCP-079 */
-.dim{color:var(--dim)}.ok{color:var(--ok)}.al{color:var(--alert)}.hd{font-weight:600;color:#eaf6ec}
-.red{background:var(--ink);color:var(--ink);border-radius:1px;user-select:none}
-.cmd{color:#eaf6ec}
-.cur{display:inline-block;width:.6em;height:1.05em;margin-left:1px;vertical-align:-2px;background:var(--ok);box-shadow:0 0 8px rgba(143,224,164,.6);animation:blink 1s steps(1) infinite}
+
+/* голоса */
+.pr{color:var(--amber);text-shadow:0 0 8px rgba(255,170,60,.7);letter-spacing:.02em} /* SCP-079 */
+.dim{color:var(--ph-dim)}.ok{color:var(--ph)}.al{color:var(--alert);text-shadow:0 0 8px rgba(255,90,79,.5)}.hd{font-weight:600;color:#d9ffe4}
+.red{background:currentColor;border-radius:1px;user-select:none}
+#out .cmd{color:#d9ffe4;font-weight:600}
+#out .typed{color:#d9ffe4}
+.cur{display:inline-block;width:.6em;height:1.05em;margin-left:1px;vertical-align:-2px;background:var(--ph);box-shadow:0 0 8px rgba(90,255,140,.6);animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-/* включение кинескопа, синхронно со звуком генератора (2,2 с):
-   0–0,6 с точка · 0,6–1,4 с линия растёт с оборотами · 1,4 с вспышка на весь экран · дальше остывает */
-.screen::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(200,255,215,.9),rgba(143,224,164,.35) 40%,rgba(143,224,164,.06) 75%,transparent 90%)}
-.screen.wake::before{animation:crt 2.2s linear 1 forwards}
-.screen.wake #out,.screen.wake form{animation:crtin 2.2s linear 1}
-@keyframes crt{0%{opacity:0;transform:scale(.004,.004)}6%{opacity:.9;transform:scale(.008,.008)}20%{opacity:.5;transform:scale(.01,.01)}27%{opacity:.9;transform:scale(.06,.006)}45%{opacity:.95;transform:scale(.55,.006)}62%{opacity:1;transform:scale(1,.01)}64%{opacity:1;transform:scale(1,1)}70%{opacity:.55;transform:scale(1,1)}76%{opacity:.75;transform:scale(1,1)}100%{opacity:0;transform:scale(1,1)}}
-@keyframes crtin{0%,63%{opacity:0;filter:brightness(2.5) blur(1px)}70%{opacity:.6}100%{opacity:1;filter:none}}
-form{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 18px}
-form label{color:var(--ok);white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
-form:focus-within{box-shadow:inset 0 2px 0 var(--ok)} /* заметная полоса фокуса над строкой ввода */
-#in{flex:1;background:transparent;border:0;color:#eaf6ec;font:16px "IBM Plex Mono",monospace;outline:none;caret-color:var(--ok);min-height:44px}
+
+/* ── панель монитора ── */
+.bezel{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--label)}
+.lamp{width:9px;height:9px;border-radius:50%;background:#2f3a31;flex:none}
+.lamp.pwr{background:#6cff7a;box-shadow:0 0 8px #6cff7a}
+.lbl{margin-right:6px}
+.clr{display:inline-flex;align-items:center;gap:6px}
+.clr b{color:#d9ffe4}
+.lvl{display:inline-flex;gap:4px;margin-left:4px}
+.lvl i{display:block;width:18px;height:8px;border-radius:2px;background:#2f3a31}
+.lvl i.on{background:var(--ph);box-shadow:0 0 6px var(--ph)}
+.grow{flex:1}
+h1{margin:0}
+.model{font-size:12px;letter-spacing:.28em;white-space:nowrap;color:#6f685a}
+.knobs{display:flex;gap:6px;margin-left:auto}
+.knobs button{min-height:40px;padding:0 12px;white-space:nowrap;border:0;border-radius:20px;background:#1a1915;color:var(--label);cursor:pointer;
+  font:600 12px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
+.knobs button:hover{color:#c9c0aa}
+.knobs button[aria-pressed="false"]{color:#5a5447}
+
+/* ── задача, ввод, кнопки ── */
+.goal{font-size:14px;color:var(--ink);line-height:1.45;padding:0 4px}
+.goal b{color:var(--ph);font-weight:600;letter-spacing:.08em;margin-right:6px;text-transform:uppercase}
+.goal:empty{display:none}
+form{display:flex;align-items:center;gap:10px;height:52px;padding:0 6px 0 16px;background:#07100a;border:1px solid var(--line);border-radius:12px}
+form:focus-within{border-color:var(--ph);box-shadow:0 0 0 1px var(--ph),0 0 18px rgba(90,255,140,.15)}
+form label{color:var(--ph-dim);white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+#in{flex:1;background:transparent;border:0;color:#d9ffe4;font:16px "IBM Plex Mono",monospace;outline:none;caret-color:var(--ph);min-height:44px}
+#in::placeholder{color:#3c7c52}
+.send{flex:none;width:40px;height:40px;border:0;border-radius:9px;background:#12301d;color:var(--ph);cursor:pointer;display:grid;place-items:center}
+.send:hover{background:#18402a}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .dyn{display:contents}
-.chips button.main{border-color:var(--ok);color:#eaf6ec}
-.chips button.opt{min-width:44px;font-weight:600}
-.chips #snd,.chips #amb,.chips #lng{color:var(--dim)}
-/* строка «Задача»: что делать прямо сейчас */
-.goal{font-size:14px;color:var(--ink);background:#0f1c16;border:1px solid var(--line);border-left:3px solid var(--ok);border-radius:8px;padding:10px 14px;line-height:1.45}
-.goal b{color:var(--ok);font-weight:600;margin-right:6px}
-.goal:empty{display:none}
-/* нажимаемые команды в выводе */
-/* команды в тексте только выделены цветом — экран терминала не нажимается */
-#out .cmd{color:#eaf6ec;font-weight:600}
-#out .typed{color:#eaf6ec}
-.chips button{font:14px "IBM Plex Mono",monospace;color:var(--ink);background:#122019;border:1px solid #4d6b59;border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer}
-.chips button:hover{border-color:var(--dim)}
-.chips button:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.chips button{font:15px "IBM Plex Mono",monospace;color:#cfeedd;background:#0b160f;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:46px;cursor:pointer}
+.chips button:hover{border-color:var(--ph-dim)}
+.chips button.main{background:var(--ph);border-color:var(--ph);color:#04120a;font-weight:600;box-shadow:0 0 18px rgba(90,255,140,.25)}
+.chips button.opt{min-width:46px;font-weight:600}
+.chips button.alert{border-color:var(--alert);background:#2a0d0b;color:#ffd9d6}
+button:focus-visible{outline:2px solid var(--ph);outline-offset:2px}
 #in:focus-visible{outline:none}
-footer{font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+footer{margin-top:10px;font-size:13px;color:#6f8f7a;border-top:1px solid #16281d;padding-top:12px}
+footer .sub{margin:0 0 6px}
 footer a{color:var(--ink);white-space:nowrap}
-.breach .screen{animation:flash 1.2s steps(2) 4;border-color:var(--alert)}
-@keyframes flash{50%{box-shadow:inset 0 0 120px rgba(255,60,50,.35),0 0 0 6px #2a0b09}}
+
+/* ── включение кинескопа (2,2 с, синхронно со звуком генератора) ── */
+.screen::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(200,255,215,.9),rgba(143,224,164,.35) 40%,rgba(143,224,164,.06) 75%,transparent 90%)}
+.screen.wake::before{animation:crt 2.2s linear 1 forwards}
+.screen.wake #out,.screen.wake .scr-head{animation:crtin 2.2s linear 1}
+@keyframes crt{0%{opacity:0;transform:scale(.004,.004)}6%{opacity:.9;transform:scale(.008,.008)}20%{opacity:.5;transform:scale(.01,.01)}27%{opacity:.9;transform:scale(.06,.006)}45%{opacity:.95;transform:scale(.55,.006)}62%{opacity:1;transform:scale(1,.01)}64%{opacity:1;transform:scale(1,1)}70%{opacity:.55;transform:scale(1,1)}76%{opacity:.75;transform:scale(1,1)}100%{opacity:0;transform:scale(1,1)}}
+@keyframes crtin{0%,63%{opacity:0;filter:brightness(2.5) blur(1px)}70%{opacity:.6}100%{opacity:1;filter:none}}
 .screen.flicker #out{animation:fl .5s steps(1) 1}
 @keyframes fl{0%{opacity:.55}15%{opacity:1}30%{opacity:.4}45%{opacity:1}60%{opacity:.7}75%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.breach .screen,.screen.flicker #out,.screen.wake::before,.screen.wake #out,.screen.wake form,.cur{animation:none}}
-@media(max-width:600px){#out{padding:12px;font-size:14px}form{padding:8px 12px}.status{gap:10px}}
-.chips button.alert{border-color:var(--alert);color:#ffd9d6}
+
+/* ── 079 в сессии: лампа, янтарная кромка, полоса помехи ── */
+.band{position:absolute;left:0;right:0;top:-10%;height:3px;z-index:1;pointer-events:none;opacity:0;background:rgba(255,179,71,.45);box-shadow:0 0 14px rgba(255,179,71,.7)}
+.intrude .lamp.proc{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.intrude .proc-lbl{color:#d9a35a}
+.intrude .screen{box-shadow:inset 0 0 70px rgba(0,0,0,.95),inset 0 0 0 2px #2a1a05,0 0 40px rgba(255,170,60,.12)}
+.intrude-in .band{animation:band 1.4s ease-in 1}
+@keyframes band{0%{top:-5%;opacity:0}10%{opacity:1}100%{top:105%;opacity:0}}
+
+/* ── тревога ── */
+.breach .monitor{box-shadow:0 30px 90px rgba(0,0,0,.8),0 0 0 3px var(--alert),0 0 80px rgba(255,60,50,.35)}
+.breach .screen{animation:flash 1.2s steps(2) 4}
+.breach .lamp.pwr{background:var(--alert);box-shadow:0 0 10px var(--alert)}
+@keyframes flash{50%{box-shadow:inset 0 0 120px rgba(255,60,50,.45),inset 0 0 0 2px var(--alert)}}
+
+@media (prefers-reduced-motion:reduce){.breach .screen,.screen.flicker #out,.screen.wake::before,.screen.wake #out,.screen.wake .scr-head,.cur,.intrude-in .band{animation:none}}
+
+/* ── телефон ── */
+@media (max-width:640px){
+  .wrap{padding:8px 8px 16px;gap:10px}
+  .monitor{border-radius:16px;padding:10px 8px 8px;gap:8px}
+  .screen{height:clamp(260px,calc(100dvh - 296px),560px);border-radius:12px}
+  .scr-head{padding:10px 12px 0;font-size:10.5px}
+  #out{padding:8px 12px 10px;font-size:14px}
+  .bezel{order:-1;gap:8px;padding:2px 4px 0}
+  .model,.proc-lbl,.lbl#t-pwr,#t-clr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .lvl i{width:14px;height:7px}
+  .bezel{flex-wrap:nowrap}
+  .knobs button{min-height:40px;padding:0 9px;font-size:11px;letter-spacing:.02em}
+  .goal{font-size:13px}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none;min-height:44px;font-size:14px;padding:0 14px}
+  form{height:50px}
+}

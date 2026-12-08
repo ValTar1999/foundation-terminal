@@ -22,6 +22,8 @@ export default {
     phChoice: 'isolate or release…',
     sndOn: 'sound: on', sndOff: 'sound: off',
     ambOn: 'ambience: on', ambOff: 'ambience: off',
+    lampPower: 'pwr', lampProc: 'foreign process', model: 'terminal 19-B-07', send: 'Run command',
+    note: 'Night shift: never leave a session open! — Security',
     langOther: 'RU', langOtherLabel: 'Переключить на русский',
     confirmEnd: 'confirm: {cmd}', cancelEnd: 'cancel',
     needLevel: 'Clearance {n} required',

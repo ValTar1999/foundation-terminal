@@ -28,6 +28,8 @@ export function applyUI() {
   document.documentElement.lang = rt.lang; document.title = u.docTitle;
   $('t-title').textContent = u.title; $('t-sub').textContent = u.sub;
   $('t-emp').textContent = u.employee; $('t-clr').textContent = u.clearance; $('t-chap').textContent = u.chapter;
+  $('t-pwr').textContent = u.lampPower; $('t-proc').textContent = u.lampProc; $('t-note').textContent = u.note; $('t-model').textContent = u.model;
+  $('send').setAttribute('aria-label', u.send); $('send').title = u.send;
   screenEl.setAttribute('aria-label', u.screen); out.setAttribute('aria-label', u.out);
   $('chips').setAttribute('aria-label', u.quick);
   $('t-foot').innerHTML = u.footer; // полный список авторов — команда «лицензии»
