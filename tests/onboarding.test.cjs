@@ -29,6 +29,9 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const R=[];const ck=(n,o)=>R.pu
   ck('кнопка «прервать» выходит из задания, кнопки вернулись', out().includes('Прервано') && chips().includes('список'));
   await send('журанл'); ck('опечатка → «возможно, вы имели в виду: журнал»', out().includes('Возможно, вы имели в виду: журнал'));
   await send('допуск несмотреть'); await send('допуск поветрие'); await send('допуск 1:1');
+  ck('ур.5: кнопка «доклад» и задача про доклад', chips().includes('доклад') && goal().includes('доклад') && !chips().includes('изолировать'));
+  await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='доклад'));
+  await send('3'); await send('4'); await send('1');
   ck('финал: кнопки выбора', chips().includes('изолировать') && chips().includes('освободить') && goal().includes('решение'));
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='изолировать'));
   ck('финал: кнопка подтверждения и отмена', chips().includes('подтвердить: изолировать') && chips().includes('отмена') && out().includes('нельзя отменить'));

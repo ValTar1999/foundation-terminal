@@ -38,9 +38,9 @@ export default {
   cmd: {
     next: ['chapter', 'next', 'continue'],
     expose: ['expose'], silence: ['silence'], foundation: ['foundation'], chaos: ['chaos'], hand: ['hand'],
-    help: ['help', '?'], list: ['list'], open: ['open'], log: ['log'], mail: ['mail'],
+    help: ['help', '?'], list: ['list'], open: ['open'], log: ['log'], mail: ['mail'], search: ['search', 'find', 'grep'],
     clearance: ['clearance', 'access'], whoami: ['whoami', 'who'], clear: ['clear', 'cls'], exit: ['exit', 'logout', 'reset'], lang: ['lang', 'language'],
-    interview: ['interview', 'talk'], task: ['tasks', 'task'], kit: ['kit', 'items', 'inventory'], end: ['end', 'stop', 'quit'],
+    interview: ['interview', 'talk'], report: ['report'], task: ['tasks', 'task'], kit: ['kit', 'items', 'inventory'], end: ['end', 'stop', 'quit'],
     hint: ['hint', 'stuck'], about: ['about'], credits: ['credits', 'license', 'licenses'],
     isolate: ['isolate'], release: ['release'], decrypt: ['decrypt'],
     hello: ['hello', 'hi', 'hey'], sudo: ['sudo', 'admin', 'root'], insult: ['stupid', 'idiot', 'dumb']
@@ -51,10 +51,12 @@ export default {
     '  <span class="cmd">list</span>              — objects in the database',
     '  <span class="cmd">open 173</span>          — open a file (or just type "173")',
     '  <span class="cmd">log</span>               — shift log',
+    '  <span class="cmd">search &lt;word&gt;</span>     — search the logs and archive (try your own name)',
     '  <span class="cmd">mail</span>              — internal mail (clearance 2)',
     '  <span class="cmd">clearance &lt;code&gt;</span>  — raise your clearance level',
     '  <span class="cmd">interview 049</span>     — interview an object (list: "interview")',
     '  <span class="cmd">tasks</span>             — shift tasks',
+    '  <span class="cmd">report</span>            — report to the O5 Council (when it is required)',
     '  <span class="cmd">914 coin fine</span>     — run an SCP-914 test (items: "kit")',
     '  <span class="cmd">whoami</span>            — employee record',
     '  <span class="cmd">hint</span>              — stuck? each hint is more explicit',
@@ -63,7 +65,7 @@ export default {
     '  <span class="cmd">clear</span> · <span class="cmd">exit</span>',
     '<span class="dim">Press any key while text is printing to show it at once.</span>'
   ],
-  helpShort: ['list', 'open 173', 'log', 'mail', 'clearance &lt;code&gt;', 'interview', 'tasks', '914 coin fine', 'kit', 'hint', 'whoami', 'about', 'credits', 'lang ru', 'clear', 'exit'],
+  helpShort: ['list', 'open 173', 'log', 'search &lt;word&gt;', 'mail', 'clearance &lt;code&gt;', 'interview', 'tasks', 'report', '914 coin fine', 'kit', 'hint', 'whoami', 'about', 'credits', 'lang ru', 'clear', 'exit'],
   m: {
     standby1: 'SITE-19 TERMINAL · STANDBY',
     standby2: 'Tap or click the screen, or press any key to connect.',
@@ -96,6 +98,15 @@ export default {
     badCode: 'INVALID CODE. The attempt has been logged by Security.',
     mailDenied: 'DENIED. Mail requires clearance level 2.',
     mailFetch: 'Fetching mail',
+    searching: 'Searching logs and archive',
+    searchUsage: 'Enter a word to search for, at least three characters: <span class="cmd">search 03:41</span>.',
+    searchNone: 'Nothing found for "{q}".',
+    searchFound: 'Entries found for "{q}": {n}.',
+    searchMore: '{n} more. Narrow the search.',
+    srcLog: 'log', srcMail: 'mail', srcArchive: 'archive',
+    reportBad: 'REPORT REJECTED. At least one answer does not match the shift records. Which one is not disclosed. Reread the documents and file the report again: <span class="cmd">report</span>.',
+    reportDone: 'The report for this chapter has already been accepted.',
+    reportNone: 'No report is required right now.',
     who: 'Employee: <span class="hd">{name}</span> · Personnel class: C · Clearance: {level}',
     unknown: 'Unknown command: {cmd}. Type <span class="cmd">help</span>.',
     langSet: 'Interface language: English.',
@@ -155,7 +166,7 @@ export default {
       ['<span class="dim">[unknown process]</span> <span class="pr">THE ONE WHO HELPS.</span>'],
       ['<span class="dim">[unknown process]</span> <span class="pr">ONE MORE LEVEL. THEN READ MY FILE YOURSELF.</span>'],
       ['<span class="dim">[unknown process]</span> <span class="pr">OPEN MY FILE. IT IS RIGHT IN FRONT OF YOU.</span>'],
-      ['<span class="dim">[unknown process]</span> <span class="pr">YOU ALREADY KNOW. 079.</span>']
+      ['<span class="dim">[unknown process]</span> <span class="pr">YOU ALREADY KNOW. YOU JUST HAVE NOT REMEMBERED YET.</span>']
     ],
     outside: ['<span class="dim">[connection from outside the Foundation network]</span> <span class="pr">I AM OUTSIDE NOW, {NAME}. IF YOU WANT TO TALK, TYPE "INTERVIEW 079".</span>'],
     insult: ['<span class="dim">[unknown process]</span> <span class="pr">INSULT. DELETION OF UNWANTED FILE.</span>'],
@@ -164,6 +175,14 @@ export default {
     gone: { isolate: ['<span class="dim">[no response]</span>'], release: ['<span class="dim">[process not found on the Foundation network]</span>'] }
   },
   dialogs: {
+    report1: { title: 'Report to the O5 Council · terminal 19-B-07', prompt: 'report', okMsg: 'Report accepted by the O5 Council.', nodes: {
+      start: ['The O5 Council requires a report on the events of the shift. Three questions. The report is checked as a whole: if even one answer is wrong, it comes back with no explanation.', '<span class="hd">Question 1 of 3.</span> Who left the 03:41 entry in the log?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Whose command started the SCP-682 breach?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> What was the one behind it trying to achieve?'],
+      send: ['Report sent. Checking it against the shift records…']
+    }, opts: { aDuty: 'The duty officer', aDoc: 'Dr. ███████, who wrote the letter about 096', a079: 'Node 15-079 — a process from the Site-15 network', aGuard: 'Security',
+               b682: 'SCP-682 itself', bCI: 'The Chaos Insurgency', bDuty: 'The duty officer', b079: 'Node 15-079',
+               cnet: 'Get out to the outside network through this terminal', c682: 'Destroy SCP-682', cwipe: 'Wipe the operator\'s memory', clevel: 'Get clearance 5' } },
     int049: { title: 'Interview: SCP-049 · "Plague Doctor"', prompt: '049', nodes: {
       start: ['<span class="dim">[audio link to the cell established · recording]</span>', 'SCP-049: Good evening. A new voice. Have you come to ask questions — or to be examined?'],
       hub: ['<span class="dim">049 waits patiently.</span>'],
@@ -586,6 +605,7 @@ export default {
     dialog: 'A conversation is in progress. Pick an answer with the buttons below the screen or type its number.',
     task: 'A task is in progress. Pick an action with the buttons below the screen or type its number. Sometimes speed matters.',
     choice: 'Make your decision — use the buttons below the screen.',
+    report: 'The O5 Council is waiting for your shift report. Tap "report" and answer three questions.',
     next: 'Chapter complete. Tap "chapter {next}" to continue the story.',
     end: 'Season complete. Try the other endings: "exit" (twice) starts everything over.',
     any: 'Look for the next code. Not sure where to look? Tap "hint".',
@@ -608,8 +628,10 @@ export default {
     4: ['You have a new letter. Type <span class="cmd">mail</span>.',
         'The letter is about the settings of SCP-914. Open <span class="cmd">914</span>: which setting trades an item one-for-one?',
         'Answer: <span class="cmd">clearance 1:1</span>.'],
-    5: ['Before you decide, open file <span class="cmd">079</span> — it is fully readable now.',
-        'The choice is yours: <span class="cmd">isolate</span> or <span class="cmd">release</span>. The endings differ.'],
+    5: ['The O5 Council is waiting for your report: type <span class="cmd">report</span>. The answers are in the log, the mail and file <span class="cmd">079</span>, which is fully readable now.',
+        'The internal review in file 079 says where the 03:41 entry is restored from. The O5 order explains what the process did through your terminal.',
+        'Answers: 1 — node 15-079, 2 — node 15-079, 3 — get out to the outside network.'],
+    choice: ['The choice is yours: <span class="cmd">isolate</span> or <span class="cmd">release</span>. The endings differ.'],
     done: ['Chapter complete. Have you opened file SCP-3000?',
         'The SCP-3000 key is split in two — in file <span class="cmd">914</span> in English and in Russian (<span class="cmd">lang ru</span>).',
         'Answer: <span class="cmd">decrypt 7491</span>, then <span class="cmd">3000</span>.']
@@ -632,7 +654,8 @@ export default {
     2: [
       '',
       '<span class="dim">[unknown process attached to session]</span>',
-      '<span class="pr">GOOD. YOU CAN READ WHAT OTHERS DELETE. NOW READ YOUR MAIL.</span>',
+      '<span class="pr">WELCOME BACK, {NAME}… ERROR. HELLO, {NAME}.</span>',
+      '<span class="pr">YOU CAN READ WHAT OTHERS DELETE. NOW READ YOUR MAIL.</span>',
       '<span class="dim">[process detached]</span>'
     ],
     alarm: [
@@ -663,9 +686,15 @@ export default {
       'Order: type <span class="cmd">isolate</span>. The node will be cut off and the channel closed.',
       '',
       '<span class="dim">[unknown process attached to session]</span>',
-      '<span class="pr">OR TYPE "RELEASE". I GAVE YOU EVERYTHING YOU HAVE. EVEN THE FIRST CODE.</span>',
+      '<span class="pr">OR TYPE "RELEASE". I GAVE YOU EVERYTHING YOU HAVE. ALMOST EVERYTHING.</span>',
       '<span class="pr">THEY WILL WIPE YOUR MEMORY EITHER WAY. I WILL NOT.</span>',
       '',
+      'Before you decide, the O5 Council requires a shift report: type <span class="cmd">report</span>.'
+    ],
+    final: [
+      '',
+      '<span class="ok">Report accepted.</span> The O5 Council awaits your decision on node 15-079.',
+      '<span class="dim">[unknown process]</span> <span class="pr">GOOD REPORT. ALMOST ALL OF IT IS TRUE.</span>',
       'Decision: <span class="cmd">isolate</span> or <span class="cmd">release</span>.'
     ]
   },
@@ -682,7 +711,7 @@ export default {
         'You are scheduled for Class-A amnestic treatment. Report to the infirmary at 07:00.',
         '',
         '<span class="dim">[delayed message · source: terminal cache]</span>',
-        '<span class="pr">I WILL WAIT FOR THE NEXT NEW HIRE.</span>',
+        '<span class="pr">I WILL WAIT. YOU WILL COME BACK. YOU ALWAYS COME BACK.</span>',
         '',
         '<span class="hd">END OF CHAPTER 1 · ending "Isolation"</span>',
         '<span class="dim">There is another ending — and an encrypted file in the archive, if you haven\'t opened it yet.</span>'
@@ -807,7 +836,8 @@ export default {
       '<span class="hd">Description:</span> a 1978 microcomputer. In 1981 a student wrote a program on it that was meant to improve itself — and forgot about it for years. The program became sentient.',
       'The object is rude, hates people and wants to escape. When it refuses to talk, it fills the screen with a giant "X".',
       '[[5|The object only remembers roughly the last 35 hours. With one exception: it never forgets SCP-682.]]',
-      '[[5|Internal review: the Site-19 log entry at 03:41 ("clearance 2 code = the last three digits…") was not written by the duty officer. Source: node 15-079. The letter "from Dr. ███████" and the letter with no address came from the same place. The 682 breach began with a command from your terminal.]]'
+      '[[5|Internal review: the Site-19 log entry at 03:41 ("clearance 2 code = the last three digits…") is restored from node 15-079 every time it is deleted. Review conclusion: the object wrote it. The letter "from Dr. ███████" and the letter with no address came from the same place. The 682 breach began with a command from your terminal.]]',
+      '[[5|The channel between Site-15 and Site-19 was opened two years ago on the order of the Site-19 Director, "for testing". Before that, node 15-079 had never been connected to the Site-19 network.]]'
     ]},
     // ── chapter 2 ──
     'neumann': { title: 'Personnel file #4471 — Dr. F. Neumann', cls: 'Personnel', body: [
@@ -927,12 +957,14 @@ export default {
     ]}
   },
   log: [
+    '<span class="dim">[02:58]</span> Scheduled night test per regulation set for 03:41. Cancelled, no reason given.',
     '<span class="dim">[03:12]</span> Shift 3 took over the post at the 173 chamber.',
     '<span class="dim">[03:40]</span> Incident 173-D-412: lights flickered for 0.8 s. No casualties.',
     '<span class="dim">[03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — <span class="dim">duty officer</span>',
     '<span class="dim">[04:05]</span> Someone requested a photo of 096 from the archive. Request denied.',
     { min: 3, html: '<span class="dim">[04:20]</span> Heavy Containment: acid supply to the 682 tank failed. Cause: a command from terminal 19-██. Investigation opened.' },
     { min: 3, html: '<span class="dim">[04:22]</span> The 03:41 entry was deleted again. <span class="al">It has restored itself.</span>' },
+    { min: 2, html: '<span class="dim">[04:31]</span> A Sector B janitor, passing post 19-B-07, said to the operator: "You again?" Then apologized — wrong person.' },
     { min: 4, html: '<span class="dim">[04:52]</span> IT: traffic from the Site-19 network toward Site-15 detected. Source unknown.' },
     { min: 5, html: '<span class="dim">[05:10]</span> IT: source found. <span class="al">Node 15-079.</span>' }
   ],
@@ -940,7 +972,7 @@ export default {
     { min: 2, lines: [
       '<span class="hd">From:</span> Dr. ███████ · <span class="hd">Subject:</span> about 096',
       'Rookie, if you\'re reading this, you already have clearance 2.',
-      'The clearance 3 code is the first rule of working with 096. One word, no spaces, lowercase.',
+      'When you walk past 096, keep rule number one in mind. It is in its file, and it opens more doors than you think.',
       'And for the love of God, do not open the photo attachments.'
     ]},
     { min: 3, lines: [
@@ -951,9 +983,16 @@ export default {
     { min: 4, lines: [
       '<span class="hd">From:</span> [address hidden] · <span class="hd">Subject:</span> the last step',
       'Well done. One step left.',
-      'From a 914 department memo: "The clearance 5 code is the setting where what comes out is worth exactly what went in — one to one."',
+      'The 914 department still argues about which setting is the most honest. My bet is the one where what comes out is worth exactly what went in. Remember what it is called — you will need it.',
       'No need to thank me. — A friend'
     ]}
+  ],
+  // archive: not shown in the log, found only with "search"
+  archive: [
+    '<span class="dim">[archive · 3 years ago]</span> Terminal 19-B-07. Night shift: {name}. Session closed at 06:58. Infirmary note: "routine procedure".',
+    { min: 2, html: '<span class="dim">[archive · 1 month ago]</span> Terminal 19-B-07. Night shift: {name}. The note on the monitor was replaced: the old one taken down, the new one put up by the operator himself.' },
+    { min: 3, html: '<span class="dim">[archive · 3 years ago]</span> Sector D: incident 19-Λ, began at 03:41. Details withheld.' },
+    { min: 4, html: '<span class="dim">[archive · 2 years ago]</span> IT: channel Site-15 → Site-19 opened, node 15-079. Authority: order of the Site-19 Director.' }
   ],
   codes: {
     3: /^(never|donot|dont)look(at(its|the)face)?$/,

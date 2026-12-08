@@ -55,6 +55,7 @@ export function goalText() {
   if (S.dlg) return D.dialogs[S.dlg.id].kind === 'task' ? G.task : G.dialog;
   if (S.ending) return S.ch < lastCh() ? fmt(G.next, { next: S.ch + 1 }) : G.end;
   if (S.choice) return C.choice || G.choice;
+  if (dlgList('report').some(dlgOk)) return C.report || G.report;
   return C[S.level] || G.any;
 }
 export function setGoal() { const t = goalText(); goalEl.innerHTML = t ? '<b>' + L().ui.goal + '</b>' + t : ''; }
@@ -70,7 +71,9 @@ export function renderChips() {
     if (S.ending && S.ch < lastCh()) b.push([cmdName('next') + ' ' + (S.ch + 1), cmdName('next') + ' ' + (S.ch + 1), 'main']);
     else if (S.choice && !S.ending && S.endArmed) b.push([fmt(L().ui.confirmEnd, { cmd: cmdName(S.endArmed) }), cmdName(S.endArmed), 'main alert'], [L().ui.cancelEnd, cmdName('hint'), '']);
     else if (S.choice && !S.ending) DC().choices.forEach(c => b.push([cmdName(c), cmdName(c), 'main']));
-    if (!S.endArmed || S.ending) b.push([cmdName('hint'), cmdName('hint'), S.ending || S.choice ? '' : 'main']);
+    const rep = !S.choice && !S.ending && dlgList('report').some(dlgOk);
+    if (rep) b.push([cmdName('report'), cmdName('report'), 'main']);
+    if (!S.endArmed || S.ending) b.push([cmdName('hint'), cmdName('hint'), S.ending || S.choice || rep ? '' : 'main']);
     ['list', 'log'].forEach(k => b.push([cmdName(k), cmdName(k), '']));
     if (S.level >= 2) b.push([cmdName('mail'), cmdName('mail'), '']);
     if (dlgList('task').some(dlgOk)) b.push([cmdName('task'), cmdName('task'), '']);

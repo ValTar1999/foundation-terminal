@@ -53,6 +53,7 @@ export default {
   codes: { 2: /^412$/, 5: /^(1:1|11|1к1|1to1|одинкодному|onetoone)$/ },
   archiveKey: '7491', // ключ к SCP-3000: «74» — в русской копии досье 914, «91» — в английской
   maxLevel: 5,
+  choiceByTask: true, // выбор главы 1 открывает принятый доклад (report1)
   choices: ['isolate', 'release'], // финальный выбор главы 1 (главы 2+ — в ch)
   endFx: { release: { alarm: true, long: true }, chaos: { alarm: true, long: true }, hand: { long: true } }, // эффекты концовок
 
@@ -76,6 +77,13 @@ export default {
       start: { opts: ['why', 'want', 'k682', 'promise', 'bye'] }, hub: { opts: ['why', 'want', 'k682', 'promise', 'bye'] },
       why: { opts: ['back'] }, want: { opts: ['back'] }, k682: { opts: ['back'] }, promise: { opts: ['back'], set: 'promise079' }, bye: { end: 'ok' } },
       opts: { why: { go: 'why' }, want: { go: 'want' }, k682: { go: 'k682' }, promise: { go: 'promise', not: 'promise079' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    // доклад: три вопроса проверяются вместе (key — правильный вариант на каждый вопрос), без подсказки, какой неверен
+    report1: { kind: 'report', ch: 1, only: true, min: 5, onOk: 'choice', key: { start: 'a079', q2: 'b079', q3: 'cnet' }, nodes: {
+      start: { opts: ['aDuty', 'aDoc', 'a079', 'aGuard'] }, q2: { opts: ['b682', 'bCI', 'bDuty', 'b079'] }, q3: { opts: ['cnet', 'c682', 'cwipe', 'clevel'] },
+      send: { end: 'report' } },
+      opts: { aDuty: { go: 'q2' }, aDoc: { go: 'q2' }, a079: { go: 'q2' }, aGuard: { go: 'q2' },
+              b682: { go: 'q3' }, bCI: { go: 'q3' }, bDuty: { go: 'q3' }, b079: { go: 'q3' },
+              cnet: { go: 'send' }, c682: { go: 'send' }, cwipe: { go: 'send' }, clevel: { go: 'send' } } },
     patrol173: { kind: 'task', min: 1, nodes: {
       start: { opts: ['alone', 'group'] },
       alone: { end: 'fail' }, inside: { opts: ['mop', 'watch'] }, mop: { end: 'fail' },

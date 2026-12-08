@@ -53,7 +53,7 @@ async function scenario(audio) {
   check('вымарано на допуске 1', d.querySelectorAll('#out .red').length > 0);
   send('журнал'); await wait(3000); check('журнал', has('173-Д-412'));
   send('допуск 412'); await wait(4000); check('допуск 2', d.getElementById('lvlnum').textContent === '2' && has('Новое письмо'));
-  send('почта'); await wait(5000); check('почта на допуске 2', has('первое правило работы с 096'));
+  send('почта'); await wait(5000); check('почта на допуске 2', has('держи в голове правило номер один'));
   send('096'); key('x'); await wait(3500); check('досье 096 + пропуск клавишей', has('Правило\u00a0№1: НЕ СМОТРЕТЬ'));
   send('допуск 412'); await wait(150); send('очистить'); await wait(3000);
   check('[аудит 5] «очистить» во время проверки кода не теряет допуск', d.getElementById('lvlnum').textContent === '2');

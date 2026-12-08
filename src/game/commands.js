@@ -9,9 +9,10 @@ import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
 import { hud, setLang } from '../ui/hud.js';
 import { help, list, openFile, decrypt, credits } from './files.js';
 import { raise, decide, nextChapter, hint, tier, voice } from './story.js';
-import { startDialog, answer, endDialog } from './dialogs.js';
+import { startDialog, answer, endDialog, dlgList } from './dialogs.js';
 import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
+import { search } from './search.js';
 
 const who = () => line(M('who', { name: esc(S.name), level: esc(S.level) }));
 
@@ -59,6 +60,7 @@ export function exec(c) {
     case 'list': return list();
     case 'open': { const raw = rest.join('').replace(/^scp-?/, ''); return !raw ? line(M('openNoArg'), 'dim') : openFile(fileId(raw) !== raw ? fileId(raw) : arg); }
     case 'log': return lines(avail(CH().log).map(x => typeof x === 'string' ? x : x.html));
+    case 'search': return search(rest.join(' '));
     case 'mail':
       if (S.level < 2) { sfx.denied(); return line(M('mailDenied'), 'al'); }
       bar(M('mailFetch'), 1200);
@@ -75,6 +77,11 @@ export function exec(c) {
     case 'decrypt': return decrypt(rest.join(''));
     case 'interview': return startDialog('interview', rest.join('').replace(/^scp-?/, ''));
     case 'task': return startDialog('task', rest.join('').replace(/^scp-?/, ''));
+    case 'report': {
+      const id = dlgList('report')[0];
+      if (!id || S.ending || S.choice) return line(id ? M('reportDone') : M('reportNone'), 'dim');
+      return startDialog('report', id);
+    }
     case 'kit': return kit();
     case 'hello': return voice(tier(sec.hello, [2, 4]));
     case 'sudo': return voice(sec.sudo);

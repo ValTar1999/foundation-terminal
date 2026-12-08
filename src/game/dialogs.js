@@ -92,16 +92,20 @@ export function answer(c) {
   if (!(k >= 1 && k <= list.length)) { line(M('dlgPick', { n: list.length }), 'dim'); return; }
   const o = D.dialogs[g.id].opts[list[k - 1]];
   clearTimeout(g.timer); g.seq++;
+  (g.picked = g.picked || {})[g.node] = list[k - 1]; // для доклада: выбранный вариант на каждый вопрос
   if (o.set) setFlag(o.set);
   goNode(o.go);
 }
 
-// kind: 'ok' | 'fail' | 'quit' | null (тихий выход при сбросе терминала)
+// kind: 'ok' | 'fail' | 'quit' | 'report' | null (тихий выход при сбросе терминала)
 export function endDialog(kind) {
   const g = S.dlg; if (!g) return;
   clearTimeout(g.timer); S.dlg = null; hud();
   if (kind === null) return;
   const d = D.dialogs[g.id];
+  // доклад принимается, только если верны все ответы; какой именно неверен — не сообщается
+  if (kind === 'report') kind = Object.keys(d.key).every(q => (g.picked || {})[q] === d.key[q]) ? 'ok' : 'rejected';
+  if (kind === 'rejected') { sfx.denied(); line(M('reportBad'), 'al'); rule(); return; }
   if (kind === 'ok') {
     setFlag('done_' + g.id); sfx.granted();
     line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
