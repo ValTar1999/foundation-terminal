@@ -66,8 +66,9 @@ export function renderChips() {
     b.push([M('dlgLeave'), '0', '']);
   } else if (S.step === 'in') {
     if (S.ending && S.ch < lastCh()) b.push([cmdName('next') + ' ' + (S.ch + 1), cmdName('next') + ' ' + (S.ch + 1), 'main']);
+    else if (S.choice && !S.ending && S.endArmed) b.push([fmt(L().ui.confirmEnd, { cmd: cmdName(S.endArmed) }), cmdName(S.endArmed), 'main alert'], [L().ui.cancelEnd, cmdName('hint'), '']);
     else if (S.choice && !S.ending) DC().choices.forEach(c => b.push([cmdName(c), cmdName(c), 'main']));
-    b.push([cmdName('hint'), cmdName('hint'), S.ending || S.choice ? '' : 'main']);
+    if (!S.endArmed || S.ending) b.push([cmdName('hint'), cmdName('hint'), S.ending || S.choice ? '' : 'main']);
     ['list', 'log'].forEach(k => b.push([cmdName(k), cmdName(k), '']));
     if (S.level >= 2) b.push([cmdName('mail'), cmdName('mail'), '']);
     if (dlgList('task').some(dlgOk)) b.push([cmdName('task'), cmdName('task'), '']);

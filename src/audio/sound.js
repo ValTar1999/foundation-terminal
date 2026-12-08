@@ -2,7 +2,7 @@
 // Без Web Audio терминал всё равно работает.
 import { store } from '../core/util.js';
 
-let actx = null, bus = null, alarmSrc = null;
+let actx = null, bus = null, alarmSrc = null, alarmT0 = 0;
 let muted = store.get('scp-mute') === '1';
 const B = {}; // имя → { buf, start, end }
 
@@ -56,6 +56,7 @@ function play(name, gain = 1, rate = 1) {
     const s = actx.createBufferSource(), g = actx.createGain();
     s.buffer = x.buf; s.playbackRate.value = rate; g.gain.value = gain;
     s.connect(g); g.connect(bus); s.start(actx.currentTime, x.start, x.end - x.start);
+    s._g = g; // громкость этого звука — чтобы плавно погасить (сирена)
     return s;
   } catch (e) { return null; }
 }
@@ -86,6 +87,11 @@ export const sfx = {
   granted: () => play('granted', .85),
   denied: () => play('denied', .55),
   boot: () => play('boot', .75), // генератор запускается и выходит на рабочий гул
-  alarm: () => { alarmSrc = play('alarm', .8); }, // сигнал аварии вдалеке
-  stopAlarm: () => { if (alarmSrc) { try { alarmSrc.stop(); } catch (e) {} alarmSrc = null; } }
+  alarm: () => { alarmSrc = play('alarm', .8); alarmT0 = actx ? actx.currentTime : 0; }, // сигнал аварии вдалеке
+  // сирена звучит не меньше minSec секунд (даже если игрок пропускает текст клавишей) и затихает плавно
+  stopAlarm: (minSec = 0) => {
+    const s = alarmSrc; if (!s || !actx) return; alarmSrc = null;
+    const wait = Math.max(0, alarmT0 + minSec - actx.currentTime);
+    setTimeout(() => { fade(s._g.gain, 0, 1.2); try { s.stop(actx.currentTime + 1.3); } catch (e) {} }, wait * 1000);
+  }
 };

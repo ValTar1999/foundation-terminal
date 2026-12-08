@@ -23,6 +23,7 @@ export default {
     sndOn: 'sound: on', sndOff: 'sound: off',
     ambOn: 'ambience: on', ambOff: 'ambience: off',
     langOther: 'RU', langOtherLabel: 'Переключить на русский',
+    confirmEnd: 'confirm: {cmd}', cancelEnd: 'cancel',
     needLevel: 'Clearance {n} required',
     classified: 'classified',
     footer: 'Object files are retellings of SCP Wiki articles under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Each file credits its original author; for the full list, type <span class="cmd">credits</span>. ' +
@@ -109,6 +110,7 @@ export default {
     decryptOk: 'Key accepted. File SCP-3000 decrypted: type <span class="cmd">3000</span>.',
     decrypting: 'Decrypting archive',
     exitWarn: '<span class="al">Exiting erases all progress: clearance, ending and decrypted files.</span> To confirm, type <span class="cmd">exit</span> again.',
+    confirmEnd: '<span class="al">This decision cannot be undone.</span> Chapter {ch} will end with “{ending}”, and the rest of the story depends on it. To confirm, type <span class="cmd">{cmd}</span> again or press the button below the screen. Any other command cancels.',
     loginFirst: 'Enter your name or callsign first — commands work after you log in.',
     openNoArg: 'Enter an object number: <span class="cmd">open 173</span>.',
     pending: '<span class="al">Awaiting your decision:</span> node 15-079. Type <span class="cmd">isolate</span> or <span class="cmd">release</span>.',

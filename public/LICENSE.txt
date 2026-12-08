@@ -13,4 +13,7 @@ Sounds:
   shared under the same license.
 - ambience.mp3 — made for this project, CC BY-SA 3.0.
 
+Fonts: IBM Plex Mono and IBM Plex Sans by IBM, SIL Open Font License 1.1:
+https://github.com/IBM/plex (served from this site via Fontsource).
+
 This is a fan project and is not affiliated with the SCP Wiki.

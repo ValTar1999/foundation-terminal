@@ -13,6 +13,7 @@ const st=s=>JSON.parse(s['scp-term']);
 async function branchA(){ // RU: изоляция → правда → хаос
   const s={'scp-lang':'ru','scp-term':JSON.stringify({name:'Анна',level:5,seen:5,choice:true,flags:{}})}; const t=mk(s); await t.wake(); const P='[A ru] ';
   let o=await t.cmd('глава 2'); ck(P+'до концовки глава 2 закрыта', o.includes('Сначала завершите главу 1'));
+  o=await t.cmd('изолировать'); ck(P+'финал просит подтверждения', o.includes('нельзя отменить') && o.includes('«Изоляция»') && !o.includes('Продолжить историю'));
   o=await t.cmd('изолировать'); ck(P+'концовка гл.1 предлагает главу 2', o.includes('Продолжить историю') && o.includes('глава 2'));
   o=await t.cmd('глава 2'); ck(P+'глава 2: начало после изоляции', o.includes('ПРОБЕЛ В ПАМЯТИ') && o.includes('Вы просыпаетесь в медблоке') && t.lv()==='2' && t.chn()==='2');
   o=await t.cmd('почта'); ck(P+'письмо самому себе', o.includes('прочитай, когда забудешь') && !o.includes('ТЫ НЕ ЗАБЫЛ МЕНЯ'));
@@ -29,7 +30,7 @@ async function branchA(){ // RU: изоляция → правда → хаос
   o=await t.cmd('1'); ck(P+'карточка «ОМЕГА» не предложена без находки', !o.includes('ОМЕГА') && o.includes('уборщика'));
   o=await t.cmd('1'); o=await t.cmd('1'); o=await t.cmd('1');
   ck(P+'архив: забрал папку → приказ и выбор', o.includes('ПРИКАЗ L-19') && o.includes('Анна') && st(s).choice===true);
-  o=await t.cmd('раскрыть'); ck(P+'концовка «Правда» с вариантом для изоляции', o.includes('концовка «Правда»') && o.includes('Ночь с 079 вы так и не вспомнили') && !o.includes('ТЫ ВЫБРАЛ ПОМНИТЬ'));
+  await t.cmd('раскрыть'); o=await t.cmd('раскрыть'); ck(P+'концовка «Правда» с вариантом для изоляции', o.includes('концовка «Правда»') && o.includes('Ночь с 079 вы так и не вспомнили') && !o.includes('ТЫ ВЫБРАЛ ПОМНИТЬ'));
   o=await t.cmd('глава 3'); ck(P+'глава 3: начало после «Правды»', o.includes('ХАОС ИЗНУТРИ') && o.includes('нам нужны люди, которые не молчат'.replace('нам','Нам')) && t.lv()==='3');
   o=await t.cmd('открыть персонал'); ck(P+'документ по имени: персонал', o.includes('Н-2207'));
   await t.cmd('допрос ривз'); o=await t.cmd('3'); ck(P+'Ривз видел Арвен', o.includes('Арвен прошла мимо поста')); await t.cmd('0');
@@ -41,13 +42,13 @@ async function branchA(){ // RU: изоляция → правда → хаос
   ck(P+'ночь: выполнено → три пути', o.includes('Три команды') || o.includes('три команды') || o.includes('На пульте три команды'));
   o=await t.cmd('хаос'); ck(P+'хаос закрыт без встречи', o.includes('Сначала выйдите на связь'));
   await t.cmd('допрос повстанцы'); await t.cmd('3'); await t.cmd('0');
-  o=await t.cmd('хаос'); ck(P+'концовка «Хаос» после встречи, вариант для «Правды»', o.includes('концовка «Хаос»') && o.includes('в другой графе') && o.includes('последняя глава сезона'));
+  await t.cmd('хаос'); o=await t.cmd('хаос'); ck(P+'концовка «Хаос» после встречи, вариант для «Правды»', o.includes('концовка «Хаос»') && o.includes('в другой графе') && o.includes('последняя глава сезона'));
   o=await t.cmd('глава 4'); ck(P+'глав больше нет', o.includes('последняя глава'));
   ck(P+'ошибок JS нет', !t.errs.length);
 }
 async function branchB(){ // EN: release + promise → silence → foundation
   const s={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',level:5,seen:5,choice:true,flags:{promise079:true,card_omega:true}})}; const t=mk(s); await t.wake(); const P='[B en] ';
-  await t.cmd('release'); let o=await t.cmd('chapter 2'); ck(P+'ch2 intro after release', o.includes('MEMORY GAP') && o.includes('under Security review'));
+  await t.cmd('release'); await t.cmd('release'); let o=await t.cmd('chapter 2'); ck(P+'ch2 intro after release', o.includes('MEMORY GAP') && o.includes('under Security review'));
   o=await t.cmd('mail'); ck(P+'079 letter, no self-letter', o.includes('YOU DID NOT FORGET ME') && !o.includes('read this when you forget'));
   o=await t.cmd('interview'); ck(P+'079 outside interview visible', o.includes('Incoming connection'));
   await t.cmd('interview 079'); o=await t.cmd('3'); ck(P+'079 promise question (flag from ch1)', o.includes('I HAVE NOT TOUCHED')); await t.cmd('0');
@@ -55,7 +56,7 @@ async function branchB(){ // EN: release + promise → silence → foundation
   o=await t.cmd('tasks'); const m=o.match(/(\d)\. Task: the infirmary archive/); await t.cmd('task '+(m?m[1]:'4')); await t.cmd('1');
   o=await t.cmd('2'); ck(P+'OMEGA card route (ch1 flag)', o.includes('You are inside'));
   o=await t.cmd('1'); ck(P+'order + choice', o.includes('ORDER L-19'));
-  o=await t.cmd('silence'); ck(P+'Silence ending with 079 line', o.includes('ending "Silence"') && o.includes('YOU CHOSE TO FORGET'));
+  o=await t.cmd('silence'); ck(P+'confirm asked, other command cancels', o.includes('cannot be undone')); await t.cmd('mail'); o=await t.cmd('silence'); ck(P+'after cancel asks again', o.includes('cannot be undone')); o=await t.cmd('silence'); ck(P+'Silence ending with 079 line', o.includes('ending "Silence"') && o.includes('YOU CHOSE TO FORGET'));
   o=await t.cmd('next'); ck(P+'ch3 intro after silence', o.includes('CHAOS FROM WITHIN') && o.includes('kept his word'));
   o=await t.cmd('clearance arwen'); ck(P+'surname as code', t.lv()==='4' && o.includes('MODEERF'));
   o=await t.cmd('clearance FREEDOM'); ck(P+'freedom → 5', t.lv()==='5');
@@ -63,14 +64,14 @@ async function branchB(){ // EN: release + promise → silence → foundation
   await t.cmd('1'); o=await t.cmd('1'); ck(P+'night: sealing Able first fails', o.includes('Task failed'));
   await t.cmd('task '+(m2?m2[1]:'5')); await t.cmd('2'); await t.cmd('2'); o=t.out(); await wait(11500); o=t.out();
   ck(P+'night: not answering the voice (timeout) succeeds', o.includes('the real Reeves') && st(s).choice===true);
-  o=await t.cmd('foundation'); ck(P+'Foundation ending variants: silence + released 079', o.includes('ending "Foundation"') && o.includes('no longer remembering') && o.includes('WAITING'));
+  await t.cmd('foundation'); o=await t.cmd('foundation'); ck(P+'Foundation ending variants: silence + released 079', o.includes('ending "Foundation"') && o.includes('no longer remembering') && o.includes('WAITING'));
   ck(P+'past saved', st(s).past['1']==='release' && st(s).past['2']==='silence' && st(s).ch===3);
   ck(P+'no JS errors', !t.errs.length);
 }
 async function branchC(){ // RU: длань из сохранения + перезагрузка посреди главы
   const s={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:3,past:{1:'isolate',2:'silence'},level:5,seen:5,choice:true})}; let t=mk(s); await t.wake(); const P='[C ru] ';
   let o=t.out(); ck(P+'после перезагрузки на выборе гл.3 — напоминание', o.includes('фонд') && o.includes('длань') && t.chn()==='3');
-  o=await t.cmd('длань'); ck(P+'концовка «Длань» + вариант для «Молчания»', o.includes('концовка «Длань»') && o.includes('четырнадцати именах'));
+  await t.cmd('длань'); o=await t.cmd('длань'); ck(P+'концовка «Длань» + вариант для «Молчания»', o.includes('концовка «Длань»') && o.includes('четырнадцати именах'));
   const s2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:2,past:{1:'isolate'},level:3,seen:2})}; t=mk(s2); await t.wake(); o=t.out();
   ck(P+'перезагрузка в гл.2: недосмотренная сцена', o.includes('река забвения'));
   const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:9,past:{1:'zzz'},level:9})}; t=mk(s3); await t.wake();
@@ -93,7 +94,7 @@ async function branchD(){ // проверки по отчёту второго �
   // подсказки не переносятся между главами
   const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:2,past:{1:'isolate'},level:4,seen:4,choice:true,flags:{done_infirmary:true}})}; t=mk(s3); await t.wake();
   o=t.out(); ck(P+'перезагрузка на выборе гл.2 — приказ показан снова', o.includes('ПРИКАЗ L-19'));
-  await t.cmd('подсказка'); await t.cmd('подсказка'); await t.cmd('раскрыть'); await t.cmd('глава 3');
+  await t.cmd('подсказка'); await t.cmd('подсказка'); await t.cmd('раскрыть'); await t.cmd('раскрыть'); await t.cmd('глава 3');
   o=await t.cmd('подсказка'); ck(P+'первая подсказка гл.3 — [1/3]', o.includes('[1/3]'));
   // ответ на границе таймера не засчитывается в новом узле
   const s4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:2,past:{1:'isolate'},level:4,seen:4})}; t=mk(s4); await t.wake();

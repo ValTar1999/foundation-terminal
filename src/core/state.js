@@ -8,7 +8,7 @@ export const SAVE_KEY = 'scp-term';
 // choice — открыт выбор концовки; ending — выбранная концовка; secret — расшифрован файл 3000
 // flags — сюжетные отметки (допросы, задания, находки 914); found — открытые результаты 914; dlg — идущий диалог
 // step — 'standby' | 'boot' | 'login' | 'in'
-export const fresh = () => ({ name: null, ch: 1, past: {}, level: 0, seen: 0, step: 'standby', breach: false, choice: false, ending: null, secret: false, flags: {}, found: [], dlg: null, exitArmed: false, hist: [], hi: 0 });
+export const fresh = () => ({ name: null, ch: 1, past: {}, level: 0, seen: 0, step: 'standby', breach: false, choice: false, ending: null, secret: false, flags: {}, found: [], dlg: null, exitArmed: false, endArmed: null, hist: [], hi: 0 });
 export const S = fresh();
 
 // служебное состояние, которое не сохраняется: язык интерфейса и ступень подсказки

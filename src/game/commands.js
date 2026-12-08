@@ -44,6 +44,7 @@ export function exec(c) {
   const arg = pad(rest.join('').replace(/^scp-?/, ''));
   const key = /^\d{1,4}$/.test(num) ? 'number' : has(SECRET_WORDS, word) ? 'secret' : ALIAS[word];
   if (key !== 'exit') S.exitArmed = false; // подтверждение выхода действует только на следующую команду
+  if (S.endArmed && key !== S.endArmed) { S.endArmed = null; hud(); } // подтверждение финала — тоже
 
   if (key === 'number') return num === '914' && rest.length ? experiment(rest) : openFile(fileId(word) !== word ? fileId(word) : num);
   const sec = L().secret;

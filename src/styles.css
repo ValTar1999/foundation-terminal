@@ -68,3 +68,4 @@ footer a{color:var(--ink);white-space:nowrap}
 @keyframes fl{0%{opacity:.55}15%{opacity:1}30%{opacity:.4}45%{opacity:1}60%{opacity:.7}75%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.breach .screen,.screen.flicker #out,.screen.wake::before,.screen.wake #out,.screen.wake form,.cur{animation:none}}
 @media(max-width:600px){#out{padding:12px;font-size:14px}form{padding:8px 12px}.status{gap:10px}}
+.chips button.alert{border-color:var(--alert);color:#ffd9d6}

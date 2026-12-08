@@ -23,6 +23,7 @@ export default {
     sndOn: 'звук: вкл', sndOff: 'звук: выкл',
     ambOn: 'фон: вкл', ambOff: 'фон: выкл',
     langOther: 'EN', langOtherLabel: 'Switch to English',
+    confirmEnd: 'подтвердить: {cmd}', cancelEnd: 'отмена',
     needLevel: 'Требуется допуск {n}',
     classified: 'засекречено',
     footer: 'Материалы об объектах — пересказ статей SCP Wiki по лицензии <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ru">CC BY-SA 3.0</a>. Автор оригинала указан в каждом досье; полный список авторов — команда <span class="cmd">лицензии</span>. ' +
@@ -110,6 +111,7 @@ export default {
     decryptOk: 'Ключ принят. Файл SCP-3000 расшифрован: наберите <span class="cmd">3000</span>.',
     decrypting: 'Расшифровка архива',
     exitWarn: '<span class="al">Выход сотрёт весь прогресс: допуск, концовку и расшифрованные файлы.</span> Чтобы подтвердить, наберите <span class="cmd">выход</span> ещё раз.',
+    confirmEnd: '<span class="al">Это решение нельзя отменить.</span> Глава {ch} закончится финалом «{ending}», и от него зависит дальнейшая история. Чтобы подтвердить, введите <span class="cmd">{cmd}</span> ещё раз или нажмите кнопку под экраном. Любая другая команда — отмена.',
     loginFirst: 'Сначала введите имя или позывной — команды заработают после входа.',
     openNoArg: 'Укажите номер объекта: <span class="cmd">открыть 173</span>.',
     pending: '<span class="al">Ожидает вашего решения:</span> узел 15-079. Наберите <span class="cmd">изолировать</span> или <span class="cmd">освободить</span>.',

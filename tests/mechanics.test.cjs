@@ -46,7 +46,7 @@ function mk(store){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToB
   await t.cmd('допуск поветрие'); await t.cmd('допуск 1:1');
   o=await t.cmd('допрос 079'); ck('разговор с 079 на ур.5', o.includes('ЛЮДИ РЕДКО ГОВОРЯТ СО МНОЙ'));
   await t.cmd('4'); o=await t.cmd('1'); ck('обещание: вариант исчезает после ответа', !o.includes('ты не тронешь людей') && JSON.parse(st['scp-term']).flags.promise079);
-  await t.cmd('0'); await t.cmd('изолировать');
+  await t.cmd('0'); await t.cmd('изолировать'); await t.cmd('изолировать');
   o=await t.cmd('допрос 079'); ck('после финала 079 недоступен', o.includes('недоступно'));
   // перезагрузка: флаги и находки сохранились
   t=mk(st); await t.wake(); o=await t.cmd('задания'); ck('после перезагрузки выполненные задания помнятся', (o.match(/выполнено/g)||[]).length>=3 && !o.includes('не выполнено'));

@@ -31,6 +31,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const R=[];const ck=(n,o)=>R.pu
   await send('допуск несмотреть'); await send('допуск поветрие'); await send('допуск 1:1');
   ck('финал: кнопки выбора', chips().includes('изолировать') && chips().includes('освободить') && goal().includes('решение'));
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='изолировать'));
+  ck('финал: кнопка подтверждения и отмена', chips().includes('подтвердить: изолировать') && chips().includes('отмена') && out().includes('нельзя отменить'));
+  await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='отмена'));
+  ck('отмена возвращает кнопки выбора', chips().includes('освободить') && !chips().some(x=>x.startsWith('подтвердить')));
+  await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='изолировать'));
+  await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='подтвердить: изолировать'));
   ck('после концовки: кнопка «глава 2» и задача', chips().includes('глава 2') && goal().includes('глава 2'));
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='глава 2')); await wait(500);
   ck('глава 2 открывается кнопкой; задача главы 2', goal().includes('Вы ничего не помните'));

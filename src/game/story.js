@@ -1,11 +1,14 @@
 // Сюжет: коды допуска, сюжетные сцены, прорыв 682, концовки, переход между главами, подсказки.
 import { S, rt, save, flag } from '../core/state.js';
-import { D, L, M, fmt } from '../core/i18n.js';
+import { D, L, M, fmt, cmdName } from '../core/i18n.js';
 import { DC, CH, hasCode, codeOk, lastCh, avail, pastOk } from '../core/chapters.js';
 import { sfx } from '../audio/sound.js';
 import { flicker } from '../audio/ambient.js';
 import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
 import { hud } from '../ui/hud.js';
+
+// сирена при прорыве и в концовке «Хаос» звучит хотя бы столько секунд, даже при быстром пропуске текста
+const ALARM_MIN = 5;
 
 export function raise(code) {
   const want = S.level + 1;
@@ -41,7 +44,7 @@ function breach() {
   pause(1800);
   call(flicker);
   lines(L().events[3].map(l => fmt(l)));
-  call(() => { sfx.stopAlarm(); document.body.classList.remove('breach'); });
+  call(() => { sfx.stopAlarm(ALARM_MIN); document.body.classList.remove('breach'); });
   line(M('newMail'), 'dim');
 }
 
@@ -52,13 +55,16 @@ export function decide(kind) {
   if (S.ending) { line(endedMsg()); return; }
   if (opt && !flag(opt)) { line(CH().choiceLocked[kind], 'dim'); return; } // концовка закрыта, пока не сделано нужное
   const e = CH().endings[kind], fx = (D.endFx || {})[kind] || {};
+  // решение необратимо: первый раз — предупреждение, повтор той же команды — выбор
+  if (S.endArmed !== kind) { S.endArmed = kind; hud(); line(M('confirmEnd', { ch: S.ch, ending: e.name, cmd: cmdName(kind) })); return; }
+  S.endArmed = null;
   S.ending = kind; save(); hud();
   bar(e.bar, fx.long ? 2600 : 2200);
   if (fx.alarm) { call(() => { flicker(); sfx.alarm(); document.body.classList.add('breach'); }); pause(900); }
   else call(() => sfx.granted());
   // строки концовки могут зависеть от прошлых выборов: { past: {1:'release'}, flag: 'x', html } — показываются при совпадении
   lines(e.lines.filter(l => typeof l === 'string' || pastOk(l)).map(l => fmt(typeof l === 'string' ? l : l.html)));
-  if (fx.alarm) call(() => { sfx.stopAlarm(); document.body.classList.remove('breach'); });
+  if (fx.alarm) call(() => { sfx.stopAlarm(ALARM_MIN); document.body.classList.remove('breach'); });
   line(endedMsg());
 }
 

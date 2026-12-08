@@ -51,6 +51,7 @@ async function play(lang, ending){
   await cmd(ru?'подсказка':'hint'); ck(P+'подсказка на ур.5 — про выбор', has(ru?'откройте досье':'open file'));
   const st5=JSON.parse(store['scp-term']); ck(P+'сцены отмечены просмотренными', st5.seen===5);
   await cmd(ru?'кто ты':'who are you'); ck(P+'«кто ты» на ур.5', has(ru?'ТЫ УЖЕ ЗНАЕШЬ. 079':'YOU ALREADY KNOW. 079'));
+  await cmd(ru?(ending==='isolate'?'изолировать':'освободить'):ending); ck(P+'финал просит подтверждения', has(ru?'Это решение нельзя отменить':'This decision cannot be undone'));
   await cmd(ru?(ending==='isolate'?'изолировать':'освободить'):ending); 
   ck(P+'концовка', ending==='isolate'? has(ru?'концовка «Изоляция»':'ending "Isolation"') && has(ru?'Я ПОДОЖДУ':'I WILL WAIT') : has(ru?'концовка «Свобода»':'ending "Freedom"') && has(ru?'— П. Х.':'— C. I.'));
   ck(P+'после концовки нет тревоги', !d.body.classList.contains('breach'));
