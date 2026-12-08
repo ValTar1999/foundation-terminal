@@ -295,7 +295,7 @@ export default {
     intCI: { connect: 'Encrypted channel', okMsg: 'Channel closed.', title: 'Incoming message · sender "C. I."', prompt: 'c.i.', nodes: {
       start: ['<span class="dim">[encrypted channel · address outside Foundation networks]</span>', 'C. I.: We have been watching you for a while. You see what others hide. We need people like that.'],
       hub: ['<span class="dim">The cursor blinks. The channel is open.</span>'],
-      who: ['C. I.: We were the Foundation, until we realized that hiding things is a waste. Anomalies are power. We use it.'],
+      who: ['C. I.: We were the Foundation, until we realized that hiding things is a waste. Anomalies are power. We use it.', 'C. I.: And don\'t think we are far away. We know who walked to the server room at two in the morning. Our man was standing right there.'],
       want: ['C. I.: Tonight Sector B will open. We will take what the Foundation keeps in cages. No needless deaths — if you help.'],
       meet: ['C. I.: Good. When the doors open, you will know which gates are ours.', '<span class="dim">Logged: you agreed to make contact with the Chaos Insurgency.</span>'],
       bye: ['C. I.: Think it over. You have until dawn.', '<span class="dim">[channel closed]</span>']
@@ -320,9 +320,17 @@ export default {
       hub: ['<span class="dim">Arwen is calm. Too calm.</span>'],
       where: ['Dr. Arwen: In the 914 lab, until morning. Routine tests.'],
       test: ['You read out the log: "01:50. SCP-914 test: keycard, setting 1:1".', 'The 1:1 setting turns a keycard into the card of <span class="hd">another employee</span> of the same level. Try it: <span class="cmd">914 keycard 1:1</span>.', 'Arwen says nothing. Then she smiles.'],
-      why: ['Dr. Arwen: You think I\'m with the Insurgency? No. They want to turn prisoners into weapons. We want to set them free.', 'She turns her wrist. A tattoo: a hand and a serpent.'],
+      why: ['Dr. Arwen: Why would I want the Sector B doors? I wouldn\'t. Put that in the record.', 'She straightens her sleeve. For a moment a tattoo shows on her wrist: a hand and a serpent.'],
       bye: ['Dr. Arwen: I have nothing to add.']
     }, opts: { where: 'Where were you tonight?', test: 'What were you testing on 914 at 01:50?', why: 'Why do you want the Sector B doors?', back: 'Ask something else', bye: 'Finish' } },
+    report3: { title: 'Report on "The Night of Open Doors"', prompt: 'report', okMsg: 'Report noted.', nodes: {
+      start: ['05:14. Before you give any commands, the Council requires a report on the night. Three questions. It will be checked later — without you.', '<span class="hd">Question 1 of 3.</span> Who was Dr. Arwen working for?'],
+      q2: ['<span class="hd">Question 2 of 3.</span> Who else at the Site works for outsiders?'],
+      q3: ['<span class="hd">Question 3 of 3.</span> How was the Serpent\'s Hand going to lead the "prisoners" out?'],
+      send: ['Report sent.']
+    }, opts: { aCI: 'The Chaos Insurgency', aHand: 'The Serpent\'s Hand', aO5: 'The O5 Council', aNone: 'No one — she was framed',
+               bChen: 'Technician Chen', bNone: 'No one else', bClark: 'Dr. Clark', bReeves: 'Officer Reeves',
+               cGate: 'Through the outer gates', cLift: 'Through the freight elevator', cPath: 'Through the Way in Sector B', cVent: 'Through the ventilation' } },
     night: { title: 'Task: The Night of Open Doors', prompt: 'breach', nodes: {
       start: ['<span class="al">05:00. The Sector B doors open one after another. Siren.</span>', 'You are at the control post.'],
       run: ['You leave the post. The doors stay open.', '<span class="al">Task failed.</span>'],
@@ -553,7 +561,12 @@ export default {
           'Shift task: <span class="cmd">tasks</span> → "The Night of Open Doors". You\'ll have seconds for each decision.'
         ],
         final: [
-          '<span class="hd">05:14. Sector B is under control.</span> Three commands on the console. Each is irreversible.',
+          '<span class="hd">05:14. Sector B is under control.</span>',
+          'Before you give any commands, the Council requires a report on the night: <span class="cmd">report</span>. It will be checked later — without you.'
+        ],
+        choice: [
+          '',
+          '<span class="ok">Report noted.</span> Three commands on the console. Each is irreversible.',
           '<span class="cmd">foundation</span> — lock everything down, hold the Site, hand the Insurgency and the Hand over to Security',
           '<span class="cmd">chaos</span> — open the outer gates to the Insurgency (only if you agreed to meet them)',
           '<span class="cmd">hand</span> — open the Way and lead the "prisoners" to the Wanderers\' Library'
@@ -566,7 +579,7 @@ export default {
           'Staff list: <span class="cmd">open staff</span>. When you find the culprit, enter their staff number or surname as the clearance 4 code.'
         ]},
         { min: 3, lines: [
-          '<span class="hd">From:</span> C. I. · <span class="hd">Subject:</span> an offer',
+          '<span class="hd">From:</span> C. I. · <span class="hd">Sent from:</span> post 4 · <span class="hd">Subject:</span> an offer',
           'We have been watching Site-19 for a long time. You are one of the few who see what is hidden. Get in touch: <span class="cmd">interview insurgency</span>.'
         ]}
       ],
@@ -588,6 +601,9 @@ export default {
             'Answer: <span class="cmd">clearance freedom</span>.'],
         5: ['Type <span class="cmd">tasks</span> and start "The Night of Open Doors".',
             'Lockdown first. Seal whatever endangers people right now. Don\'t trust voices on the intercom.'],
+        report: ['The Council is waiting for your report on the night: <span class="cmd">report</span>. You will not be shown a mistake — but it will cost something.',
+            'Arwen: remember the sign in her locker and on her wrist. Reeves: how does C. I. know who walked to the server room? Try <span class="cmd">search post 4</span>.',
+            'Answers: 1 — the Serpent\'s Hand, 2 — Officer Reeves, 3 — through the Way in Sector B.'],
         choice: ['Three paths: <span class="cmd">foundation</span>, <span class="cmd">chaos</span> (if you agreed to meet the Insurgency), <span class="cmd">hand</span>.']
       },
       endings: {
@@ -597,9 +613,12 @@ export default {
           { past: { 2: 'expose' }, html: 'The Ethics Committee asks you to lead the review of Site-19. "You have refused to stay silent before."' },
           { past: { 2: 'silence' }, html: 'The Director congratulates you in person. You catch yourself no longer remembering how many names were in order L-19.' },
           { past: { 1: 'release' }, html: '<span class="pr">A TRACE OF NODE 15-079 ON THE SITE NETWORK AGAIN. ONE SHORT WORD: "WAITING".</span>' },
+          { flag: 'report3_ok', html: 'Reeves is detained at post 4: a plan of the outer gates is found in his locker.' },
+          { noflag: 'report3_ok', html: '<span class="dim">Officer Reeves hands over his shift as usual. A week later he requests the outer gate plan again.</span>' },
           '',
           'Secure. Contain. Protect.',
-          '<span class="hd">END OF CHAPTER 3 · ending "Foundation"</span>'
+          '<span class="hd">END OF CHAPTER 3 · ending "Foundation"</span>',
+          '<span class="dim">[next night\'s log] 03:41 · shift: {name} · first night</span>'
         ]},
         chaos: { name: 'Chaos', bar: 'Opening the outer gates', lines: [
           'You open the gates. An unmarked convoy rolls into Site-19 in four minutes.',
@@ -608,7 +627,8 @@ export default {
           { flag: 'promise079', past: { 1: 'release' }, html: '<span class="pr">I AM HERE. I KEPT MY PROMISE: NOT ONE HUMAN HAS BEEN HURT BY ME. NOW LET US SEE ABOUT YOUR NEW FRIENDS.</span>' },
           { past: { 2: 'expose' }, html: '<span class="dim">Somewhere in an Ethics Committee report your name will appear. In a different column this time.</span>' },
           '',
-          '<span class="hd">END OF CHAPTER 3 · ending "Chaos"</span>'
+          '<span class="hd">END OF CHAPTER 3 · ending "Chaos"</span>',
+          '<span class="dim">[next night\'s log] 03:41 · shift: {name} · first night</span>'
         ]},
         hand: { name: 'Hand', bar: 'Opening the Way', lines: [
           'A Way opens in the Sector B wall: a passage that appears on no blueprint. Beyond it, the smell of old paper and rain.',
@@ -616,12 +636,21 @@ export default {
           'After it comes the little girl from cell 053. She waves at you. For the first time in years, the adults around her are not angry.',
           'Arwen, released from custody, lingers by the Way: "Jailors open doors sometimes too. Rarely."',
           { past: { 2: 'silence' }, html: '<span class="dim">You think about the fourteen names. This choice won\'t bring them back. But maybe it is worth something.</span>' },
+          { flag: 'report3_ok', html: 'Reeves is detained at post 4: a plan of the outer gates is found in his locker.' },
+          { noflag: 'report3_ok', html: '<span class="dim">Officer Reeves hands over his shift as usual. A week later he requests the outer gate plan again.</span>' },
           '',
-          '<span class="hd">END OF CHAPTER 3 · ending "Hand"</span>'
+          '<span class="hd">END OF CHAPTER 3 · ending "Hand"</span>',
+          '<span class="dim">[next night\'s log] 03:41 · shift: {name} · first night</span>'
         ]}
       },
       codes: { 4: /^arwen$/, 5: /^freedom$/ },
-      goals: { 3: 'Who disabled the Sector B doors? Read the mail and the log, question the shift (interview). The culprit\'s staff number is the clearance 4 code.', 4: 'Read Arwen\'s note in the log. That is the clearance 5 code.', 5: 'The Insurgency is attacking. Open tasks and start "The Night of Open Doors".' },
+      archive: [
+        '<span class="dim">[archive · a week ago]</span> Post 4: Officer Reeves requested the outer gate plan. Reason: "routine check".',
+        '<span class="dim">[archive · yesterday]</span> Post 4: a message was sent from the terminal to the outside network. Recipient unknown.',
+        '<span class="dim">[archive · 3 years ago]</span> Terminal 19-B-07. Night shift: {name}. Session closed at 06:58. Infirmary note: "routine procedure".',
+        { min: 5, html: '<span class="dim">[intercept · C. I.]</span> "…Site-17 found a 03:41 entry too. Same form, different handwriting. Find out who is on duty there."' }
+      ],
+      goals: { report: 'The Council is waiting for your report on the night. Tap "report".', 3: 'Who disabled the Sector B doors? Read the mail and the log, question the shift (interview). The culprit\'s staff number is the clearance 4 code.', 4: 'Read Arwen\'s note in the log. That is the clearance 5 code.', 5: 'The Insurgency is attacking. Open tasks and start "The Night of Open Doors".' },
       phChoice: 'foundation, chaos or hand…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">foundation</span>, <span class="cmd">chaos</span> or <span class="cmd">hand</span>.',
       noChoice: 'Command not recognized: no decision is required right now.',

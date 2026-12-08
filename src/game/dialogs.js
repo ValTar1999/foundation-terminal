@@ -104,7 +104,11 @@ export function endDialog(kind) {
   if (kind === null) return;
   const d = D.dialogs[g.id];
   // доклад принимается, только если верны все ответы; какой именно неверен — не сообщается
-  if (kind === 'report') kind = Object.keys(d.key).every(q => (g.picked || {})[q] === d.key[q]) ? 'ok' : 'rejected';
+  if (kind === 'report') {
+    const right = Object.keys(d.key).every(q => (g.picked || {})[q] === d.key[q]);
+    if (d.lenient) { if (right) setFlag(d.okFlag); kind = 'ok'; } // ошибка не показывается, но меняет финал
+    else kind = right ? 'ok' : 'rejected';
+  }
   if (kind === 'rejected') { sfx.denied(); line(M('reportBad'), 'al'); rule(); return; }
   if (kind === 'ok') {
     setFlag('done_' + g.id); sfx.granted();

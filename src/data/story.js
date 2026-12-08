@@ -143,7 +143,14 @@ export default {
       start: { opts: ['where', 'test', 'why', 'bye'] }, hub: { opts: ['where', 'test', 'why', 'bye'] },
       where: { opts: ['back'] }, test: { opts: ['back'], set: 'arwen_test' }, why: { opts: ['back'], set: 'arwen_hand' }, bye: { end: 'ok' } },
       opts: { where: { go: 'where' }, test: { go: 'test', need: 'saw_arwen' }, why: { go: 'why', need: 'arwen_test' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
-    night: { kind: 'task', ch: 3, only: true, min: 5, onOk: 'choice', nodes: {
+    // доклад главы 3 не отклоняется: ошибку игроку не показывают, но она меняет финал (флаг okFlag)
+    report3: { kind: 'report', ch: 3, only: true, min: 5, need: 'done_night', onOk: 'choice', lenient: true, okFlag: 'report3_ok', key: { start: 'aHand', q2: 'bReeves', q3: 'cPath' }, nodes: {
+      start: { opts: ['aCI', 'aHand', 'aO5', 'aNone'] }, q2: { opts: ['bChen', 'bNone', 'bClark', 'bReeves'] }, q3: { opts: ['cGate', 'cLift', 'cPath', 'cVent'] },
+      send: { end: 'report' } },
+      opts: { aCI: { go: 'q2' }, aHand: { go: 'q2' }, aO5: { go: 'q2' }, aNone: { go: 'q2' },
+              bChen: { go: 'q3' }, bNone: { go: 'q3' }, bClark: { go: 'q3' }, bReeves: { go: 'q3' },
+              cGate: { go: 'send' }, cLift: { go: 'send' }, cPath: { go: 'send' }, cVent: { go: 'send' } } },
+    night: { kind: 'task', ch: 3, only: true, min: 5, onOk: 'final', nodes: {
       start: { opts: ['lock', 'call', 'run'], timer: 12, timeout: 'late' }, run: { end: 'fail' }, late: { end: 'fail' },
       sector: { opts: ['able', 'seal'], timer: 12, timeout: 'late' }, able: { end: 'fail' },
       voices: { opts: ['answer', 'quiet'], timer: 10, timeout: 'ok' }, answer: { end: 'fail' }, ok: { end: 'ok' } },

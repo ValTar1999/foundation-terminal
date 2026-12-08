@@ -43,10 +43,13 @@ async function branchA(){ // RU: изоляция → правда → хаос
   o=await t.cmd('допуск свобода'); ck(P+'код «свобода» → допуск 5, перехват', t.lv()==='5' && o.includes('НОЧЬ ОТКРЫТЫХ ДВЕРЕЙ'));
   o=await t.cmd('задания'); const m2=o.match(/(\d)\. Задание: Ночь открытых дверей/);
   await t.cmd('задание '+(m2?m2[1]:'5')); await t.cmd('1'); await t.cmd('2'); o=await t.cmd('2');
-  ck(P+'ночь: выполнено → три пути', o.includes('Три команды') || o.includes('три команды') || o.includes('На пульте три команды'));
+  ck(P+'ночь: выполнено → требуется доклад', o.includes('Сектор Б под контролем') && o.includes('доклад') && st(s).choice!==true);
+  o=await t.cmd('допрос арвен'); await t.cmd('2'); await t.cmd('1'); o=await t.cmd('3'); ck(P+'Арвен не признаётся, только татуировка', o.includes('рука и змея') && !o.includes('Мы хотим их выпустить')); await t.cmd('0');
+  o=await t.cmd('поиск пост 4'); ck(P+'поиск «пост 4»: Ривз и схема ворот', o.includes('схему внешних ворот') && o.includes('Отправлено с:'));
+  await t.cmd('доклад'); await t.cmd('1'); await t.cmd('1'); o=await t.cmd('1'); ck(P+'неверный доклад гл.3 не отклоняется, но флага нет', o.includes('Доклад принят к сведению') && o.includes('На пульте три команды') && st(s).choice===true && !st(s).flags.report3_ok);
   o=await t.cmd('хаос'); ck(P+'хаос закрыт без встречи', o.includes('Сначала выйдите на связь'));
   await t.cmd('допрос повстанцы'); await t.cmd('3'); await t.cmd('0');
-  await t.cmd('хаос'); o=await t.cmd('хаос'); ck(P+'концовка «Хаос» после встречи, вариант для «Правды»', o.includes('концовка «Хаос»') && o.includes('в другой графе') && o.includes('последняя глава сезона'));
+  await t.cmd('хаос'); o=await t.cmd('хаос'); ck(P+'концовка «Хаос» после встречи, вариант для «Правды»', o.includes('концовка «Хаос»') && o.includes('в другой графе') && o.includes('последняя глава сезона') && o.includes('03:41 · смена: Анна · первая ночь'));
   o=await t.cmd('глава 4'); ck(P+'глав больше нет', o.includes('последняя глава'));
   ck(P+'ошибок JS нет', !t.errs.length);
 }
@@ -68,15 +71,16 @@ async function branchB(){ // EN: release + promise → silence → foundation
   o=await t.cmd('tasks'); const m2=o.match(/(\d)\. Task: The Night of Open Doors/); await t.cmd('task '+(m2?m2[1]:'5'));
   await t.cmd('1'); o=await t.cmd('1'); ck(P+'night: sealing Able first fails', o.includes('Task failed'));
   await t.cmd('task '+(m2?m2[1]:'5')); await t.cmd('2'); await t.cmd('2'); o=t.out(); await wait(11500); o=t.out();
-  ck(P+'night: not answering the voice (timeout) succeeds', o.includes('the real Reeves') && st(s).choice===true);
-  await t.cmd('foundation'); o=await t.cmd('foundation'); ck(P+'Foundation ending variants: silence + released 079', o.includes('ending "Foundation"') && o.includes('no longer remembering') && o.includes('WAITING'));
+  ck(P+'night: not answering the voice (timeout) succeeds', o.includes('the real Reeves') && o.includes('report') && st(s).choice!==true);
+  await t.cmd('report'); await t.cmd('2'); await t.cmd('4'); o=await t.cmd('3'); ck(P+'EN ch3 report right → flag', o.includes('Report noted') && st(s).choice===true && st(s).flags.report3_ok===true);
+  await t.cmd('foundation'); o=await t.cmd('foundation'); ck(P+'Foundation ending variants: silence + released 079', o.includes('ending "Foundation"') && o.includes('no longer remembering') && o.includes('WAITING') && o.includes('Reeves is detained') && o.includes('03:41 · shift: Kim · first night'));
   ck(P+'past saved', st(s).past['1']==='release' && st(s).past['2']==='silence' && st(s).ch===3);
   ck(P+'no JS errors', !t.errs.length);
 }
 async function branchC(){ // RU: длань из сохранения + перезагрузка посреди главы
   const s={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:3,past:{1:'isolate',2:'silence'},level:5,seen:5,choice:true})}; let t=mk(s); await t.wake(); const P='[C ru] ';
   let o=t.out(); ck(P+'после перезагрузки на выборе гл.3 — напоминание', o.includes('фонд') && o.includes('длань') && t.chn()==='3');
-  await t.cmd('длань'); o=await t.cmd('длань'); ck(P+'концовка «Длань» + вариант для «Молчания»', o.includes('концовка «Длань»') && o.includes('четырнадцати именах'));
+  await t.cmd('длань'); o=await t.cmd('длань'); ck(P+'концовка «Длань» + вариант для «Молчания»', o.includes('концовка «Длань»') && o.includes('четырнадцати именах') && o.includes('Ривз сдаёт смену как обычно'));
   const s2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:2,past:{1:'isolate'},level:3,seen:2})}; t=mk(s2); await t.wake(); o=t.out();
   ck(P+'перезагрузка в гл.2: недосмотренная сцена', o.includes('река забвения'));
   const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:9,past:{1:'zzz'},level:9})}; t=mk(s3); await t.wake();
