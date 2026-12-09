@@ -79,6 +79,7 @@ export default {
     anchors: 'Якоря Скрэнтона ...........',
     hume: 'Уровень Хьюма', humeOk: '<span class="ok">стабилен</span>',
     link: 'Канал связи Зоны-{site}', linkOk: '<span class="ok">установлен</span>',
+    cloudRestored: 'Личное дело загружено из центрального архива.',
     restored: 'Сессия восстановлена: {name}, глава {ch}, допуск {level}.',
     typeHelp: 'Наберите <span class="cmd">помощь</span>.',
     typeHelpLong: 'Наберите <span class="cmd">помощь</span>, чтобы увидеть команды.',

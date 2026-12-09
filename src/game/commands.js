@@ -1,5 +1,5 @@
 // Разбор введённой строки и выполнение команд.
-import { S, rt, fresh, save, SAVE_KEY } from '../core/state.js';
+import { S, rt, fresh, save, SAVE_KEY, hooks } from '../core/state.js';
 import { D, L, M, fmt, ALIAS, SECRET_WORDS } from '../core/i18n.js';
 import { DC, CH, fileId, avail } from '../core/chapters.js';
 import { esc, has, lev, normCode, store } from '../core/util.js';
@@ -28,6 +28,8 @@ export function suggest(w) {
 // сброс: прогресс стирается, терминал загружается заново
 function reset() {
   store.remove(SAVE_KEY);
+  hooks.reset.forEach(f => { try { f(); } catch (e) {} });
+  rt.cloudSave = null; rt.cloudRaw = null; // облачная копия стёрта — ждать её при загрузке не нужно
   sfx.stopAlarm();
   endDialog(null);
   Object.assign(S, fresh(), { step: 'boot' }); rt.peekCh = null;

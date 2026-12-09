@@ -14,6 +14,8 @@ export function lines(arr, cls) { arr.forEach(l => line(l, cls)); }
 export function pause(ms) { push({ t: 'p', ms }); }
 export function call(fn) { push({ t: 'c', fn }); }
 export function bar(label, ms) { push({ t: 'b', label, ms }); }
+// дождаться обещания (например, облачного сохранения), но не дольше ms
+export function waitFor(p, ms) { if (p) push({ t: 'w', p, ms }); }
 export function skip() { if (busy || Q.length) fastUntil = gen; }
 export function clearScreen() { out.innerHTML = ''; }
 const isFast = it => it.g <= fastUntil;
@@ -32,6 +34,7 @@ function pump() {
     return next();
   }
   if (it.t === 'b') return runBar(it, next);
+  if (it.t === 'w') { let done = false; const go = () => { if (!done) { done = true; next(); } }; Promise.resolve(it.p).then(go, go); return setTimeout(go, it.ms); }
   typeLine(it, next);
 }
 

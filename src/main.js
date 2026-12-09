@@ -21,11 +21,16 @@ import { initInput } from './ui/input.js';
 import { applyUI } from './ui/hud.js';
 import { standby } from './game/boot.js';
 import { L } from './core/i18n.js';
+import { hooks } from './core/state.js';
+import { queuePush, clearRemote } from './cloud/cloud.js';
 
 initScroll();
 initAmbient();
 initInput();
 applyUI();
+// облачные сохранения: каждое сохранение уходит в очередь, сброс стирает облачную копию (без ключей — ничего не делает)
+hooks.save.push(queuePush);
+hooks.reset.push(clearRemote);
 standby();
 
 // для тех, кто открыл консоль браузера: голос 079 (тексты — в lang/*.js → console). В тестах (jsdom) молчит.

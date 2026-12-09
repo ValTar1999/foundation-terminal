@@ -78,6 +78,7 @@ export default {
     anchors: 'Scranton Reality Anchors ...',
     hume: 'Hume level', humeOk: '<span class="ok">stable</span>',
     link: 'Site-{site} uplink', linkOk: '<span class="ok">established</span>',
+    cloudRestored: 'Personnel file loaded from the central archive.',
     restored: 'Session restored: {name}, chapter {ch}, clearance {level}.',
     typeHelp: 'Type <span class="cmd">help</span>.',
     typeHelpLong: 'Type <span class="cmd">help</span> to see the commands.',

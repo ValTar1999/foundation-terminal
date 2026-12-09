@@ -13,7 +13,7 @@ function pageHtml() {
     entryPoints: [path.join(ROOT, 'src/main.js')],
     bundle: true, format: 'iife', write: false, target: 'es2019',
     loader: { '.css': 'empty' },
-    define: { 'import.meta.env.BASE_URL': '"./"' }
+    define: { 'import.meta.env.BASE_URL': '"./"', 'import.meta.env.VITE_SUPABASE_URL': '""', 'import.meta.env.VITE_SUPABASE_ANON_KEY': '""' }
   }).outputFiles[0].text;
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
     .replace(/<script type="module" src="[^"]+"><\/script>/, () => '<script>' + js + '</script>');

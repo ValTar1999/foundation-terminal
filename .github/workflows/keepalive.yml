@@ -1,0 +1,20 @@
+# Бесплатный Supabase засыпает, если неделю нет запросов. Раз в день стучимся в базу.
+# Нужны переменные репозитория VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY; без них шаг пропускается.
+name: supabase-keepalive
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "Supabase не настроен — пропуск"; exit 0; fi
+          curl -fsS "$URL/rest/v1/saves?select=ch&limit=1" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" > /dev/null

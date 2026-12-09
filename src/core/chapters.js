@@ -36,8 +36,12 @@ export const red = t => t.replace(/\[\[(\d)\|((?:[^\]]|\](?!\]))+)\]\]/g, (m, n,
 
 // данные из хранилища проверяются: испорченная запись не должна вешать терминал
 export function load() {
+  try { return parseSave(JSON.parse(store.get(SAVE_KEY) || 'null')); } catch (e) { return null; }
+}
+
+// разбор сохранения из любого источника (localStorage или облако); версия 1 — без полей v и t
+export function parseSave(d) {
   try {
-    const d = JSON.parse(store.get(SAVE_KEY) || 'null');
     if (!d || typeof d.name !== 'string' || !d.name.trim()) return null;
     const ch = Math.min(lastCh(), Math.max(1, parseInt(d.ch, 10) || 1));
     const past = {};
@@ -53,7 +57,8 @@ export function load() {
       ending: (dc.choices || []).includes(d.ending) ? d.ending : null,
       secret: d.secret === true,
       flags: Object.fromEntries(Object.keys(d.flags && typeof d.flags === 'object' ? d.flags : {}).filter(k => /^[\w-]{1,40}$/.test(k)).map(k => [k, true])),
-      found: Array.isArray(d.found) ? d.found.filter(x => typeof x === 'string' && /^[\w:.-]{1,40}$/.test(x)).slice(0, 200) : []
+      found: Array.isArray(d.found) ? d.found.filter(x => typeof x === 'string' && /^[\w:.-]{1,40}$/.test(x)).slice(0, 200) : [],
+      t: Number.isFinite(d.t) ? d.t : 0
     };
   } catch (e) { return null; }
 }
