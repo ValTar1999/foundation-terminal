@@ -13,8 +13,8 @@ export const codeOk = (lvl, code) => (DC().codes[lvl] && DC().codes[lvl].test(co
 export const hasCode = lvl => lvl <= DC().maxLevel && (!!DC().codes[lvl] || LANGS.some(c => !!chOf(TF[c]).codes[lvl]));
 export const lastCh = () => { let n = 1; while (D.ch && D.ch[n + 1] && LANGS.every(c => TF[c].ch && TF[c].ch[n + 1])) n++; return n; };
 
-// условие строки/диалога: { past: {1:'release'}, flag, noflag }
-export const pastOk = c => Object.keys(c.past || {}).every(k => S.past[k] === c.past[k]) && (!c.flag || flag(c.flag)) && (!c.noflag || !flag(c.noflag));
+// условие строки/диалога: { past: {1:'release'} или {6:['keepself','both']}, flag, noflag }
+export const pastOk = c => Object.keys(c.past || {}).every(k => Array.isArray(c.past[k]) ? c.past[k].includes(S.past[k]) : S.past[k] === c.past[k]) && (!c.flag || flag(c.flag)) && (!c.noflag || !flag(c.noflag));
 
 // досье текущего языка: заголовок и текст из языкового файла, уровень доступа — из story.js
 export const FILES = all => {
@@ -58,7 +58,10 @@ export function parseSave(d) {
       secret: d.secret === true,
       flags: Object.fromEntries(Object.keys(d.flags && typeof d.flags === 'object' ? d.flags : {}).filter(k => /^[\w-]{1,40}$/.test(k)).map(k => [k, true])),
       found: Array.isArray(d.found) ? d.found.filter(x => typeof x === 'string' && /^[\w:.-]{1,40}$/.test(x)).slice(0, 200) : [],
-      t: Number.isFinite(d.t) ? d.t : 0
+      t: Number.isFinite(d.t) ? d.t : 0,
+      cmds: Number.isInteger(d.cmds) && d.cmds >= 0 ? d.cmds : 0,
+      mem079: Number.isInteger(d.mem079) && d.mem079 >= 0 ? d.mem079 : null,
+      chCmd0: Number.isInteger(d.chCmd0) && d.chCmd0 >= 0 ? d.chCmd0 : 0
     };
   } catch (e) { return null; }
 }

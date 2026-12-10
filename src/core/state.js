@@ -10,14 +10,16 @@ export const SAVE_VER = 2;
 // choice — открыт выбор концовки; ending — выбранная концовка; secret — расшифрован файл 3000
 // flags — сюжетные отметки (допросы, задания, находки 914); found — открытые результаты 914; dlg — идущий диалог
 // step — 'standby' | 'boot' | 'login' | 'in'
-export const fresh = () => ({ name: null, ch: 1, past: {}, level: 0, seen: 0, step: 'standby', breach: false, choice: false, ending: null, secret: false, flags: {}, found: [], dlg: null, exitArmed: false, endArmed: null, hist: [], hi: 0 });
+// cmds — сколько команд введено за всю игру; mem079 — номер команды, когда 079 последний раз «вспомнил» игрока;
+// chCmd0 — номер команды в начале главы (от него идут ночные часы главы 6)
+export const fresh = () => ({ name: null, ch: 1, past: {}, level: 0, seen: 0, step: 'standby', breach: false, choice: false, ending: null, secret: false, flags: {}, found: [], dlg: null, exitArmed: false, endArmed: null, hist: [], hi: 0, cmds: 0, mem079: null, chCmd0: 0 });
 export const S = fresh();
 
 // служебное состояние, которое не сохраняется: язык интерфейса и ступень подсказки
 export const rt = { lang: 'en', hintStep: { at: null, n: 0 } };
 
 // снимок для хранилища и облака; t — время сохранения (по нему выбирается более свежая копия)
-export const snapshot = () => ({ v: SAVE_VER, t: Date.now(), name: S.name, ch: S.ch, past: S.past, level: S.level, seen: S.seen, choice: S.choice, ending: S.ending, secret: S.secret, flags: S.flags, found: S.found });
+export const snapshot = () => ({ v: SAVE_VER, t: Date.now(), name: S.name, ch: S.ch, past: S.past, level: S.level, seen: S.seen, choice: S.choice, ending: S.ending, secret: S.secret, flags: S.flags, found: S.found, cmds: S.cmds, mem079: S.mem079, chCmd0: S.chCmd0 });
 
 // подписчики на сохранение и сброс (облачная синхронизация); state.js сам ни от чего не зависит
 export const hooks = { save: [], reset: [] };

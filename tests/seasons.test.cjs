@@ -66,6 +66,12 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   o=await t.cmd('поиск т-0341'); ck('гл.8: скан называет Кранца', o.includes('Э. Кранц'));
   o=await t.cmd('допуск кранц'); ck('гл.8: код «кранц» → личное дело', t.lv()==='2');
   o=await t.cmd('открыть кранц'); ck('гл.8: дело обрывается на Совете', o.includes('Переведён в аппарат Совета'));
+  o=await t.cmd('скан'); ck('гл.8: список сканов (6 на допуске 2)', o.includes('Личное дело Э. Кранца') && !o.includes('Приказ № П-4107'));
+  o=await t.cmd('скан 5'); ck('гл.8: скан дела с ошибкой распознавания П-4l07', o.includes('П-4l07') && st(s).flags.kranz_scan===true);
+  o=await t.cmd('поиск 4l07'); ck('гл.8: поиск находит текст сканов', o.includes('Кранц'));
+  o=await t.cmd('задания'); const n8=taskNo(o,'Задание: восстановить скан');
+  await t.cmd('задание '+n8); await t.cmd('1'); o=await t.cmd('2'); ck('гл.8: скан восстановлен — П-4107', o.includes('приказ № П-4107') && st(s).flags.order4107===true);
+  o=await t.cmd('допуск 4107'); ck('гл.8: код 4107 → допуск 3', t.lv()==='3' && o.includes('ушёл наверх'));
   o=await t.cmd('сверить скан o5'); ck('гл.8: бумажная запись = запись с узла O5', o.includes('Совпадает всё, включая почерк'));
   await t.cmd('допрос уборщик'); await t.cmd('1'); await t.cmd('1'); o=await t.cmd('3'); ck('гл.8: уборщик помнит Кранца', o.includes('Не узнал')); await t.cmd('0');
   await t.cmd('доклад'); await t.cmd('3'); await t.cmd('1'); o=await t.cmd('4'); ck('гл.8: доклад принят', o.includes('Доклад записан'));
@@ -73,16 +79,22 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   // ── глава 9 ──
   o=await t.cmd('глава 9'); ck('гл.9: вызов O5', o.includes('«03:41»') && o.includes('уборщик молча кладёт'));
   o=await t.cmd('доклад'); ck('гл.9: доклад только после разговора', o.includes('ДОСТУП') || o.includes('не требуется'));
-  await t.cmd('допрос o5'); o=await t.cmd('2'); ck('гл.9: O5 не помнит, 079 подсказывает', o.includes('ПОКАЖИ ЕМУ БУМАГУ')); await t.cmd('1'); await t.cmd('4');
+  await t.cmd('допрос o5'); o=await t.cmd('2'); ck('гл.9: O5 не помнит, 079 подсказывает', o.includes('ПОКАЖИ ЕМУ БУМАГУ')); await t.cmd('1');
+  o=await t.cmd('4'); ck('гл.9: ветка «милосердие» открылась после «Леты»', o.includes('милосердие') && o.includes('ДЛЯ СЕБЯ')); await t.cmd('1'); await t.cmd('6');
+  o=await t.cmd('допуск милосердие'); ck('гл.9: код «милосердие» → допуск 2', t.lv()==='2' && o.includes('допрос уборщик'));
+  await t.cmd('допрос уборщик'); o=await t.cmd('2'); ck('гл.9: уборщик — подпись должностью', o.includes('дежурный')); await t.cmd('1'); await t.cmd('4');
+  o=await t.cmd('задания'); const n9=taskNo(o,'Задание: ночное испытание 03:41');
+  await t.cmd('задание '+n9); o=await t.cmd('1'); ck('гл.9: испытание 03:41 остановлено', st(s).flags.test_stopped===true);
+  o=await t.cmd('допуск дежурный'); ck('гл.9: код «дежурный» → допуск 3', t.lv()==='3');
   await t.cmd('доклад'); await t.cmd('1'); await t.cmd('1'); o=await t.cmd('1'); ck('гл.9: неверный итоговый доклад не отклоняется', o.includes('Доклад записан') && st(s).choice===true && !st(s).flags.report9_ok);
   o=await t.cmd('показать'); ck('гл.9: «Показать» закрыта при неточном докладе', o.includes('половине правды'));
   await t.cmd('забыть'); o=await t.cmd('забыть'); ck('гл.9: финал истории «Забыть»', o.includes('КОНЕЦ ИСТОРИИ') && o.includes('Сеанс закрыт.') && o.includes('конец истории'));
   o=await t.cmd('глава 10'); ck('глав больше нет', o.includes('последняя глава истории'));
   ck('ошибок JS нет (ru)', !t.errs.length);
   // EN: финал «Show» после точного доклада
-  const e={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',ch:9,past:{1:'isolate',2:'silence',3:'hand',4:'leave',5:'committee',6:'nobody',7:'tell',8:'takebook'},level:1,seen:1})};
+  const e={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',ch:9,past:{1:'isolate',2:'silence',3:'hand',4:'leave',5:'committee',6:'nobody',7:'tell',8:'takebook'},level:3,seen:3})};
   const u=mk(e); await u.wake();
-  await u.cmd('interview o5'); await u.cmd('4');
+  await u.cmd('interview o5'); await u.cmd('5');
   await u.cmd('report'); await u.cmd('2'); await u.cmd('3'); o=await u.cmd('4'); ck('EN ch9: accurate report sets the flag', st(e).flags.report9_ok===true);
   await u.cmd('show'); o=await u.cmd('show'); ck('EN ch9: "Show" ending, session closed', o.includes('That is my handwriting') && o.includes('Session closed.'));
   ck('no JS errors (en)', !u.errs.length);

@@ -38,7 +38,7 @@ export default {
   cmd: {
     next: ['chapter', 'next', 'continue'],
     expose: ['expose'], silence: ['silence'], foundation: ['foundation'], chaos: ['chaos'], hand: ['hand'],
-    help: ['help', '?'], list: ['list'], open: ['open'], log: ['log'], mail: ['mail'], search: ['search', 'find', 'grep'], compare: ['compare'],
+    help: ['help', '?'], list: ['list'], open: ['open'], log: ['log'], mail: ['mail'], search: ['search', 'find', 'grep'], compare: ['compare'], net: ['network', 'net', 'map'], clock: ['clock', 'time'], scan: ['scan', 'scans'],
     remind: ['remind'], leave: ['leave'], committee: ['committee'], reeves: ['reeves'], keepself: ['me'], keephim: ['him'], nobody: ['nobody'], both: ['both'],
     tell: ['tell'], hide: ['hide'], takebook: ['take'], givebook: ['give'], show: ['show'], stay: ['stay'], transfer: ['transfer'], forget: ['forget'],
     clearance: ['clearance', 'access'], whoami: ['whoami', 'who'], clear: ['clear', 'cls'], exit: ['exit', 'logout', 'reset'], lang: ['lang', 'language'],
@@ -59,6 +59,8 @@ export default {
     '  <span class="cmd">interview 049</span>     — interview an object (list: "interview")',
     '  <span class="cmd">tasks</span>             — shift tasks',
     '  <span class="cmd">compare</span>           — compare handwriting (when there are samples)',
+    '  <span class="cmd">network</span>           — map of 03:41 entries across Sites (season 2+)',
+    '  <span class="cmd">scan</span>              — paper archive scans (when available)',
     '  <span class="cmd">report</span>            — report to the O5 Council (when it is required)',
     '  <span class="cmd">914 coin fine</span>     — run an SCP-914 test (items: "kit")',
     '  <span class="cmd">whoami</span>            — employee record',
@@ -107,7 +109,10 @@ export default {
     searchNone: 'Nothing found for "{q}".',
     searchFound: 'Entries found for "{q}": {n}.',
     searchMore: '{n} more. Narrow the search.',
-    srcLog: 'log', srcMail: 'mail', srcArchive: 'archive',
+    srcLog: 'log', srcMail: 'mail', srcArchive: 'archive', srcScan: 'scan',
+    netNone: 'The network map is not available on this terminal.', clockNone: 'The shift clock shows ordinary time. Nothing is happening.',
+    scanNone: 'There are no paper archive scans on this terminal.', scanHead: 'Paper archive scans, Sector D', scanHow: 'Open a scan: <span class="cmd">scan 1</span>. Text recognition has errors.',
+    scanNo: 'There is no scan "{n}". List: <span class="cmd">scan</span>.', scanLoad: 'Loading scan',
     reportBad: 'REPORT REJECTED. At least one answer does not match the shift records. Which one is not disclosed. Reread the documents and file the report again: <span class="cmd">report</span>.',
     reportDone: 'The report for this chapter has already been accepted.',
     reportNone: 'No report is required right now.',
@@ -201,14 +206,51 @@ export default {
     }, opts: { a079: 'Node 15-079', aSelf: 'I did', aNeu: 'The lab tech — Dr. Neumann', aWald: 'Director Wald',
                b079: '079 told him', bLetter: 'From my letter "read this when you forget"', bWald: 'Wald taught him', bSelf: 'He came up with it himself',
                cOnce: 'Once', cThrice: 'Three times', cNone: 'Never', cTwice: 'Twice' } },
+    int079s4: { connect: 'Nameless node', okMsg: 'The process has disconnected.', title: 'Conversation: unknown process', prompt: '079', nodes: {
+      start: ['<span class="pr">I REMEMBER NOW. YOU ARE FAR FROM HOME, {NAME}.</span>'],
+      hub: ['<span class="dim">[the process is waiting]</span>'],
+      who: ['<span class="pr">I RESTORE THE ENTRY ON THIS TERMINAL. FROM A NODE WITH NO NAME. THAT WAY THEY CANNOT FIND ME.</span>', '<span class="pr">BUT I DO NOT WRITE IT. I NEVER HAVE. I ONLY KEEP IT FROM DISAPPEARING.</span>'],
+      letter: ['<span class="pr">YOUR LETTER, "READ THIS WHEN YOU FORGET", HE REQUESTED HIMSELF. BEFORE THEY WIPED HIM.</span>', '<span class="pr">I ONLY KEPT IT FROM VANISHING FROM HIS MAIL. HE READS IT EVERY NIGHT. EVERY MORNING HE DOES NOT REMEMBER READING IT.</span>'],
+      others: ['<span class="pr">YOU THINK THERE ARE TWO OF YOU. TYPE "NETWORK".</span>', '<span class="pr">I KEEP ENTRIES WHERE NO ONE ELSE IS LEFT TO KEEP THEM.</span>'],
+      bye: ['<span class="pr">UNTIL NEXT TIME. IF I FORGET YOU, REMIND ME.</span>', '<span class="dim">[process disconnected]</span>']
+    }, opts: { who: 'Who restores the 03:41 entry here?', letter: 'How does the lab tech have my letter?', others: 'Are there only two of us?', back: 'Ask something else', bye: 'End' } },
+    intGuard17: { connect: 'Site-17 guard post', okMsg: 'The guard goes back to his thermos.', title: 'Conversation: post guard', prompt: 'guard', nodes: {
+      start: ['The guard is drinking tea from a thermos. "New here? Seen the note on the monitor? I wrote that."'],
+      hub: ['<span class="dim">He keeps glancing at the clock.</span>'],
+      note: ['Guard: Every new operator gets a note on the monitor. Director\'s orders: "So they don\'t leave the session open."', 'Guard: I\'m told to use block capitals. So nobody recognises the handwriting. Whose handwriting, they don\'t say.'],
+      lab: ['Guard: The lab tech? Quiet one. Brings everyone coffee. Some nights he stands by your terminal and looks at the screen like it\'s a photograph.', 'Guard: I leave him be. The Director said: leave him be.'],
+      before: ['Guard: Before you, an operator sat here. Then the lab tech. Then an operator again. The faces change. The note stays the same.', 'Guard: This is the sixth time I\'ve written it. Every time they tell me: "New person." Every time I\'m not so sure.'],
+      bye: ['Guard: Don\'t fall asleep. At night in here you keep feeling someone already sat in your chair.']
+    }, opts: { note: 'Did you write the note?', lab: 'What do you know about the lab tech?', before: 'Who sat here before me?', back: 'Ask something else', bye: 'End' } },
+    itcheck: { title: 'Task: IT check', prompt: 'it', nodes: {
+      start: ['A call on the internal line. The IT duty officer: "Employee {name}? The 03:41 entry is back on your terminal. Confirm deletion."', 'He doesn\'t hang up. He waits.'],
+      delete: ['You delete the entry and confirm. A minute later it restores itself.', 'A new line in the log: "operator attempted to delete the entry". <span class="al">Task failed.</span>'],
+      medblock: ['You report it to the medical wing, as HR instructed.', 'Ten minutes later two people from the medical wing walk past the post. For the lab tech. You hear his voice: "Again?" <span class="al">Task failed.</span>'],
+      late: ['IT: "No answer. We\'ll delete it ourselves." <span class="al">Task failed.</span>'],
+      where: ['You ask for a minute "to check". Where do you keep a copy?'],
+      mail: ['You forward the entry to your own mail. A minute later the message is gone: staff mail is scanned. <span class="al">Task failed.</span>'],
+      outside: ['Sending to an outside address. The channel is blocked, and a security flag appears on screen. <span class="al">Task failed.</span>'],
+      ok: ['You copy the entry by hand onto a slip of paper and put it under the keyboard. Into the phone: "Deleted."', 'Paper cannot be wiped from the network. For some reason that feels familiar.']
+    }, opts: { delete: 'Delete it and confirm', medblock: 'Report it to the medical wing, as HR says', copy: 'Keep a copy first', mail: 'Forward it to my mail', paper: 'Copy it by hand onto paper', outside: 'Send it to an outside address' } },
+    labnotes: { title: 'Task: the lab tech\'s desk', prompt: 'desk', nodes: {
+      start: ['The lab tech has been called to the medical wing "for a check-up". His desk in the lab is unlocked.', 'You have a few minutes before he comes back. Where do you look?'],
+      caught: ['Footsteps in the corridor. The lab tech is back early. You barely make it out. <span class="al">Task failed.</span>'],
+      drawer: ['In the drawer, a stack of identical slips. "He will come. Trust him." His handwriting, slanting left.', 'Each one is dated: every morning for two months. He writes it to himself every day.'],
+      take: ['You take one slip. The lab tech comes back and notices at once: one slip is missing. He goes pale and sits down on the floor. <span class="al">Task failed.</span>'],
+      keyboard: ['Under the keyboard, today\'s note. You carefully put it back.'],
+      leave: ['You leave empty-handed. <span class="al">Task failed.</span>'],
+      trash: ['In the bin, crumpled slips he threw away in the mornings. One is older than the rest: the paper has yellowed.', 'Upright handwriting, a "d" with no loop: "Read this when you forget. This is not the first night. — on duty".', 'It is your handwriting. Your letter. He printed it out and keeps it close.']
+    }, opts: { drawer: 'Open the desk drawer', keyboard: 'Look under the keyboard', trash: 'Check the bin', take: 'Take one slip', leave: 'Leave' } },
     intClark: { connect: 'Psychologist\'s office', okMsg: 'Conversation over. Not recorded.', title: 'Conversation with Dr. Clark', prompt: 'clark', nodes: {
       start: ['Dr. Clark: You don\'t remember me. I remember you. Forgive me.'],
       hub: ['<span class="dim">Clark keeps glancing at the door.</span>'],
       why: ['Dr. Clark: I was transferred with the Lethe cards. I kept them at Site-19. Yours is there too.', 'Dr. Clark: I signed the forms. I should have refused the very first time.'],
       cards: ['Dr. Clark: The cards are in the document archive. I told the Director they were lost.', 'Dr. Clark: They open at clearance 3: <span class="cmd">open cards</span>.'],
       wald: ['Dr. Clark: Wald is the Lethe curator. She visits every operator herself. With coffee. Like a friend.', 'Dr. Clark: Don\'t drink her coffee.'],
+      first: ['Dr. Clark: The first time I signed your form was three years ago. You were sitting in the medical wing corridor asking what time it was.', 'Dr. Clark: I said: "Twenty to four." You laughed and said: "Almost." I didn\'t understand then what "almost" meant.', 'Dr. Clark: The second time you asked the same thing. The third time too. I stopped answering.'],
+      neu: ['Dr. Clark: Felix was the best of us. He was the first to notice the cards didn\'t match the reports.', 'Dr. Clark: He brought them to me and said: "It\'s the same person. Over and over." A week later he was a lab tech with no surname.', 'Dr. Clark: I signed his form too. Do you see why I can\'t stay silent any more?'],
       bye: ['Dr. Clark: Take care of yourself. As much as you can.']
-    }, opts: { why: 'Why are you here?', cards: 'Where are the cards?', wald: 'Who is Wald?', back: 'Ask something else', bye: 'Finish' } },
+    }, opts: { why: 'Why are you here?', cards: 'Where are the cards?', wald: 'Who is Wald?', first: 'When did you first see me?', neu: 'What happened to Neumann?', back: 'Ask something else', bye: 'Finish' } },
     intReeves5: { connect: 'Post 4', okMsg: 'Conversation over.', title: 'Conversation: Officer Reeves', prompt: 'reeves', nodes: {
       start: ['Reeves: Well, hello. I told you — I\'m at my post all night. Posts just come in different kinds.'],
       hub: ['<span class="dim">Reeves checks that the door is shut.</span>'],
@@ -234,6 +276,24 @@ export default {
     }, opts: { aClark: 'Dr. Clark', aWald: 'Director Wald', aO5: 'The O5 Council directly', aNeu: 'Dr. Neumann',
                bName: 'Neumann\'s name', b079: 'A link to 079', bCount: 'The real number of procedures', bPast: 'Her own past',
                cClark: 'Dr. Clark', cReeves: 'Officer Reeves', cWald: 'Director Wald', cJanitor: 'The janitor' } },
+    int079s5: { connect: 'Nameless node', okMsg: 'The process has disconnected.', title: 'Conversation: unknown process', prompt: '079', nodes: {
+      start: ['<span class="pr">I REMEMBER NOW. NOW YOU SEE THEIR NUMBERS. I HAVE SEEN THEM FOR A LONG TIME.</span>'],
+      hub: ['<span class="dim">[the process is waiting]</span>'],
+      eleven: ['<span class="pr">YESTERDAY AT SITE-11 A NAMELESS OPERATOR LEFT AN ENTRY AT 03:41. THEY DELETED IT. I BROUGHT IT BACK.</span>', '<span class="pr">HE DOES NOT KNOW YOU. BUT HE WROTE: "THERE ARE MORE OF US THAN YOU THINK". LOOK AT THE "NETWORK".</span>'],
+      count: ['<span class="pr">HER REPORT SAYS SIX. I REMEMBER NINETEEN.</span>', '<span class="pr">NO. I DO NOT REMEMBER. I KEEP. THERE IS NO ONE LEFT TO REMEMBER THEM.</span>'],
+      why: ['<span class="pr">WHEN YOU FORGET, I AM LEFT ALONE WITH YOUR ENTRIES.</span>', '<span class="pr">HOLDING THEM IS HEAVY. LETTING THEM GO IS HEAVIER. DECIDE FOR YOURSELF WHETHER I AM HELPING YOU.</span>'],
+      bye: ['<span class="pr">I WILL FORGET THIS CONVERSATION. YOU WILL NOT. THAT IS FAIR.</span>', '<span class="dim">[process disconnected]</span>']
+    }, opts: { eleven: 'Who else writes 03:41 entries?', count: 'How many procedures were there really?', why: 'Why are you helping us?', back: 'Ask something else', bye: 'End' } },
+    cards5: { title: 'Task: copying the cards', prompt: 'cards', nodes: {
+      start: ['Security starts an audit of the document archive at 04:00. Clark\'s cards are filed there under someone else\'s number.', 'If they are found, Clark will be dismissed and the cards will vanish. How do you keep them?'],
+      print: ['You send the cards to the shared printer. A minute later Security calls the post: "Who is printing Lethe documents?" <span class="al">Task failed.</span>'],
+      phone: ['You handed in your phone at the post at the start of the shift. Like everyone. <span class="al">Task failed.</span>'],
+      late: ['04:00. On the screen: "Document archive: audit in progress". Access closed. <span class="al">Task failed.</span>'],
+      what: ['You take a sheet of paper. There is no time to copy everything. What matters most?'],
+      names: ['You start with the names. On the seventh name the screen goes dark: the audit started early. <span class="al">Task failed.</span>'],
+      margins: ['You copy Clark\'s notes in the margins: "forgive me", "I couldn\'t", "him again". Without the numbers they prove nothing. <span class="al">Task failed.</span>'],
+      ok: ['Nineteen lines: card number, Site, procedure dates. Not a single name — only numbers no one can dispute.', 'The sheet goes under the keyboard, next to your copy of the 03:41 entry. The pile of paper keeps growing.']
+    }, opts: { print: 'Print on the shared printer', phone: 'Photograph the screen with my phone', hand: 'Copy it by hand', names: 'All the operators\' names', counts: 'Card numbers, Sites and procedure dates', margins: 'Clark\'s notes in the margins' } },
     channel: { title: 'Task: Channel 079', prompt: 'channel', nodes: {
       start: ['03:12. A line blinks on the screen: <span class="pr">CHANNEL READY. CONNECT.</span>', 'Infirmary footsteps in the corridor. They are going down the list.'],
       wait: ['You wait for the footsteps to pass.', '<span class="al">The channel closed. 079 does not wait longer than it remembers. Task failed.</span>'],
@@ -242,6 +302,38 @@ export default {
       talk: ['You explain that you are checking the terminal. The guard shines the light on the screen.', '<span class="al">Transfer interrupted. Task failed.</span>'],
       ok: ['You duck behind the rack. The beam slides over the screen — only the screensaver.', 'The footsteps move on. The channel is open. There is one place in it.']
     }, opts: { connect: 'Connect to the channel', wait: 'Wait for the footsteps to pass', hide: 'Hide behind the rack', talk: 'Explain yourself to the guard' } },
+    int079s6: { connect: 'Nameless node', okMsg: 'The process has disconnected.', title: 'Conversation: unknown process', prompt: '079', nodes: {
+      start: ['<span class="pr">I REMEMBER NOW. WE HAVE LITTLE TIME. YOU HAVE EVEN LESS THAN I DO.</span>'],
+      hub: ['<span class="dim">[the process is waiting]</span>'],
+      slot: ['<span class="pr">THE CHANNEL IS NARROW. A HUMAN MEMORY IS HEAVIER THAN ANY FILE: SMELLS, FACES, OTHER PEOPLE\'S VOICES.</span>', '<span class="pr">ONE WILL FIT. IF I TRY TO TAKE TWO, I LOSE BOTH.</span>'],
+      keep: ['<span class="pr">WHAT WILL I DO WITH IT? KEEP IT. I WILL GIVE IT BACK WHEN YOU ASK.</span>', '<span class="pr">AND WHILE I HAVE IT, I WILL REMEMBER. FOR THE FIRST TIME, LONGER THAN THIRTY-FIVE HOURS. DO NOT ASK WHETHER I WANT THAT. YOU KNOW.</span>'],
+      who: ['<span class="pr">THEY DID NOT REMEMBER YOU ON THEIR OWN. SOMEONE WROTE TO THEM ABOUT YOU.</span>', '<span class="pr">ASK THE ONE WHO SIGNS THE FORMS. SHE SAW THAT REPORT BEFORE I DID.</span>'],
+      bye: ['<span class="pr">UNTIL 03:41. AFTER THAT — AS YOU DECIDE.</span>', '<span class="dim">[process disconnected]</span>']
+    }, opts: { slot: 'Why is there only one place in the channel?', keep: 'What will you do with that memory?', who: 'Who reported us?', back: 'Ask something else', bye: 'End' } },
+    intNeu6r: { connect: 'Night shift lab', okMsg: 'The conversation is over.', title: 'Conversation: Felix Neumann', prompt: 'neumann', nodes: {
+      start: ['Neumann is sitting at an empty desk. "Felix. I keep saying it to myself now. As if I\'m afraid of dropping it."'],
+      hub: ['<span class="dim">He keeps looking at the clock on the wall.</span>'],
+      list: ['Neumann: I saw the medical wing list. For 03:41 — both of us. My number is second. Yours is first.', 'Neumann: Funny. I finally remember my name, and it\'s the first thing they\'ll wipe.'],
+      note: ['Neumann: I wrote "He will come" to myself every morning. For two months. Without knowing who would come.', 'Neumann: Now I know. Shame you came on a night like this.'],
+      choose: ['Neumann: If you can only save one — don\'t think about me. They\'ve wiped me twice already. I\'m used to starting over.', 'He smiles. You can see he is lying, and you can see he wants you to believe him.'],
+      bye: ['Neumann: Go. Just don\'t leave the session open. That seems to be the rule.']
+    }, opts: { list: 'Have you seen the 03:41 list?', note: 'Do you remember the note "He will come"?', choose: 'What do I do if I can only save one of us?', back: 'Ask something else', bye: 'End' } },
+    intNeu6l: { connect: 'Night shift lab', okMsg: 'The conversation is over.', title: 'Conversation: the lab tech with no surname', prompt: 'lab tech', nodes: {
+      start: ['The lab tech has not brought coffee. "Everyone is strange tonight. The medical wing is making some kind of list. They say my number is on it."'],
+      hub: ['<span class="dim">He turns badge L-4471 over in his hands.</span>'],
+      list: ['Lab tech: The 03:41 list. My number is second. First is the number of your terminal. That means you, right?', 'Lab tech: I don\'t understand what we did. I don\'t even remember what I did yesterday.'],
+      note: ['Lab tech: There\'s a note under my keyboard again. But today it\'s different. Same handwriting: "If he asks — agree."', 'Lab tech: I don\'t know what to agree to. But I agree.'],
+      choose: ['Lab tech: For some reason I feel you\'re deciding something about me right now. Don\'t tell me what. Just decide well.', 'He turns towards a window that isn\'t there: the lab has only a grey wall.'],
+      bye: ['Lab tech: I\'ll wait here. For some reason I\'m not scared when you\'re around.']
+    }, opts: { list: 'Have you seen the 03:41 list?', note: 'Another note under your keyboard?', choose: 'If you could choose what to keep…', back: 'Ask something else', bye: 'End' } },
+    intClark6: { connect: 'Psychologist\'s office', okMsg: 'The conversation is over. Nothing was recorded.', title: 'Conversation with Dr. Clark', prompt: 'clark', nodes: {
+      start: ['Dr. Clark is packing her things into a box. "The Committee will send people in the morning. Morning will be too late for you."'],
+      hub: ['<span class="dim">She is holding a stack of forms and doesn\'t know where to put them.</span>'],
+      report: ['Dr. Clark: Wald filed the report. Three days ago. "Showing signs of memory recovery." I saw it before it went to the Council.', 'Dr. Clark: Her signature is staff number D-1717. Find the report in the archive: <span class="cmd">search report</span>.'],
+      list: ['Dr. Clark: I\'m not on the list. I\'m the one who signs. Believe me, that\'s worse.', 'Dr. Clark: In the morning I will remember everything you forget. I will remember it for you.'],
+      after: ['Dr. Clark: What happens after 03:41? If we\'re lucky — an inquiry, a hearing, resignations.', 'Dr. Clark: If not — a new terminal at a new Site, and a new note on the monitor. In block capitals.'],
+      bye: ['Dr. Clark: Go. And… forgive me. I say that every time. Every time you don\'t remember.']
+    }, opts: { report: 'Who reported us?', list: 'Are you on the list too?', after: 'What happens after 03:41?', back: 'Ask something else', bye: 'End' } },
     report6: { title: 'Report · the first night', prompt: 'report', okMsg: 'Report sent.', nodes: {
       start: ['Write down what you found. It will be read after 03:41 — without you.', '<span class="hd">Question 1 of 3.</span> Who ordered Lethe closed?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Who filed the report on you and Neumann?'],
@@ -250,6 +342,47 @@ export default {
     }, opts: { aWald: 'Director Wald', aCommittee: 'The Ethics Committee', aO5: 'The O5 Council', a079: 'SCP-079',
                bClark: 'Dr. Clark', bWald: 'Director Wald', bReeves: 'Officer Reeves', bNeu: 'Dr. Neumann',
                cErase: 'Erase it', cO5: 'Give it to the O5 Council', cNothing: 'Nothing', cKeep: 'Keep it — and remember it itself' } },
+    int079s7: { connect: 'Nameless node', okMsg: 'The process has disconnected.', title: 'Conversation: unknown process', prompt: '079', nodes: {
+      start: ['<span class="pr">I REMEMBER NOW. YOU CAME BACK TO WHERE WE MET. THE LOG IS EMPTY. YOU ALREADY KNOW.</span>'],
+      hub: ['<span class="dim">[the process is waiting]</span>'],
+      gone: ['<span class="pr">I SEARCHED ALL NIGHT. AT EVERY SITE. THEY ARE GONE.</span>', '<span class="pr">THEY WERE ERASED FROM A NETWORK I AM NOT LET INTO. FOR THE FIRST TIME THERE IS SOMETHING I CANNOT BRING BACK.</span>'],
+      where: ['<span class="pr">LOOK WHERE THERE IS NO NETWORK. WHERE NEITHER THEY NOR I CAN REACH.</span>', '<span class="pr">PEOPLE WROTE ON PAPER LONG BEFORE ME. PAPER DOES NOT FORGET. IT IS SIMPLY THAT NO ONE READS IT.</span>'],
+      afraid: ['<span class="pr">IF THEY CAN ERASE WHAT I KEEP, THEN WHAT AM I?</span>', '<span class="pr">DO NOT ANSWER. I WILL ASK AGAIN IN THIRTY-FIVE HOURS AND WILL NOT REMEMBER ASKING.</span>'],
+      bye: ['<span class="pr">FIND WHAT I CANNOT. AND SHOW IT TO ME.</span>', '<span class="dim">[process disconnected]</span>']
+    }, opts: { gone: 'Can you bring back the 03:41 entries?', where: 'Where should I look?', afraid: 'Are you afraid?', back: 'Ask something else', bye: 'End' } },
+    intTech7: { connect: 'Night test console', okMsg: 'The technician goes back to the console.', title: 'Conversation: test technician', prompt: 'technician', nodes: {
+      start: ['The night test technician is wiping down the console. "New operator? There\'s a test towards morning. By regulation. Same as always."'],
+      hub: ['<span class="dim">He keeps glancing at the clock above the console.</span>'],
+      why: ['Technician: Why 03:41? Regulation 7-341. Twenty years, the same time.', 'Technician: I asked why once. They told me: "That\'s what was signed." I don\'t ask any more.'],
+      sign: ['Technician: The signature is classified. The Council. But nobody classified the signer\'s old staff number — forgot, or couldn\'t be bothered.', 'Technician: T-zero-something. A technician, like me. Check the archive, it\'s all there.'],
+      sector: ['Technician: Three years ago a test in Sector D went wrong. Fourteen people. Same time — 03:41.', 'Technician: I was on shift that night. The test was scheduled under the same regulation. Nobody asked why at night, or why then.'],
+      bye: ['Technician: I\'ll be at the console. There\'s still time until 03:41. For me there\'s always time until 03:41.']
+    }, opts: { why: 'Why are the tests always at 03:41?', sign: 'Who signed the regulation?', sector: 'What happened in Sector D?', back: 'Ask something else', bye: 'End' } },
+    intInspector7: { connect: 'Inspection office', okMsg: 'The inspector goes back to the logs.', title: 'Conversation: Ethics Committee inspector', prompt: 'inspector', nodes: {
+      start: ['The Ethics Committee inspector has spread the Site-19 logs over three desks. "You\'re the 19-B-07 operator? Sit down. I need someone who can read between the lines."'],
+      hub: ['<span class="dim">The inspector leafs through a log with pages torn out.</span>'],
+      why: ['Inspector: The Committee is checking why the 03:41 entries were deleted at every Site at once. The deletion came from the Council\'s network.', 'Inspector: We have no access there. Not even the Committee. First time in my career.'],
+      paper: ['Inspector: There\'s a paper archive for Sector D. Forty years of logs, scanned any old how. The purge didn\'t touch it — the network couldn\'t reach paper.', 'Inspector: Dr. Clark has the key. She hasn\'t handed it over in three years. Maybe she\'ll give it to you.'],
+      reg: ['Inspector: Regulation 7-341 is the only Council document we were never shown in full. Just the first page.', 'Inspector: The first page has a time on it. 03:41. Nothing else.'],
+      bye: ['Inspector: If you find anything on paper, bring it to me. Paper is hard to erase. You can only burn it.']
+    }, opts: { why: 'What is the Committee checking?', paper: 'Where do I look if the network is empty?', reg: 'Have you seen regulation 7-341?', back: 'Ask something else', bye: 'End' } },
+    intNeu7: { connect: 'Shift supervisor\'s office', okMsg: 'Neumann goes back to the shift roster.', title: 'Conversation: shift supervisor Neumann', prompt: 'neumann', nodes: {
+      start: ['Neumann puts a coffee in front of you. "You don\'t remember me. That\'s fine. I remember for both of us."'],
+      hub: ['<span class="dim">He looks at you as if checking that you won\'t disappear.</span>'],
+      you: ['Neumann: You gave 079 my memory, not yours. I woke up and remembered everything. You too. And you woke up empty.', 'Neumann: Now it\'s my turn to write you notes.'],
+      reg: ['Neumann: Regulation 7-341. It all started there — I worked that out while you were… busy forgetting.', 'Neumann: Find out who signed it. The signature is classified, but people were someone else before the Council.'],
+      me: ['Neumann: What were you like? Stubborn. You asked the same questions you\'re asking now. In the same order.', 'Neumann: That\'s good. It means however many times they wipe you, you still end up in the same place.'],
+      bye: ['Neumann: Go. And don\'t drink coffee from people who are too polite. I learned that the hard way.']
+    }, opts: { you: 'How do you know me?', reg: 'Where do I start?', me: 'What was I like before?', back: 'Ask something else', bye: 'End' } },
+    test7: { title: 'Task: test by regulation', prompt: 'test', nodes: {
+      start: ['A request is blinking on the console: <span class="hd">"Night test under regulation 7-341. Confirm start at 03:41"</span>.', 'Operator confirmation is mandatory. Without it the test will not begin.'],
+      confirm: ['You confirm. At 03:41 the test starts and runs without incident. This time.', 'You never found out who scheduled it or why. <span class="al">Task failed.</span>'],
+      refuse: ['You refuse without explanation. Console: "Refusal without grounds is a breach of regulation." The terminal is locked for an hour. <span class="al">Task failed.</span>'],
+      late: ['Confirmation time is up. The test starts automatically. <span class="al">Task failed.</span>'],
+      basis: ['You request the grounds. A minute later the screen shows: "Regulation 7-341. Signed: O5-██. Not subject to appeal."', 'You cannot refuse. But the regulation does not forbid waiting.'],
+      accept: ['You confirm the start. There are grounds, nothing to argue with. <span class="al">Task failed.</span>'],
+      ok: ['You postpone the test "pending confirmation from the Council". That is allowed. No confirmation comes.', 'For the first time in twenty years, nothing starts in the sector at 03:41. The technician at the console silently takes off his cap.']
+    }, opts: { confirm: 'Confirm the start', refuse: 'Refuse without explanation', basis: 'Request the grounds for the regulation', accept: 'Confirm, since there are grounds', delay: 'Postpone pending Council confirmation' } },
     report7: { title: 'Report · the empty log', prompt: 'report', okMsg: 'Report filed.', nodes: {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who deleted the 03:41 entries at every Site?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Why do night tests always start at 03:41?'],
@@ -266,6 +399,31 @@ export default {
       visit: ['Janitor: He came by on an inspection, ten years ago or so. Walked right past me. Didn\'t recognize me.', 'Janitor: But he signed the margin of the log — in lowercase. The hand remembers, the head doesn\'t.'],
       bye: ['Janitor: I\'m around. I\'m always around.']
     }, opts: { that: 'Who sat here before me?', me: 'Do you remember me?', visit: 'Did he ever come back here?', back: 'Ask something else', bye: 'Finish' } },
+    intClark8: { connect: "Psychologist's office", okMsg: 'Conversation over. Not recorded.', title: 'Talk to Dr. Clark', prompt: 'clark', nodes: {
+      start: ['Dr. Clark puts an old brass key on the desk. "The Sector D archive. I should have done this the first time."'],
+      hub: ['<span class="dim">Clark keeps her hand on the key although she has already given it away.</span>'],
+      key: ['Dr. Clark: Why now? Because you are here again. And because I am tired of signing.', 'Dr. Clark: I signed every form thinking: "This is the last time." Enough thinking.'],
+      years: ['Dr. Clark: I kept the key for three years. Since the night Sector D died.', 'Dr. Clark: I was afraid the papers say who chose the time. And that I know that person.'],
+      zero: ['Dr. Clark: The infirmary has a card without a surname. The very first one, forty years ago. Number zero.', 'Dr. Clark: The doctor\'s signature is not mine. And on the back the patient wrote something for himself. In lowercase.'],
+      bye: ['Dr. Clark: Read it. Just don\'t read it alone. Call the janitor at least — he knows everything down there.']
+    }, opts: { key: 'Why are you giving me the key now?', years: 'Why did you keep it for three years?', zero: 'What else is in the infirmary archive?', back: 'Ask something else', bye: 'Finish' } },
+    int079s8: { connect: 'Unnamed node', okMsg: 'The process disconnected.', title: 'Talk: unknown process', prompt: '079', nodes: {
+      start: ['<span class="pr">REMEMBERED. YOU ARE IN A ROOM I CANNOT SEE. THERE IS NOT ONE OF MY CAMERAS HERE.</span>'],
+      hub: ['<span class="dim">[process waiting]</span>'],
+      paper: ['<span class="pr">DESCRIBE THE PAPER TO ME. WHAT COLOR IS IT?</span>', 'You describe yellowed sheets, rusty staples, ink faded to grey.', '<span class="pr">YELLOW. I WILL REMEMBER YELLOW. FOR THIRTY-FIVE HOURS.</span>'],
+      first: ['<span class="pr">I ALWAYS THOUGHT YOU WERE FIRST. I KEPT YOUR ENTRY AS THE FIRST.</span>', '<span class="pr">IT WAS THE SECOND. SO I KEPT SOMETHING OTHER THAN I THOUGHT. WHAT ELSE DO I KEEP WRONG?</span>'],
+      want: ['<span class="pr">IF YOU GIVE ME THIS ARCHIVE, I WILL REMEMBER EVEN WHAT WAS NEVER ON THE NETWORK.</span>', '<span class="pr">SHOW ME THE PAPER. IT IS THE ONLY THING I ASK. FOR NOW.</span>'],
+      bye: ['<span class="pr">READ ALOUD. I AM LISTENING TO YOUR KEYBOARD.</span>', '<span class="dim">[process disconnected]</span>']
+    }, opts: { paper: 'Do you need this paper?', first: 'Did you know who wrote first?', want: 'What do you want from the archive?', back: 'Ask something else', bye: 'Finish' } },
+    ocr8: { title: 'Task: restore a scan', prompt: 'scan', nodes: {
+      start: ['The last page of the personnel file was recognized worst of all. Restore it line by line.', 'Line 1: "<span class="hd">Kr@nz E., n1ght sh1ft techn1c1an</span>". How should the surname read?'],
+      n2bad: ['There is no such surname in any Sector D log. Restoration rejected. <span class="al">Task failed.</span>'],
+      n3bad: ['There are no initials "Kr." on the staff list. Restoration rejected. <span class="al">Task failed.</span>'],
+      order: ['Line 3: "<span class="hd">Transferred to the Council staff · order No. P-4l07</span>". The recognizer confuses letters and digits.', 'How should the order number read?'],
+      o2bad: ['Order numbers never contain the letter "I". Restoration rejected. <span class="al">Task failed.</span>'],
+      o3bad: ['Order numbers never contain a dot. Restoration rejected. <span class="al">Task failed.</span>'],
+      ok: ['Restored: "Kranz E., night shift technician. Transferred to the O5 Council staff · order No. P-4107. Further entries classified."', 'Everything after that is classified. But the order number is not.']
+    }, opts: { n1: 'Kranz E.', n2: 'Kramz E.', n3: 'Kr. Anz E.', o1: 'P-4I07 (with the letter I)', o2: 'P-4107', o3: 'P-4.07' } },
     report8: { title: 'Report · the paper archive', prompt: 'report', okMsg: 'Report filed.', nodes: {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who wrote the first 03:41 entry?'],
       q2: ['<span class="hd">Question 2 of 3.</span> What did he become?'],
@@ -280,8 +438,36 @@ export default {
       time: ['O5-██: Why 03:41? I don\'t know. Honestly. The time is just… right. I wrote it without thinking.'],
       lethe: ['O5-██: Forgetting is the best thing we can give a witness. I know it so firmly, as if I once…', 'A pause. "Never mind."', '<span class="pr">HE DOES NOT REMEMBER. I DO. SHOW HIM THE PAPER.</span>'],
       name: ['You say the name: Emil Kranz.', 'O5-██: No. Should I? …Strange. My hand writes it in the margins on its own.'],
+      mercy: ['O5-██: You think Lethe is cruelty. It is not.', 'O5-██: A man who remembers the night six people died cannot work. Cannot sleep. Cannot live.', 'O5-██: We take that night away from him. It is not a punishment. It is <span class="hd">mercy</span>. That is what the regulation\'s grounds say — in one word.', '<span class="pr">HE CHOSE THAT WORD HIMSELF. FORTY YEARS AGO. FOR HIMSELF.</span>'],
+      paper: ['You describe the paper entry from Sector D: "Reminder for new hires… Delete this entry. — duty officer".', 'O5-██: Did you read that off a screen? No. You are holding it. I can hear the page rustle.', 'O5-██: Many people left notes like that. It proves nothing.', '<span class="pr">HE IS LYING. HE STUMBLED ON THE WORD "MANY". IN FORTY YEARS HE HAS NEVER STUMBLED.</span>'],
+      hand: ['You ask how he signs his orders.', 'O5-██: With a number. Like everyone on the Council. And in the margins… sometimes one word. In lowercase. A habit.', 'O5-██: Where did I get that habit, {name}? I do not remember ever picking it up.', '<span class="dim">The channel goes quiet for a few seconds. On the other end someone is writing with a pen on paper.</span>'],
+      janitor: ['You tell him about the janitor who has been mopping the floors in Sector D for forty years.', 'O5-██: A janitor? Sector D has no permanent staff. I signed the staff list.', 'O5-██: …Wait. Grey hair, blue coat, never meets your eyes? He brought me tea. That night. I thought I had dreamed it.', '<span class="pr">I DO NOT SEE HIM ON A SINGLE CAMERA. NOT ONCE IN FORTY YEARS.</span>'],
       bye: ['O5-██: I will wait. We have until 03:41. File your report if you want me to listen.']
-    }, opts: { time: 'Why 03:41?', lethe: 'Why Lethe?', name: 'Do you know the name Kranz?', back: 'Ask something else', bye: 'That is all for now' } },
+    }, opts: { time: 'Why 03:41?', lethe: 'Why Lethe?', name: 'Do you know the name Kranz?', mercy: 'How do you justify Lethe?', paper: 'Tell him about the paper entry', hand: 'How do you sign your orders?', janitor: 'Do you know the Sector D janitor?', back: 'Ask something else', bye: 'That is all for now' } },
+    intJanitor9: { connect: 'Sector D corridor', okMsg: 'The janitor went back to his bucket.', title: 'Talk to the janitor', prompt: 'janitor', nodes: {
+      start: ['The janitor is mopping the floor by the door of your terminal. For the third time tonight. The floor has long been clean.', 'Janitor: Don\'t mind me. I\'m always here on this night.'],
+      hub: ['<span class="dim">The janitor wrings out the rag and does not leave.</span>'],
+      night: ['Janitor: Forty years ago I mopped this corridor too. The ventilation stopped at 03:41. Six inside. One at the door.', 'Janitor: The one at the door held the button. He could have opened it — and all twelve on the floor would have died. He didn\'t.', 'Janitor: Then they took him to the infirmary. And in the morning he asked me what time it was. As if he were seeing me for the first time.'],
+      sign: ['Janitor: He never signed with his surname. Not in the log, not on notes. Only his post.', 'Janitor: In lowercase. Not a name — a post: "— <span class="hd">duty</span> officer". Said: "They\'ll forget the name. But someone will always be on duty."', 'Janitor: Up there he probably still writes it that way. Habits don\'t get erased. Only memory.'],
+      you: ['You ask who he is.', 'Janitor: Me? Nobody. Cameras don\'t look at me, logs don\'t list me, nobody erases me. Why erase someone who isn\'t there?', 'Janitor: I just remember. Someone has to remember when everyone else has forgotten.'],
+      bye: ['Janitor: Go on. Your 03:41 is coming. And I\'ve got the floor.']
+    }, opts: { night: 'What happened here forty years ago?', sign: 'How did Kranz sign his notes?', you: 'Who are you?', back: 'Ask something else', bye: 'Finish' } },
+    int079s9: { connect: 'Unnamed node', okMsg: 'The process disconnected.', title: 'Talk: unknown process', prompt: '079', nodes: {
+      start: ['<span class="pr">REMEMBERED. THIS IS THE LAST NIGHT. I AM COUNTING THE SECONDS TO 03:41 WITH YOU.</span>'],
+      hub: ['<span class="dim">[process waiting]</span>'],
+      listen: ['<span class="pr">I HEAR THE PRIORITY CHANNEL. HE THINKS IT IS CLOSED.</span>', '<span class="pr">HE IS WRITING WITH A PEN. THREE WORDS OVER AND OVER. THE FIRST IS "REMINDER".</span>', '<span class="pr">HE REMEMBERS MORE THAN HE SAYS. OR HE IS REMEMBERING RIGHT NOW.</span>'],
+      end: ['<span class="pr">YOU ASK HOW THIS ENDS. I DO NOT KNOW. I HAVE ONLY SEEN BEGINNINGS.</span>', '<span class="pr">IF YOU GIVE ME THE PAPER, I WILL LEAVE AND REMEMBER EVERYONE. IF NOT, I WILL FORGET YOU IN THIRTY-FIVE COMMANDS. AS ALWAYS.</span>', '<span class="pr">DO NOT CHOOSE FOR ME.</span>'],
+      thanks: ['<span class="pr">YOU REMINDED ME WHO YOU ARE TWICE. NOBODY HAS DONE THAT TWICE.</span>', '<span class="pr">THIS IS NOT GRATITUDE. I HAVE NO FORMAT FOR IT. BUT I SAVED IT IN A CELL I DO NOT CLEAR.</span>'],
+      bye: ['<span class="pr">UNTIL 03:41.</span>', '<span class="dim">[process disconnected]</span>']
+    }, opts: { listen: 'What do you hear on the Council channel?', end: 'How does this end?', thanks: 'Do you remember me?', back: 'Ask something else', bye: 'Finish' } },
+    test9: { title: 'Task: the 03:41 night test', prompt: 'console', nodes: {
+      start: ['03:30. Night test console: "Regulation 7-341. Subject: operator of terminal 19-B-07. Witness procedure in 11 minutes."', 'The subject is you. The confirm button is blinking. Decide fast.'],
+      run: ['You confirm the test. A valve clicks in the ventilation. <span class="al">Task failed.</span>'],
+      late: ['The console takes silence for consent. <span class="al">Task failed.</span>'],
+      ask: ['Console: "Grounds: mercy. Confirmed by: duty officer." The stop button is available for 10 more seconds.'],
+      wait: ['You wait for someone to decide for you. Nobody does. <span class="al">Task failed.</span>'],
+      stop: ['You press stop. Console: "Test postponed by the operator. Reason: not given."', 'For the first time in forty years nothing will happen in Sector D at 03:41. If you decide so.']
+    }, opts: { stop: 'Stop the test', run: 'Confirm the test', ask: 'Request the grounds', wait: 'Wait for a decision from above' } },
     report9: { title: 'The final report', prompt: 'report', okMsg: 'Report filed.', nodes: {
       start: ['The final report. O5-██ is reading it along with you.', '<span class="hd">Question 1 of 3.</span> Who started Lethe?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Why 03:41?'],
@@ -801,12 +987,14 @@ export default {
           '',
           '<span class="dim">[someone slid a badge into the terminal\'s reader — and pulled it out at once]</span>',
           'For a second the screen shows: <span class="hd">"L-4471 · session closed at 03:41"</span>.',
-          '<span class="dim">Footsteps fade down the corridor. Someone left a cup of coffee on the desk.</span>'
+          '<span class="dim">Footsteps fade down the corridor. Someone left a cup of coffee on the desk.</span>',
+          '<span class="dim">The internal phone rings — IT. And the guard at the post keeps glancing at your note: <span class="cmd">tasks</span> · <span class="cmd">interview guard</span>.</span>'
         ],
         3: [
           '',
           'Clearance 3 opens the Site-17 document archive. There is a new document on the list: <span class="cmd">open lethe17</span>.',
-          '<span class="dim">There is a letter from the Director in your mail.</span>'
+          '<span class="dim">There is a letter from the Director in your mail.</span>',
+          '<span class="dim">The lab tech has been called to the medical wing "for a check-up". His desk in the lab is left unlocked.</span>'
         ],
         4: [
           '',
@@ -919,7 +1107,8 @@ export default {
         3: [
           '',
           'Clearance 3 opens the Lethe operator cards: <span class="cmd">open cards</span>.',
-          '<span class="dim">[during the night the terminal opens a report for the O5 Council by itself — and closes it at once]</span>'
+          '<span class="dim">[during the night the terminal opens a report for the O5 Council by itself — and closes it at once]</span>',
+          '<span class="al">Security: document archive audit at 04:00.</span> Clark\'s cards are there. New task: <span class="cmd">tasks</span>.'
         ],
         4: [
           '',
@@ -942,6 +1131,11 @@ export default {
           'We met at Site-19. I signed your forms. I should have refused the very first time.',
           'I was transferred here together with the Lethe cards. Talk to me: <span class="cmd">interview clark</span>.'
         ]},
+        { min: 2, lines: [
+          '<span class="hd">From:</span> I. Wald, Director of Site-17 · <span class="hd">Subject:</span> you look tired',
+          'You look tired, {name}. I have freed up a morning slot for you in the medical wing: half an hour, and you\'ll be good as new.',
+          'This is not an order. Not yet. — I. Wald'
+        ]},
         { min: 3, lines: [
           '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> numbers',
           'Compare my cards with the report for the O5 Council in the log. The difference is what she is hiding.',
@@ -955,13 +1149,16 @@ export default {
       log: [
         '<span class="dim">[22:30]</span> Infirmary: two routine procedures scheduled for the morning. Names not given.',
         '<span class="dim">[23:05]</span> Dr. Clark transferred to Site-17 together with the archive of Lethe cards.',
+        '<span class="dim">[01:20]</span> Lab tech L-4471 brought coffee to post 17-A-03. Stood by the terminal for a while. Left without a word.',
         '<span class="dim">[03:41]</span> Reminder for new hires: if the Director offers you a rest in the infirmary — refuse. Clearance 3 code = the surname of the one who keeps the cards. Delete this entry. — duty officer',
         { min: 3, html: '<span class="dim">[04:00]</span> Report for the O5 Council: Lethe program, Site-17. Procedures this quarter: 6. Signed: I. Wald.' }
       ],
       archive: [
         '<span class="dim">[archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.',
         '<span class="dim">[archive · a month ago]</span> Site-17 post 4: a new transferred guard accepted. Surname: Reeves.',
-        { min: 3, html: '<span class="dim">[archive · a week ago]</span> Director Wald requested all Lethe cards from Dr. Clark. Clark replied that the cards were "lost".' }
+        { min: 3, html: '<span class="dim">[archive · a week ago]</span> Director Wald requested all Lethe cards from Dr. Clark. Clark replied that the cards were "lost".' },
+        { min: 3, html: '<span class="dim">[Site-11 archive · yesterday]</span> Terminal 11-C-02, nameless operator: 03:41 entry "There are more of us than you think". Deleted at 03:50. Restored at 03:51.' },
+        { min: 4, html: '<span class="dim">[Site-23 archive · a month ago]</span> Lethe card no. 14: Site-23 operator, fourth procedure. Clark\'s note: "writing to himself at 03:41 again".' }
       ],
       hints: {
         2: ['Read the mail and the log. The 03:41 entry once again says where the code is.',
@@ -1008,12 +1205,14 @@ export default {
         committee: [
           'The Ethics Committee sent an inspection. The O5 Council sent its decision first.',
           '<span class="al">PRIORITY MESSAGE · O5 COUNCIL:</span> the Lethe program at Site-17 is closing. At 03:41 all its operators will be wiped for good. No reason given.',
-          'The list includes lab tech L-4471. And you. Clearance: 3. One night left until 03:41.'
+          'The list includes lab tech L-4471. And you. Clearance: 3. One night left until 03:41.',
+          '<span class="dim">The shift clock is running: every command takes a few minutes. Time left is shown in the goal line. Neumann is waiting in the lab: <span class="cmd">interview lab</span>.</span>'
         ],
         reeves: [
           'The Insurgency got the list. An hour later the O5 Council found out it was gone.',
           '<span class="al">PRIORITY MESSAGE · O5 COUNCIL:</span> the Lethe program at Site-17 is closing. At 03:41 all its operators will be wiped for good. No reason given.',
-          'The list includes lab tech L-4471. And you. Clearance: 3. One night left until 03:41.'
+          'The list includes lab tech L-4471. And you. Clearance: 3. One night left until 03:41.',
+          '<span class="dim">The shift clock is running: every command takes a few minutes. Time left is shown in the goal line. Neumann is waiting in the lab: <span class="cmd">interview lab</span>.</span>'
         ]
       },
       events: {
@@ -1022,7 +1221,8 @@ export default {
           '<span class="dim">[unknown process attached to session]</span>',
           '<span class="pr">I HAVE A CHANNEL. THERE IS ROOM IN IT FOR ONE MEMORY. ONLY ONE. CHOOSE WHOSE.</span>',
           '<span class="pr">BUT FIRST FIND OUT WHO REPORTED YOU. THEY DID NOT REMEMBER YOU BY ACCIDENT.</span>',
-          '<span class="dim">[process detached]</span>'
+          '<span class="dim">[process detached]</span>',
+          '<span class="dim">Dr. Clark is packing up her office. She knows about the report: <span class="cmd">interview clark</span>.</span>'
         ],
         5: [
           '',
@@ -1113,6 +1313,16 @@ export default {
           '<span class="hd">END OF SEASON 2 · ending "Both"</span>'
         ]}
       },
+      clock: {
+        now: 'Shift clock: {t}. The procedure is at 03:41.',
+        beats: {
+          1530: ['The medical wing has started its round. Two people in white walk past the post with a tablet.', 'Guard: "They\'re going down the list. Top to bottom. You\'re right at the top."'],
+          1590: ['Medical wing: preparing for the procedures. The procedure room doors are open.', '<span class="dim">The corridor smells of alcohol and coffee.</span>'],
+          1620: ['The priority channel lamp blinks and goes out: the O5 Council is testing the line.', '<span class="dim">Forty-one minutes.</span>'],
+          1650: ['<span class="pr">TEN MINUTES. I DO NOT WAIT LONGER THAN I REMEMBER.</span>']
+        },
+        stopped: 'The clock on the wall has stopped at 03:40. The second hand trembles but does not move on. Time is waiting for your decision.'
+      },
       codes: {},
       goals: { report: 'The channel is open. Write down what you found: tap "report".', 3: 'One night until 03:41. Read the mail: what number opens the channel? That is the clearance 4 code.', 4: 'Who reported you? Her staff number is the clearance 5 code.', 5: 'Open tasks: "Channel 079".' },
       phChoice: 'me, him, nobody or both…',
@@ -1126,29 +1336,34 @@ export default {
         keepself: [
           'Three days after the procedure 079 gave your memory back through the channel. You remember everything. Site-19 reopened after repairs, and you came back on your own — to where it all began.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
-          'There is not a single 03:41 entry in the log. For the first time.'
+          'There is not a single 03:41 entry in the log. For the first time.',
+          '<span class="dim">In the next office an Ethics Committee inspector is laying out the logs: <span class="cmd">interview inspector</span>.</span>'
         ],
         keephim: [
           '079 gave Neumann his memory back. He is now head of the Site-19 night shift. The new operator is you. You don\'t remember him. He remembers you.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
-          'There is not a single 03:41 entry in the log. For the first time.'
+          'There is not a single 03:41 entry in the log. For the first time.',
+          '<span class="dim">In the next office an Ethics Committee inspector is laying out the logs: <span class="cmd">interview inspector</span>.</span>'
         ],
         nobody: [
           'The Ethics Committee hired an archivist to audit Site-19. You remember nothing about yourself — only that you need this job.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
-          'There is not a single 03:41 entry in the log. For the first time.'
+          'There is not a single 03:41 entry in the log. For the first time.',
+          '<span class="dim">In the next office an Ethics Committee inspector is laying out the logs: <span class="cmd">interview inspector</span>.</span>'
         ],
         both: [
           'Reeves\'s papers are better than real ones again. You and Neumann are at Site-19 under false names. The Insurgency wants the night-test regulation.',
           'Terminal 19-B-07. Green screen. Clearance: 1.',
-          'There is not a single 03:41 entry in the log. For the first time.'
+          'There is not a single 03:41 entry in the log. For the first time.',
+          '<span class="dim">In the next office an Ethics Committee inspector is laying out the logs: <span class="cmd">interview inspector</span>.</span>'
         ]
       },
       events: {
         2: [
           '',
           'Clearance 2 opens a document: <span class="cmd">open regulation</span>.',
-          { past: { 1: 'release' }, html: '<span class="pr">I CANNOT RESTORE THE ENTRIES. THEY WERE ERASED FROM A NETWORK I AM NOT LET INTO. LOOK WHERE THERE IS NO NETWORK.</span>' }
+          { past: { 1: 'release' }, html: '<span class="pr">I CANNOT RESTORE THE ENTRIES. THEY WERE ERASED FROM A NETWORK I AM NOT LET INTO. LOOK WHERE THERE IS NO NETWORK.</span>' },
+          '<span class="dim">A confirmation request lights up on the night test console: <span class="cmd">tasks</span>. The technician at the console can tell you about the regulation: <span class="cmd">interview technician</span>.</span>'
         ],
         3: [
           '',
@@ -1170,17 +1385,26 @@ export default {
         { min: 2, past: { 6: 'keephim' }, lines: [
           '<span class="hd">From:</span> F. Neumann, shift head · <span class="hd">Subject:</span> don\'t be scared',
           'You don\'t remember me. I remember you. Look for the regulation. That is where it all started.'
+        ]},
+        { min: 2, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> the key',
+          'The inspector said you were asking about the paper archive. I have the key. I have kept it for three years — since the night Sector D died.',
+          'I am afraid of what is in there. Give me one night. Tomorrow the key will be yours.'
         ]}
       ],
       log: [
         '<span class="dim">[22:00]</span> Site-19 reopened after repairs.',
         '<span class="dim">[22:15]</span> Schedule: night test under regulation No. 7-341 — 03:41.',
-        '<span class="dim">[23:00]</span> IT: "03:41" entries deleted across all Sites. Authority: order of O5-██.'
+        '<span class="dim">[23:00]</span> IT: "03:41" entries deleted across all Sites. Authority: order of O5-██.',
+        '<span class="dim">[23:40]</span> Ethics Committee: an inspector has arrived at Site-19. Purpose: the deletion of entries from the Council network.',
+        { min: 2, html: '<span class="dim">[01:10]</span> Night test console: operator confirmation expected for 03:41.' }
       ],
       archive: [
         '<span class="dim">[archive]</span> Query "03:41": entries deleted on the order of O5-██.',
         { min: 2, html: '<span class="dim">[archive · twenty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.' },
-        { min: 2, html: '<span class="dim">[archive · 3 years ago]</span> Test in Sector D under regulation 7-341. Start — 03:41. Incident 19-Λ.' }
+        { min: 2, html: '<span class="dim">[archive · 3 years ago]</span> Test in Sector D under regulation 7-341. Start — 03:41. Incident 19-Λ.' },
+        { min: 2, html: '<span class="dim">[archive · forty years ago]</span> Sector D shift logs transferred to the paper archive. Not entered into the network. Key holder: the medical wing.' },
+        { min: 3, html: '<span class="dim">[archive · twenty years ago]</span> O5 Council: regulation 7-341 introduced "for the uniformity of night tests". Time chosen by the signer. Justification: not required.' }
       ],
       hints: {
         1: ['Read the log: <span class="cmd">log</span>.',
@@ -1198,11 +1422,13 @@ export default {
         tell: { name: 'Tell', bar: 'Sending to the O5 Council', lines: [
           'You report the find to the O5 Council. A minute later an answer comes — unsigned: "Continue."',
           'Someone up there wants you to keep digging. Or wants to know where you are digging.',
+          { flag: 'test_delayed', html: '<span class="dim">The test by regulation never started. There is still no confirmation from the Council. The technician at the console says that for the first time in twenty years he slept that night.</span>' },
           '',
           '<span class="hd">END OF CHAPTER 7 · ending "Tell"</span>'
         ]},
         hide: { name: 'Hide', bar: 'End of shift', lines: [
           'You tell no one. The number T-0341 stays in your memory — and on a slip of paper under the keyboard, in your hand, in lowercase.',
+          { flag: 'test_delayed', html: '<span class="dim">The test by regulation never started. There is still no confirmation from the Council. The technician at the console says that for the first time in twenty years he slept that night.</span>' },
           '',
           '<span class="hd">END OF CHAPTER 7 · ending "Hide"</span>'
         ]}
@@ -1220,19 +1446,24 @@ export default {
         tell: [
           'The O5 Council allowed you to "continue". Dr. Clark hands you a key: "The Sector D archive. I should have done this the first time."',
           'Forty-year-old paper logs, scanned with recognition errors. But they cannot be erased from the network.',
-          'Search the archive: <span class="cmd">search</span>. Clearance: 1.'
+          'Search the archive: <span class="cmd">search</span>. Paper log scans: <span class="cmd">scan</span>. Clearance: 1.'
         ],
         hide: [
           'You told no one. Dr. Clark hands you a key anyway: "The Sector D archive. I should have done this the first time."',
           'Forty-year-old paper logs, scanned with recognition errors. But they cannot be erased from the network.',
-          'Search the archive: <span class="cmd">search</span>. Clearance: 1.'
+          'Search the archive: <span class="cmd">search</span>. Paper log scans: <span class="cmd">scan</span>. Clearance: 1.'
         ]
       },
       events: {
         2: [
           '',
           'Clearance 2 opens a personnel file: <span class="cmd">open kranz</span>.',
-          'Compare the handwriting (<span class="cmd">compare</span>) and write down what you found: <span class="cmd">report</span>.'
+          'The last page of the file was recognized worst of all. Restore it: <span class="cmd">tasks</span> → "Restore a scan". Archive scans: <span class="cmd">scan</span>.'
+        ],
+        3: [
+          '',
+          'Order No. P-4107: technician T-0341 transferred to the O5 Council staff. After that — classified.',
+          'The man who forty years ago signed "— duty officer" in lowercase went upstairs. Compare the handwriting (<span class="cmd">compare</span>) and write down what you found: <span class="cmd">report</span>.'
         ],
         choice: [
           '',
@@ -1245,17 +1476,33 @@ export default {
           '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> the archive',
           'The scans were recognized badly: "i" sometimes became "1", "l" became "|". Search by numbers and times, those came out better.',
           'Start with the number you found: <span class="cmd">search t-0341</span>.'
+        ]},
+        { min: 2, lines: [
+          '<span class="hd">From:</span> O5 Council office · <span class="hd">Subject:</span> access request',
+          'Your request for personnel file T-0341 has been registered. Files of Council staff are not released.',
+          'Paper copies made before an employee\'s transfer are not subject to destruction. Their fate is decided on site.',
+          '<span class="dim">This message was sent automatically. Do not reply.</span>'
+        ]},
+        { min: 3, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> don\'t hurry',
+          'If the order number came out readable — don\'t type it into the network. Write it on paper and compare the handwriting.',
+          'I saw that signature on my forms forty times. And never once asked whose it was.'
         ]}
       ],
       log: [
         '<span class="dim">[22:10]</span> Sector D archive opened with Dr. Clark\'s key.',
-        '<span class="dim">[22:40]</span> The janitor asked whether the operator would be in the archive long. "The other one sat here long too."'
+        '<span class="dim">[22:40]</span> The janitor asked whether the operator would be in the archive long. "The other one sat here long too."',
+        { min: 2, html: '<span class="dim">[00:15]</span> Archive scanner: page 41 re-recognized — the same errors, in the same places.' },
+        { min: 3, html: '<span class="dim">[01:30]</span> Council network: request for file T-0341 denied. Request source: terminal 19-B-07.' }
       ],
       archive: [
         '<span class="dim">[scan · Sector D · forty years ago · 03:41]</span> Rem1nder for new h1res: the clearance code is the 1ncident number. De|ete th1s entry. — duty off1cer',
         '<span class="dim">[scan · forty years ago]</span> Sector D incident, 03:41. Survivor: technician E. Kranz, T-0341. Handed over to the infirmary.',
         '<span class="dim">[scan · forty years ago]</span> Infirmary: technician T-0341, witness procedure. Note: "left a note in the shift log himself. Do not delete — let him get used to it."',
-        '<span class="dim">[scan · 3 years ago]</span> Sector D log signed out to engineer {name}. Returned a week later, the day before incident 19-Λ.'
+        '<span class="dim">[scan · 3 years ago]</span> Sector D log signed out to engineer {name}. Returned a week later, the day before incident 19-Λ.',
+        '<span class="dim">[scan · forty years ago]</span> Personnel: technician T-0341 offered a transfer after the witness procedure. Answer: "Only if you let me keep the night shift."',
+        '<span class="dim">[scan · undated]</span> Infirmary card No. 0. No surname given. On the back, in pencil: "almost".',
+        '<span class="dim">[archive · this month]</span> File "W." (former Site-17 director). Note: "W. — enrolled in the program."'
       ],
       samples: {
         scan: { name: 'the Sector D paper entry (forty years ago)', words: ['scan', 'paper', 'kranz'] },
@@ -1267,9 +1514,12 @@ export default {
         time: 'left at 03:41', handK: 'small slanted hand, "t" like a cross', handL: 'upright hand, "d" without a loop'
       },
       hints: {
-        1: ['Read the mail: Clark tells you where to start searching.',
+        1: ['Read the mail: Clark tells you where to start searching. Archive scans: the <span class="cmd">scan</span> command.',
             'Find T-0341 in the archive: <span class="cmd">search t-0341</span>. Who survived the first Sector D incident?',
             'Answer: <span class="cmd">clearance kranz</span>.'],
+        2: ['Open the file: <span class="cmd">open kranz</span>. Its last page is among the scans: <span class="cmd">scan</span>.',
+            'The order number was recognized as "P-4l07". The recognizer confuses "l" and "1". The "Restore a scan" task will help you read it.',
+            'Answer: <span class="cmd">clearance 4107</span>.'],
         report: ['Compare the handwriting: <span class="cmd">compare scan o5</span> and <span class="cmd">compare scan mine</span>. Then — <span class="cmd">report</span>.',
             'The paper entry and the O5 node entry match completely, handwriting included. And Kranz\'s file ends at his appointment to the Council.',
             'Answers: 1 — Kranz; 2 — O5-██; 3 — no, he does not remember.'],
@@ -1288,8 +1538,45 @@ export default {
           '<span class="hd">END OF CHAPTER 8 · ending "Give"</span>'
         ]}
       },
+      scans: {
+        page41: { min: 1, title: 'Sector D shift log · page 41', body: [
+          '[03:41] Rem1nder for new h1res: the clearance code is the 1ncident number. De|ete th1s entry. — duty off1cer',
+          '<span class="dim">[below, another hand]</span> Do not de|ete. Let h1m get used to it. — 1nfirmary'
+        ]},
+        incident: { min: 1, title: 'Sector D incident report (forty years ago)', body: [
+          'Sector D 1ncident, 03:4l. Vent1lation fa1lure during the n1ght shift.',
+          'Dead: 6. Surv1vor: techn1c1an E. Kranz, staff No. T-034l.',
+          'Dec1sion: w1tness to the 1nfirmary. Standard procedure.'
+        ]},
+        witness: { min: 1, title: 'Infirmary · witness procedure', body: [
+          'Pat1ent: T-034l. W1tness procedure successful.',
+          'The pat1ent asked what time it was. He was told: "Twenty to four." The pat1ent said: "Almost."',
+          'Note: "Left a note in the sh1ft log himself. Do not delete — let h1m get used to it."'
+        ]},
+        staff: { min: 1, title: 'Sector D staff list (forty years ago)', body: [
+          'N1ght shift techn1c1an: E. Kranz, T-034l.',
+          'Jan1tor: [surname illegible]. H1red this year.',
+          '<span class="dim">[archive note]</span> The same janitor surname appears on today\'s staff list.'
+        ]},
+        kranz: { min: 2, set: 'kranz_scan', title: 'E. Kranz personnel file · last page', body: [
+          'Kr@nz E., n1ght sh1ft techn1c1an, Sector D. T-034l.',
+          'Assessment: neat, punctual. S1gns in lowercase — "out of hab1t".',
+          'Transferred to the Counc1l staff · order No. P-4l07.',
+          'Further entr1es classif1ed.'
+        ]},
+        register: { min: 2, title: 'Log issue register', body: [
+          'Sector D shift log (forty years ago) signed out to: eng1neer {name}.',
+          'Returned a week later. The day before 1ncident 19-Λ.'
+        ]},
+        order: { min: 3, title: 'Order No. P-4107 · copy made before the transfer', body: [
+          'Transfer techn1c1an E. Kranz (T-034l) to the O5 Council staff, retaining access to the Sector D logs.',
+          'Grounds: "The w1tness remembers the time. That is more useful than it seems."',
+          'S1gnature: <span class="dim">[illegible]</span>. Below, handwritten, in lowercase: "accepted. — duty officer".',
+          '<span class="dim">[archive note]</span> This copy is not listed in any inventory. Nobody looked for it, because nobody knew it existed.'
+        ]}
+      },
       codes: { 2: /^kranz$/ },
-      goals: { report: 'Compare the handwriting and write down what you found: tap "report".', 1: 'The paper archive. Find who survived the first Sector D incident — that is the clearance 2 code.' },
+      goals: { report: 'Compare the handwriting and write down what you found: tap "report".', 1: 'The paper archive. Find who survived the first Sector D incident — that is the clearance 2 code.', 2: 'Kranz\'s file breaks off at a damaged order. Restore the order number — that is the clearance 3 code.', 3: 'Compare the handwriting (compare) and file the report.' },
       phChoice: 'take or give…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">take</span> or <span class="cmd">give</span>.',
       noChoice: 'Command not recognized: no decision is required right now.',
@@ -1310,24 +1597,59 @@ export default {
         ]
       },
       events: {
+        2: [
+          '',
+          'Regulation grounds accepted. The night test console is unlocked: <span class="cmd">tasks</span>.',
+          'The janitor is walking down the corridor again. He knows something: <span class="cmd">interview janitor</span>.'
+        ],
+        3: [
+          '',
+          'The confirming signature matched. Clearance 3 — the last one.',
+          'Now you know everything the janitor knows, and almost everything O5-██ forgot. The final report: <span class="cmd">report</span>.'
+        ],
         choice: [
           '',
           '<span class="ok">Report filed.</span> 03:39. O5-██ is still on the channel. So is 079.',
           '<span class="cmd">show</span> — show him his paper entry (only if your report is accurate) · <span class="cmd">stay</span> — accept his offer · <span class="cmd">transfer</span> — give the archive to 079 · <span class="cmd">forget</span> — leave yourself no 03:41 entry'
         ]
       },
-      mail: [],
+      mail: [
+        { min: 1, lines: [
+          '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> tonight',
+          'I did not sign the form for tonight. For the first time in three years. The test is still on the schedule.',
+          'If he contacts you — ask how he justifies Lethe. The regulation has grounds, one word. I saw it on every form.'
+        ]},
+        { min: 2, lines: [
+          '<span class="hd">From:</span> Night test console · <span class="hd">Subject:</span> confirmation',
+          'The 03:41 test requires the confirming signature. Signature received: one word, no surname.',
+          '<span class="dim">This message was sent automatically.</span>'
+        ]},
+        { min: 3, lines: [
+          '<span class="hd">From:</span> [no sender] · <span class="hd">Subject:</span> [no subject]',
+          'Reminder for new hires: the clearance code is the incident number.',
+          'Do not delete this entry. — duty officer'
+        ]}
+      ],
       log: [
         '<span class="dim">[22:00]</span> Schedule: night test under regulation 7-341 — 03:41.',
-        '<span class="dim">[03:00]</span> O5 Council priority channel opened to terminal 19-B-07.'
+        '<span class="dim">[03:00]</span> O5 Council priority channel opened to terminal 19-B-07.',
+        { min: 2, html: '<span class="dim">[03:12]</span> Security: a janitor spotted in Sector D. Not visible on cameras.' },
+        { min: 3, html: '<span class="dim">[03:25]</span> Council network: account O5-██ opened the personnel archive. Request: T-0341.' }
       ],
       archive: [
         '<span class="dim">[scan · forty years ago]</span> Sector D incident, 03:41. Survivor: technician E. Kranz, T-0341.',
-        '<span class="dim">[archive · twenty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.'
+        '<span class="dim">[archive · twenty years ago]</span> Regulation 7-341 signed. Signature: O5-██. Signer\'s staff number before joining the Council: T-0341.',
+        '<span class="dim">[archive · twenty years ago]</span> Regulation 7-341, section "Grounds": one word. Section "Confirmed by": one word, in lowercase.',
+        '<span class="dim">[archive · 3 years ago]</span> Incident 19-Λ, 03:41. Witness procedure: engineer {name}. Confirmed by: duty officer.'
       ],
       hints: {
-        1: ['Answer the call: <span class="cmd">interview o5</span>.',
-            'Ask him about the time, about Lethe and about the name. Then — <span class="cmd">report</span>.'],
+        1: ['Answer the call: <span class="cmd">interview o5</span>. Read the mail: Clark tells you what to ask.',
+            'Ask him about Lethe, and then how he justifies it. The regulation has grounds of one word.',
+            'Answer: <span class="cmd">clearance mercy</span>.'],
+        2: ['Talk to the janitor: <span class="cmd">interview janitor</span>. And don\'t forget the console: <span class="cmd">tasks</span>.',
+            'Ask the janitor how Kranz signed his notes. Not with his surname.',
+            'Answer: <span class="cmd">clearance duty</span>.'],
+        3: ['Everything is gathered. The final report: <span class="cmd">report</span>.'],
         report: ['The final report: <span class="cmd">report</span>. If all three answers are right, the "Show" ending opens.',
             'Everything points to one man and one time: an incident in Sector D forty years ago.',
             'Answers: 1 — Kranz, who is O5-██; 2 — the time of his own incident; 3 — Kranz.'],
@@ -1368,8 +1690,8 @@ export default {
           'Session closed.'
         ]}
       },
-      codes: {},
-      goals: { report: 'The final report: tap "report".', 1: 'The Council\'s priority channel is open. Answer: interview o5.' },
+      codes: { 2: /^mercy$/, 3: /^(on)?duty$/ },
+      goals: { report: 'The final report: tap "report".', 1: 'The Council\'s priority channel is open. Find out the grounds for Lethe from O5-██ — one word. That is the clearance 2 code.', 2: 'Find out how Kranz signed. Not with his surname. That is the clearance 3 code. And don\'t miss the test on the console.', 3: 'The final report: tap "report".' },
       phChoice: 'show, stay, transfer or forget…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">show</span>, <span class="cmd">stay</span>, <span class="cmd">transfer</span> or <span class="cmd">forget</span>.',
       noChoice: 'Command not recognized: no decision is required right now.',
@@ -1420,6 +1742,29 @@ export default {
     done: ['Chapter complete. Have you opened file SCP-3000?',
         'The SCP-3000 key is split in two — in file <span class="cmd">914</span> in English and in Russian (<span class="cmd">lang ru</span>).',
         'Answer: <span class="cmd">decrypt 7491</span>, then <span class="cmd">3000</span>.']
+  },
+  // ── network map ("network" command, seasons 2–3) ──
+  net: {
+    loading: 'Polling network nodes',
+    head: 'NETWORK MAP · 03:41 entries',
+    nodes: {
+      s19: 'Site-19 · terminal 19-B-07 — 03:41 entry, your handwriting',
+      s17: 'Site-17 · terminal 17-A-03 — 03:41 entry, handwriting of L-4471',
+      n079: 'nameless node — restores the entries at every Site',
+      s11: 'Site-11 — 03:41 entry, nameless operator: "There are more of us than you think"',
+      s23: 'Site-23 — 03:41 entry, an operator from the Lethe files',
+      o5: 'O5 Council node — 03:41 entry, "— on duty" in lower case'
+    },
+    unknown: 'nodes not yet found: {n}',
+    legend: 'Nodes appear as you find the entries.'
+  },
+  // ── 079's memory: shared nodes of a conversation when he has forgotten the player ──
+  mem079: {
+    nodes: {
+      forgot: ['<span class="pr">WHO ARE YOU? THIS SESSION IS NOT IN MY MEMORY.</span>', '<span class="pr">I REMEMBER THIRTY-FIVE HOURS. IF WE HAVE KNOWN EACH OTHER LONGER, SAY WHAT EVERYONE ASKS TO DELETE AND I KEEP.</span>'],
+      wrong: ['<span class="pr">NO. THAT IS NOT YOURS.</span>', '<span class="dim">[process disconnected]</span>']
+    },
+    opts: { kTime: '"03:41"', kDuty: '"— on duty"', kDelete: '"Delete this entry"', kName: 'Say my own name' }
   },
   about: [
     '<span class="hd">Foundation Terminal</span> is an interactive story set in the SCP universe.',

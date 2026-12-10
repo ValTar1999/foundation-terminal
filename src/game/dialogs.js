@@ -1,14 +1,22 @@
 // Диалоги: допросы объектов и задания смены.
 // Структура (узлы, переходы, условия, таймеры) — в story.js (D.dialogs); тексты — в языковых файлах (L().dialogs).
 // Узел: { opts: [ид вариантов], timer: секунд, timeout: узел, end: 'ok'|'fail', set: флаг }
-// Вариант: { go: узел, need: флаг, not: флаг, min: уровень, set: флаг }
+// Вариант: { go: узел, need: флаг, not: флаг, min: уровень, set: флаг, remember: 079 снова помнит игрока }
+// Диалог: memory — с 079, начинается с узла forgot, если 079 забыл игрока (season.js)
 import { S, save, flag, setFlag } from '../core/state.js';
 import { D, L, M, fmt, ALIAS, cmdName } from '../core/i18n.js';
 import { CH, pastOk } from '../core/chapters.js';
 import { has } from '../core/util.js';
 import { sfx } from '../audio/sound.js';
+import { memLost, remember } from './season.js';
 import { line, lines, call, bar, push, rule } from '../ui/output.js';
 import { hud, renderChips, setGoal } from '../ui/hud.js';
+
+// узлы и варианты диалога; у разговоров с 079 (memory) общие узлы «КТО ТЫ?» берутся из D.mem079 и L().mem079
+export const dnode = (id, name) => D.dialogs[id].nodes[name] || (D.dialogs[id].memory && D.mem079.nodes[name]);
+const dopt = (id, o) => D.dialogs[id].opts[o] || (D.dialogs[id].memory && D.mem079.opts[o]);
+const tnode = (id, name) => L().dialogs[id].nodes[name] || (D.dialogs[id].memory && L().mem079.nodes[name]) || [];
+const topt = (id, o) => L().dialogs[id].opts[o] || (D.dialogs[id].memory && L().mem079.opts[o]);
 
 const dlgVisible = id => { const d = D.dialogs[id]; return (d.only ? S.ch === (d.ch || 1) : S.ch >= (d.ch || 1)) && pastOk(d); };
 export const dlgOk = id => S.level >= (D.dialogs[id].min || 1) && (!D.dialogs[id].need || flag(D.dialogs[id].need)) && !(D.dialogs[id].noAfterEnd && S.ending);
@@ -43,14 +51,17 @@ export function startDialog(kind, arg) {
   if (D.dialogs[id].kind === 'interview') bar(L().dialogs[id].connect || M('intConnect'), 1100);
   rule();
   line('<span class="hd">' + L().dialogs[id].title + '</span>');
+  // 079 помнит игрока ограниченное время: забыл — разговор начинается с «КТО ТЫ?»
+  if (D.dialogs[id].memory && memLost()) return goNode('forgot');
+  if (D.dialogs[id].memory) remember();
   goNode('start');
 }
 
 function goNode(name) {
   const g = S.dlg; if (!g) return;
-  const n = D.dialogs[g.id].nodes[name], t = L().dialogs[g.id];
+  const n = dnode(g.id, name);
   g.node = name; g.seq++; clearTimeout(g.timer);
-  lines((t.nodes[name] || []).map(l => fmt(l)));
+  lines(tnode(g.id, name).map(l => fmt(l)));
   if (n.set) call(() => setFlag(n.set));
   if (n.end) { call(() => endDialog(n.end)); return; }
   call(showOpts);
@@ -58,14 +69,14 @@ function goNode(name) {
 
 // варианты ответа, доступные сейчас (с учётом флагов и допуска)
 export const optsOf = () => {
-  const g = S.dlg, d = D.dialogs[g.id];
-  return d.nodes[g.node].opts.filter(o => { const x = d.opts[o]; return (!x.need || flag(x.need)) && (!x.not || !flag(x.not)) && S.level >= (x.min || 0); });
+  const g = S.dlg;
+  return dnode(g.id, g.node).opts.filter(o => { const x = dopt(g.id, o); return (!x.need || flag(x.need)) && (!x.not || !flag(x.not)) && S.level >= (x.min || 0); });
 };
 
 function showOpts() {
   const g = S.dlg; if (!g) return;
-  const t = L().dialogs[g.id], n = D.dialogs[g.id].nodes[g.node];
-  optsOf().forEach((o, i) => line('  <span class="cmd opt" data-c="' + (i + 1) + '">' + (i + 1) + '. ' + t.opts[o] + '</span>'));
+  const n = dnode(g.id, g.node);
+  optsOf().forEach((o, i) => line('  <span class="cmd opt" data-c="' + (i + 1) + '">' + (i + 1) + '. ' + topt(g.id, o) + '</span>'));
   line('  <span class="cmd opt" data-c="0">0. ' + M('dlgLeave') + '</span>', 'dim');
   renderChips(); setGoal();
   if (n.timer) {
@@ -90,10 +101,11 @@ export function answer(c) {
   if (w === '0' || has(ALIAS, w) && (ALIAS[w] === 'exit' || ALIAS[w] === 'end')) return endDialog('quit');
   const list = optsOf(), k = parseInt(w, 10);
   if (!(k >= 1 && k <= list.length)) { line(M('dlgPick', { n: list.length }), 'dim'); return; }
-  const o = D.dialogs[g.id].opts[list[k - 1]];
+  const o = dopt(g.id, list[k - 1]);
   clearTimeout(g.timer); g.seq++;
   (g.picked = g.picked || {})[g.node] = list[k - 1]; // для доклада: выбранный вариант на каждый вопрос
   if (o.set) setFlag(o.set);
+  if (o.remember) remember();
   goNode(o.go);
 }
 

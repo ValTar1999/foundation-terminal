@@ -14,6 +14,7 @@ import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
 import { search } from './search.js';
 import { compare } from './compare.js';
+import { network, clock, scans, tickClock } from './season.js';
 
 const who = () => line(M('who', { name: esc(S.name), level: esc(S.level) }));
 
@@ -37,8 +38,17 @@ function reset() {
   return 'drop'; // всё, что было набрано до выхода, отбрасывается
 }
 
-// команда выполняется в свою очередь — после того, как допечатано всё, что было до неё
+// команда выполняется в свою очередь — после того, как допечатано всё, что было до неё.
+// Каждая команда — «час» для памяти 079 и шаг ночных часов главы 6.
 export function exec(c) {
+  if (S.step !== 'in' || !S.name) return exec0(c);
+  S.cmds = (S.cmds || 0) + 1;
+  const r = exec0(c);
+  if (r !== 'drop') { save(); if (!S.dlg) tickClock(); }
+  return r;
+}
+
+function exec0(c) {
   // «кто ты?», «привет!» — знаки препинания по краям слов не мешают (код допуска «1:1» не трогаем)
   const parts = c.trim().toLowerCase().split(/\s+/).map(w => w.replace(/^[?!.,;«»"]+|[?!.,;«»"]+$/g, '')).filter(Boolean);
   let [word = '', ...rest] = parts;
@@ -65,6 +75,9 @@ export function exec(c) {
     case 'log': return lines(avail(CH().log).map(x => fmt(typeof x === 'string' ? x : x.html)));
     case 'search': return search(rest.join(' '));
     case 'compare': return compare(rest);
+    case 'net': return network();
+    case 'clock': return clock();
+    case 'scan': return scans(rest.join(''));
     case 'mail':
       if (S.level < 2) { sfx.denied(); return line(M('mailDenied'), 'al'); }
       bar(M('mailFetch'), 1200);

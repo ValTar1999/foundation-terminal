@@ -1,0 +1,47 @@
+const { pageHtml } = require('./harness.cjs');
+// механики сезонов 2–3: карта сети, память 079, ночные часы главы 6
+const { JSDOM } = require('jsdom');
+const html = pageHtml();
+const wait=ms=>new Promise(r=>setTimeout(r,ms)); const R=[];const ck=(n,o)=>R.push((o?'OK   ':'FAIL ')+n);
+function mk(store){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/',beforeParse(w){
+  Object.defineProperty(w,'localStorage',{value:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k]}});}});
+  const w=dom.window,d=w.document,errs=[];w.addEventListener('error',e=>errs.push(e.message));const inp=d.getElementById('in');
+  const out=()=>d.getElementById('out').textContent;const key=k=>inp.dispatchEvent(new w.KeyboardEvent('keydown',{key:k,bubbles:true}));
+  const cmd=async v=>{const b=out();inp.value=v;d.getElementById('f').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));let same=0,last=-1;for(let i=0;i<200&&same<6;i++){key('x');await wait(110);const L=out().length;same=L===last?same+1:0;last=L;} const a=out(); return a.startsWith(b)?a.slice(b.length):a;};
+  const wake=async()=>{d.body.dispatchEvent(new w.KeyboardEvent('keydown',{key:'a',bubbles:true}));await wait(7500);};
+  return {w,d,errs,out,cmd,wake,lv:()=>d.getElementById('lvlnum').textContent,chn:()=>d.getElementById('chnum').textContent};}
+const st=s=>JSON.parse(s['scp-term']);
+const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m?m[1]:'x';};
+(async()=>{
+  // ── карта сети и память 079 (глава 4) ──
+  const s={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:4,past:{1:'release',2:'expose',3:'foundation'},level:3,seen:3})};
+  const t=mk(s); await t.wake();
+  let o=await t.cmd('сеть'); ck('сеть: карта показывает найденные узлы', o.includes('КАРТА СЕТИ') && o.includes('Зона-19') && o.includes('Зона-17') && !o.includes('Зона-11'));
+  ck('счётчик команд растёт', st(s).cmds>=1);
+  o=await t.cmd('допрос 079'); ck('079: без памяти спрашивает «КТО ТЫ?»', o.includes('КТО ТЫ?'));
+  o=await t.cmd('3'); ck('079: «Удалите эту запись» → вспомнил', o.includes('ВСПОМНИЛ') && st(s).mem079!=null); await t.cmd('0');
+  o=await t.cmd('допрос 079'); ck('079: в пределах 35 команд помнит', !o.includes('КТО ТЫ?') && o.includes('ВСПОМНИЛ')); await t.cmd('0');
+  ck('ошибок JS нет (сеть, 079)', !t.errs.length);
+  // через 35 команд 079 забывает, неверный ответ — отключение
+  const f={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:4,past:{1:'release',2:'expose',3:'foundation'},level:3,seen:3,cmds:40,mem079:2})};
+  const u=mk(f); await u.wake();
+  o=await u.cmd('допрос 079'); ck('079: через 35 команд снова «КТО ТЫ?»', o.includes('КТО ТЫ?'));
+  o=await u.cmd('1'); ck('079: неверный ответ — процесс отключён', o.includes('НЕ ТВОЁ'));
+  // ── ночные часы главы 6 ──
+  const c={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:0,chCmd0:0})};
+  const v=mk(c); await v.wake();
+  o=await v.cmd('часы'); ck('часы: смена идёт с 22:00', o.includes('На часах смены: 22:0'));
+  const c2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:34,chCmd0:0})};
+  const x=mk(c2); await x.wake();
+  o=await x.cmd('часы'); ck('часы: в 01:30 — обход медблока', o.includes('Медблок начал обход') && st(c2).flags.clock_6_1530===true);
+  const c3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:200,chCmd0:0})};
+  const y=mk(c3); await y.wake();
+  o=await y.cmd('часы'); ck('часы: стоят на 03:40, игра не проиграна', o.includes('03:40') && !st(c3).ending);
+  ck('ошибок JS нет (часы)', !v.errs.length && !x.errs.length && !y.errs.length);
+  // EN: сеть и часы
+  const e={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',ch:6,past:{1:'isolate',2:'silence',3:'hand',4:'leave',5:'committee'},level:3,seen:3})};
+  const z=mk(e); await z.wake();
+  o=await z.cmd('network'); ck('EN: network map', o.length>40 && !z.errs.length);
+  o=await z.cmd('clock'); ck('EN: clock', /\d\d:\d\d/.test(o) && !z.errs.length);
+  console.log(R.join('\n')); process.exit(0);
+})();

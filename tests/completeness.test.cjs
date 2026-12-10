@@ -1,0 +1,61 @@
+// Полнота сезонов: каждая глава не меньше планки по объёму и содержанию,
+// и всё, что обещают библии сезонов, действительно есть в игре.
+// Если тест падает — глава не готова, даже если её можно пройти.
+const path = require('path');
+const esbuild = require('esbuild');
+
+const R = []; const ck = (n, o) => R.push((o ? 'OK   ' : 'FAIL ') + n);
+
+function load(entry) {
+  const code = esbuild.buildSync({
+    stdin: { contents: entry, resolveDir: path.resolve(__dirname, '..') },
+    bundle: true, format: 'cjs', platform: 'node', write: false
+  }).outputFiles[0].text;
+  const m = { exports: {} }; new Function('module', 'exports', 'require', code)(m, m.exports, require); return m.exports;
+}
+const M = load("export { default as D } from './src/data/story.js'; export { default as ru } from './src/lang/ru.js'; export { default as en } from './src/lang/en.js';");
+const { D, ru, en } = M;
+const fs = require('fs');
+const commandsSrc = fs.readFileSync(path.resolve(__dirname, '../src/game/commands.js'), 'utf8');
+
+const words = o => { let n = 0; const walk = v => { if (typeof v === 'string') n += v.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(o); return n; };
+
+// ── планка для глав 2–9 (по главам 2–3, которые игроки уже оценили) ──
+const MIN_WORDS = 1600;      // текст главы + её допросы и задания, русская версия
+const MIN_ACTIVITIES = 4;    // допросов и заданий (без доклада)
+const MIN_LEVELS = 3;        // ступеней допуска внутри главы
+const EN_RATIO = 0.8;        // английская версия не короче 80% русской
+
+const chDialogs = n => Object.keys(D.dialogs).filter(id => (D.dialogs[id].ch || 1) === n && D.dialogs[id].only);
+for (let n = 2; n <= 9; n++) {
+  const ids = chDialogs(n);
+  const acts = ids.filter(id => D.dialogs[id].kind !== 'report');
+  const wr = words(ru.ch[n]) + ids.reduce((s, id) => s + words(ru.dialogs[id] || {}), 0);
+  const we = words(en.ch[n]) + ids.reduce((s, id) => s + words(en.dialogs[id] || {}), 0);
+  const c = D.ch[n], levels = c.maxLevel - c.start + 1;
+  ck(`гл.${n}: объём ${wr} слов ≥ ${MIN_WORDS}`, wr >= MIN_WORDS);
+  ck(`гл.${n}: допросов и заданий ${acts.length} ≥ ${MIN_ACTIVITIES}`, acts.length >= MIN_ACTIVITIES);
+  ck(`гл.${n}: ступеней допуска ${levels} ≥ ${MIN_LEVELS}`, levels >= MIN_LEVELS);
+  ck(`гл.${n}: английская версия ${we} ≥ ${Math.round(EN_RATIO * 100)}% русской`, we >= wr * EN_RATIO);
+  ck(`гл.${n}: у каждого допроса и задания есть тексты на обоих языках`, ids.every(id => ru.dialogs[id] && en.dialogs[id]));
+}
+
+// ── обещания библий ──
+// сезон 2: механики
+ck('сезон 2: команда «сеть» (карта Зон) есть в обоих языках и в движке',
+  !!(ru.cmd.net && en.cmd.net && /case 'net'/.test(commandsSrc) && D.net && ru.net && en.net));
+const dialogsSrc = fs.readFileSync(path.resolve(__dirname, '../src/game/dialogs.js'), 'utf8');
+ck('сезон 2: память 079 на 35 часов (забывает, нужно напомнить слово-ключ)',
+  !!(D.mem079 && D.mem079.limit === 35 && D.mem079.nodes.forgot && ru.mem079 && en.mem079 && /memLost\(\)/.test(dialogsSrc)));
+for (let n = 4; n <= 9; n++) ck(`гл.${n}: есть разговор с 079, который помнит игрока ограниченное время`, Object.values(D.dialogs).some(d => d.memory && d.ch === n));
+// сезон 2, глава 6: отсчёт до 03:41
+ck('гл.6: отсчёт до 03:41 (давление времени)', !!(D.ch[6].clock && ru.ch[6].clock && en.ch[6].clock));
+// сезон 3, глава 8: бумажный архив — сканы с ошибками распознавания
+ck('гл.8: сканы бумажного архива с ошибками распознавания', !!(ru.ch[8].scans && en.ch[8].scans && Object.keys(ru.ch[8].scans).length >= 4));
+// сезон 3, глава 9: разговор с O5-██ с развилками, 079 вставляет реплики
+const o5 = D.dialogs.intO5;
+ck('гл.9: разговор с O5-██ — не меньше 8 узлов и с условными ветками', !!o5 && Object.keys(o5.nodes).length >= 8 && Object.values(o5.opts).some(o => o.need || o.not));
+const prLines = t => Object.values((t && t.nodes) || {}).flat().filter(x => String(x).includes('class="pr"')).length;
+ck('гл.9: 079 вставляет реплики в разговор с O5 (≥3, оба языка)', prLines(ru.dialogs.intO5) >= 3 && prLines(en.dialogs.intO5) >= 3);
+
+console.log(R.join('\n'));

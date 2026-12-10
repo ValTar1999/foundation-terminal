@@ -80,7 +80,7 @@ export function nextChapter() {
   if (!S.ending) { line(M('chNotYet', { ch: S.ch }), 'dim'); return; }
   if (S.ch >= lastCh()) { line(M('chLast'), 'dim'); return; }
   S.past[S.ch] = S.ending; S.ch++; rt.hintStep = { at: null, n: 0 };
-  const dc = DC(); S.level = dc.start; S.seen = dc.start; S.choice = false; S.ending = null; save();
+  const dc = DC(); S.level = dc.start; S.seen = dc.start; S.choice = false; S.ending = null; S.chCmd0 = S.cmds || 0; save();
   clearScreen();
   call(() => { hud(); flicker(); });
   bar(M('chLoad', { ch: S.ch }), 1800);

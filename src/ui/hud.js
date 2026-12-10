@@ -7,7 +7,8 @@ import { esc } from '../core/util.js';
 import { $, out, inp, promptEl, screenEl, dynEl, goalEl, sndBtn, ambBtn, lngBtn } from '../dom.js';
 import { isMuted } from '../audio/sound.js';
 import { isAmbOn } from '../audio/ambient.js';
-import { optsOf, dlgList, dlgOk } from '../game/dialogs.js';
+import { optsOf, dlgList, dlgOk, dnode } from '../game/dialogs.js';
+import { clockText } from '../game/season.js';
 
 export function hud() {
   renderChips(); setGoal();
@@ -63,13 +64,15 @@ export function goalText() {
   if (dlgList('report').some(dlgOk)) return C.report || G.report;
   return C[S.level] || G.any;
 }
-export function setGoal() { const t = goalText(); goalEl.innerHTML = t ? '<b>' + L().ui.goal + '</b>' + t : ''; }
+// в главе с ночными часами цель показывает время
+const withClock = t => (S.step === 'in' && !S.ending && clockText() ? '[' + clockText() + '] ' : '') + t;
+export function setGoal() { const t = goalText() && withClock(goalText()); goalEl.innerHTML = t ? '<b>' + L().ui.goal + '</b>' + t : ''; }
 
 // кнопки под экраном меняются по ситуации
 export function renderChips() {
   const b = []; // [подпись, команда, класс]
   if (S.step === 'standby') b.push([L().ui.connect, '', 'main']);
-  else if (S.step === 'in' && S.dlg && S.dlg.node && !D.dialogs[S.dlg.id].nodes[S.dlg.node].end) {
+  else if (S.step === 'in' && S.dlg && S.dlg.node && !dnode(S.dlg.id, S.dlg.node).end) {
     optsOf().forEach((o, i) => b.push([String(i + 1), String(i + 1), 'opt']));
     b.push([M('dlgLeave'), '0', '']);
   } else if (S.step === 'in') {
