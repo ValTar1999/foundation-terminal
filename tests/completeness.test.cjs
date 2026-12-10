@@ -21,12 +21,39 @@ const commandsSrc = fs.readFileSync(path.resolve(__dirname, '../src/game/command
 const words = o => { let n = 0; const walk = v => { if (typeof v === 'string') n += v.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length; else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; walk(o); return n; };
 
 // ── планка для глав 2–9 (по главам 2–3, которые игроки уже оценили) ──
-const MIN_WORDS = 1600;      // текст главы + её допросы и задания, русская версия
+const MIN_WORDS = 1750;      // текст главы + её допросы и задания, русская версия (главы 2–3 сезона 1 ≈ 1 800); сезон целиком — не меньше сюжета сезона 1 (проверка выше)
 const MIN_ACTIVITIES = 4;    // допросов и заданий (без доклада)
 const MIN_LEVELS = 3;        // ступеней допуска внутри главы
 const EN_RATIO = 0.8;        // английская версия не короче 80% русской
 
 const chDialogs = n => Object.keys(D.dialogs).filter(id => (D.dialogs[id].ch || 1) === n && D.dialogs[id].only);
+// сюжет сезона 1: глава 1 (сюжетные тексты верхнего уровня и её допросы) + главы 2–3.
+// Досье SCP и интерфейс не считаются: они общие для всех сезонов.
+const CH1_KEYS = ['events', 'hints', 'endings', 'goals', 'mail', 'log', 'archive', 'results', 'secret', 'brief'];
+const chWords = (L, n) => n === 1
+  ? CH1_KEYS.reduce((s, k) => s + words(L[k] || {}), 0) + Object.keys(D.dialogs).filter(id => (D.dialogs[id].ch || 1) === 1).reduce((s, id) => s + words(L.dialogs[id] || {}), 0)
+  : words(L.ch[n]) + Object.keys(D.dialogs).filter(id => (D.dialogs[id].ch || 1) === n && D.dialogs[id].only).reduce((s, id) => s + words(L.dialogs[id] || {}), 0);
+const season = (L, a, b) => { let t = 0; for (let n = a; n <= b; n++) t += chWords(L, n); return t; };
+const S1 = season(ru, 1, 3);
+ck(`сезон 2 по объёму сюжета не меньше сезона 1: ${season(ru, 4, 6)} ≥ ${S1}`, season(ru, 4, 6) >= S1);
+ck(`сезон 3 по объёму сюжета не меньше сезона 1: ${season(ru, 7, 9)} ≥ ${S1}`, season(ru, 7, 9) >= S1);
+// библия сезона 3: глава 7 по-своему встречает каждую концовку сезона 2 (помощник Нейман)
+const hasPast = (v, k, val) => v && typeof v === 'object' && (Array.isArray(v) ? v.some(x => hasPast(x, k, val)) : ((v.past && [].concat(v.past[k]).includes(val)) || Object.values(v).some(x => hasPast(x, k, val))));
+for (const end of ['keepself', 'keephim', 'nobody', 'both']) {
+  const dlg = Object.keys(D.dialogs).filter(id => D.dialogs[id].ch === 7 && hasPast(D.dialogs[id], 6, end));
+  const txt = hasPast(ru.ch[7], 6, end);
+  ck(`гл.7: своя сцена после концовки «${end}» сезона 2`, dlg.length > 0 || txt);
+}
+// у каждого узла и варианта ответа есть текст на обоих языках (кроме общих узлов памяти 079)
+for (const L of [['ru', ru], ['en', en]]) {
+  const miss = [];
+  for (const [id, d] of Object.entries(D.dialogs)) {
+    const t = L[1].dialogs[id]; if (!t) continue;
+    for (const k of Object.keys(d.nodes)) if (!(t.nodes || {})[k] && !(d.kind === 'report' && k === 'send') && !(d.memory && D.mem079.nodes[k])) miss.push(id + '.' + k);
+    for (const k of Object.keys(d.opts || {})) if (!(t.opts || {})[k] && !(d.memory && D.mem079.opts[k])) miss.push(id + ':' + k);
+  }
+  ck(`${L[0]}: у всех узлов и ответов допросов есть текст${miss.length ? ' — нет: ' + miss.slice(0, 8).join(', ') : ''}`, !miss.length);
+}
 for (let n = 2; n <= 9; n++) {
   const ids = chDialogs(n);
   const acts = ids.filter(id => D.dialogs[id].kind !== 'report');

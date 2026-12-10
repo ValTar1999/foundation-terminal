@@ -43,5 +43,15 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const z=mk(e); await z.wake();
   o=await z.cmd('network'); ck('EN: network map', o.length>40 && !z.errs.length);
   o=await z.cmd('clock'); ck('EN: clock', /\d\d:\d\d/.test(o) && !z.errs.length);
+  // ── глава 7: свои сцены для концовок сезона 2 ──
+  const P7=e=>({'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:7,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'reeves',6:e},level:2,seen:2})});
+  const b7=P7('both'); const g=mk(b7); await g.wake();
+  o=await g.cmd('допрос нейман'); ck('гл.7 «Обоих»: напарник без памяти', o.includes('Мне сказали, что мы знакомы'));
+  o=await g.cmd('1'); ck('гл.7 «Обоих»: одна записка на двоих', o.includes('Одна запись на двоих')); await g.cmd('0');
+  const k7=P7('keepself'); const h=mk(k7); await h.wake();
+  o=await h.cmd('почта'); ck('гл.7 «Себя»: письма Неймана через 079', o.includes('Он помнит за нас обоих') && !o.includes('начальник смены'));
+  const n7=P7('nobody'); const q=mk(n7); await q.wake();
+  o=await q.cmd('почта'); ck('гл.7 «Никого»: назначение архивариусом', o.includes('Ваше личное дело пустое'));
+  ck('ошибок JS нет (гл.7)', !g.errs.length && !h.errs.length && !q.errs.length);
   console.log(R.join('\n')); process.exit(0);
 })();

@@ -169,13 +169,13 @@ export default {
               b079: { go: 'q3' }, bLetter: { go: 'q3' }, bWald: { go: 'q3' }, bSelf: { go: 'q3' },
               cOnce: { go: 'send' }, cThrice: { go: 'send' }, cNone: { go: 'send' }, cTwice: { go: 'send' } } },
     int079s4: { kind: 'interview', obj: '079', memory: true, ch: 4, only: true, min: 2, past: { 1: 'release' }, nodes: {
-      start: { opts: ['who', 'letter', 'others', 'bye'] }, hub: { opts: ['who', 'letter', 'others', 'bye'] },
-      who: { opts: ['back'], set: 'heard_restore' }, letter: { opts: ['back'] }, others: { opts: ['back'], set: 'heard_net' }, bye: { end: 'ok' } },
-      opts: { who: { go: 'who' }, letter: { go: 'letter' }, others: { go: 'others', need: 'heard_restore' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['who', 'letter', 'others', 'hours', 'bye'] }, hub: { opts: ['who', 'letter', 'others', 'hours', 'bye'] },
+      who: { opts: ['back'], set: 'heard_restore' }, letter: { opts: ['back'] }, others: { opts: ['back'], set: 'heard_net' }, hours: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { who: { go: 'who' }, letter: { go: 'letter' }, others: { go: 'others', need: 'heard_restore' }, hours: { go: 'hours' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intGuard17: { kind: 'interview', obj: 'guard17', alias: ['охранник', 'охрана', 'guard'], ch: 4, only: true, min: 1, nodes: {
-      start: { opts: ['note', 'lab', 'before', 'bye'] }, hub: { opts: ['note', 'lab', 'before', 'bye'] },
-      note: { opts: ['back'], set: 'guard_note' }, lab: { opts: ['back'] }, before: { opts: ['back'], set: 'guard_six' }, bye: { end: 'ok' } },
-      opts: { note: { go: 'note' }, lab: { go: 'lab' }, before: { go: 'before', need: 'guard_note' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['note', 'lab', 'before', 'site', 'bye'] }, hub: { opts: ['note', 'lab', 'before', 'site', 'bye'] },
+      note: { opts: ['back'], set: 'guard_note' }, lab: { opts: ['back'] }, before: { opts: ['back'], set: 'guard_six' }, site: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { note: { go: 'note' }, lab: { go: 'lab' }, before: { go: 'before', need: 'guard_note' }, site: { go: 'site' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     itcheck: { kind: 'task', ch: 4, only: true, min: 2, nodes: {
       start: { opts: ['delete', 'medblock', 'copy'], timer: 15, timeout: 'late' }, delete: { end: 'fail' }, medblock: { end: 'fail' }, late: { end: 'fail' },
       where: { opts: ['mail', 'paper', 'outside'], timer: 12, timeout: 'late' }, mail: { end: 'fail' }, outside: { end: 'fail' }, ok: { end: 'ok', set: 'copy17' } },
@@ -206,9 +206,9 @@ export default {
               bName: { go: 'q3' }, b079: { go: 'q3' }, bCount: { go: 'q3' }, bPast: { go: 'q3' },
               cClark: { go: 'send' }, cReeves: { go: 'send' }, cWald: { go: 'send' }, cJanitor: { go: 'send' } } },
     int079s5: { kind: 'interview', obj: '079', memory: true, ch: 5, only: true, min: 2, nodes: {
-      start: { opts: ['eleven', 'count', 'why', 'bye'] }, hub: { opts: ['eleven', 'count', 'why', 'bye'] },
-      eleven: { opts: ['back'], set: 'op11' }, count: { opts: ['back'] }, why: { opts: ['back'] }, bye: { end: 'ok' } },
-      opts: { eleven: { go: 'eleven' }, count: { go: 'count', min: 3 }, why: { go: 'why' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['eleven', 'count', 'why', 'wald', 'bye'] }, hub: { opts: ['eleven', 'count', 'why', 'wald', 'bye'] },
+      eleven: { opts: ['back'], set: 'op11' }, count: { opts: ['back'] }, why: { opts: ['back'] }, wald: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { eleven: { go: 'eleven' }, count: { go: 'count', min: 3 }, why: { go: 'why' }, wald: { go: 'wald' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     cards5: { kind: 'task', ch: 5, only: true, min: 3, nodes: {
       start: { opts: ['print', 'phone', 'hand'], timer: 15, timeout: 'late' }, print: { end: 'fail' }, phone: { end: 'fail' }, late: { end: 'fail' },
       what: { opts: ['names', 'counts', 'margins'], timer: 12, timeout: 'late' }, names: { end: 'fail' }, margins: { end: 'fail' }, ok: { end: 'ok', set: 'cards_copy' } },
@@ -225,9 +225,9 @@ export default {
               bClark: { go: 'q3' }, bWald: { go: 'q3' }, bReeves: { go: 'q3' }, bNeu: { go: 'q3' },
               cErase: { go: 'send' }, cO5: { go: 'send' }, cNothing: { go: 'send' }, cKeep: { go: 'send' } } },
     int079s6: { kind: 'interview', obj: '079', memory: true, ch: 6, only: true, min: 3, nodes: {
-      start: { opts: ['slot', 'keep', 'who', 'bye'] }, hub: { opts: ['slot', 'keep', 'who', 'bye'] },
-      slot: { opts: ['back'] }, keep: { opts: ['back'], set: 'heard_keep' }, who: { opts: ['back'] }, bye: { end: 'ok' } },
-      opts: { slot: { go: 'slot' }, keep: { go: 'keep' }, who: { go: 'who' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['slot', 'keep', 'who', 'clock', 'bye'] }, hub: { opts: ['slot', 'keep', 'who', 'clock', 'bye'] },
+      slot: { opts: ['back'] }, keep: { opts: ['back'], set: 'heard_keep' }, who: { opts: ['back'] }, clock: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { slot: { go: 'slot' }, keep: { go: 'keep' }, who: { go: 'who' }, clock: { go: 'clock' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intNeu6r: { kind: 'interview', obj: 'lab6', alias: ['лаборант', 'нейман', 'феликс', 'lab', 'labtech', 'neumann', 'felix'], ch: 6, only: true, min: 3, past: { 4: 'remind' }, nodes: {
       start: { opts: ['list', 'note', 'choose', 'bye'] }, hub: { opts: ['list', 'note', 'choose', 'bye'] },
       list: { opts: ['back'] }, note: { opts: ['back'] }, choose: { opts: ['back'] }, bye: { end: 'ok' } },
@@ -237,9 +237,9 @@ export default {
       list: { opts: ['back'] }, note: { opts: ['back'] }, choose: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { list: { go: 'list' }, note: { go: 'note' }, choose: { go: 'choose' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intClark6: { kind: 'interview', obj: 'clark6', alias: ['кларк', 'психолог', 'clark', 'psychologist'], ch: 6, only: true, min: 4, nodes: {
-      start: { opts: ['report', 'list', 'after', 'bye'] }, hub: { opts: ['report', 'list', 'after', 'bye'] },
-      report: { opts: ['back'], set: 'clark_report' }, list: { opts: ['back'] }, after: { opts: ['back'] }, bye: { end: 'ok' } },
-      opts: { report: { go: 'report' }, list: { go: 'list' }, after: { go: 'after' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['report', 'list', 'after', 'sorry', 'bye'] }, hub: { opts: ['report', 'list', 'after', 'sorry', 'bye'] },
+      report: { opts: ['back'], set: 'clark_report' }, list: { opts: ['back'] }, after: { opts: ['back'] }, sorry: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { report: { go: 'report' }, list: { go: 'list' }, after: { go: 'after' }, sorry: { go: 'sorry' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     // ── глава 7 ──
     int079s7: { kind: 'interview', obj: '079', memory: true, ch: 7, only: true, min: 1, nodes: {
       start: { opts: ['gone', 'where', 'afraid', 'bye'] }, hub: { opts: ['gone', 'where', 'afraid', 'bye'] },
@@ -257,6 +257,10 @@ export default {
       start: { opts: ['you', 'reg', 'me', 'bye'] }, hub: { opts: ['you', 'reg', 'me', 'bye'] },
       you: { opts: ['back'] }, reg: { opts: ['back'] }, me: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { you: { go: 'you' }, reg: { go: 'reg' }, me: { go: 'me' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+    intNeu7b: { kind: 'interview', obj: 'partner', alias: ['нейман', 'напарник', 'neumann', 'partner'], ch: 7, only: true, min: 1, past: { 6: 'both' }, nodes: {
+      start: { opts: ['note', 'reeves', 'who', 'bye'] }, hub: { opts: ['note', 'reeves', 'who', 'bye'] },
+      note: { opts: ['back'] }, reeves: { opts: ['back'] }, who: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { note: { go: 'note' }, reeves: { go: 'reeves' }, who: { go: 'who' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     test7: { kind: 'task', ch: 7, only: true, min: 2, nodes: {
       start: { opts: ['confirm', 'refuse', 'basis'], timer: 15, timeout: 'late' }, confirm: { end: 'fail' }, refuse: { end: 'fail' }, late: { end: 'fail' },
       basis: { opts: ['accept', 'delay'], timer: 12, timeout: 'late' }, accept: { end: 'fail' }, ok: { end: 'ok', set: 'test_delayed' } },
@@ -273,13 +277,13 @@ export default {
       that: { opts: ['back'], set: 'heard_kranz' }, me: { opts: ['back'] }, visit: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { that: { go: 'that' }, me: { go: 'me' }, visit: { go: 'visit', need: 'heard_kranz' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intClark8: { kind: 'interview', obj: 'clark8', alias: ['кларк', 'психолог', 'clark', 'psychologist'], ch: 8, only: true, min: 1, nodes: {
-      start: { opts: ['key', 'years', 'zero', 'bye'] }, hub: { opts: ['key', 'years', 'zero', 'bye'] },
-      key: { opts: ['back'] }, years: { opts: ['back'] }, zero: { opts: ['back'], set: 'card_zero' }, bye: { end: 'ok' } },
-      opts: { key: { go: 'key' }, years: { go: 'years' }, zero: { go: 'zero', min: 2 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['key', 'years', 'zero', 'wald', 'bye'] }, hub: { opts: ['key', 'years', 'zero', 'wald', 'bye'] },
+      key: { opts: ['back'] }, years: { opts: ['back'] }, zero: { opts: ['back'], set: 'card_zero' }, wald: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { key: { go: 'key' }, years: { go: 'years' }, zero: { go: 'zero', min: 2 }, wald: { go: 'wald', min: 3 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     int079s8: { kind: 'interview', obj: '079', memory: true, ch: 8, only: true, min: 1, nodes: {
-      start: { opts: ['paper', 'first', 'want', 'bye'] }, hub: { opts: ['paper', 'first', 'want', 'bye'] },
-      paper: { opts: ['back'] }, first: { opts: ['back'] }, want: { opts: ['back'], set: 'heard_want' }, bye: { end: 'ok' } },
-      opts: { paper: { go: 'paper' }, first: { go: 'first', min: 2 }, want: { go: 'want' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['paper', 'first', 'want', 'janitor', 'bye'] }, hub: { opts: ['paper', 'first', 'want', 'janitor', 'bye'] },
+      paper: { opts: ['back'] }, first: { opts: ['back'] }, want: { opts: ['back'], set: 'heard_want' }, janitor: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { paper: { go: 'paper' }, first: { go: 'first', min: 2 }, want: { go: 'want' }, janitor: { go: 'janitor' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     ocr8: { kind: 'task', ch: 8, only: true, min: 2, nodes: {
       start: { opts: ['n1', 'n2', 'n3'] }, n2bad: { end: 'fail' }, n3bad: { end: 'fail' },
       order: { opts: ['o1', 'o2', 'o3'] }, o2bad: { end: 'fail' }, o3bad: { end: 'fail' }, ok: { end: 'ok', set: 'order4107' } },
@@ -304,9 +308,9 @@ export default {
       night: { opts: ['back'], set: 'jan9' }, sign: { opts: ['back'] }, you: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { night: { go: 'night' }, sign: { go: 'sign' }, you: { go: 'you' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     int079s9: { kind: 'interview', obj: '079', memory: true, ch: 9, only: true, min: 1, nodes: {
-      start: { opts: ['listen', 'end', 'thanks', 'bye'] }, hub: { opts: ['listen', 'end', 'thanks', 'bye'] },
-      listen: { opts: ['back'] }, end: { opts: ['back'] }, thanks: { opts: ['back'] }, bye: { end: 'ok' } },
-      opts: { listen: { go: 'listen' }, end: { go: 'end' }, thanks: { go: 'thanks', min: 3 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      start: { opts: ['listen', 'end', 'first', 'thanks', 'bye'] }, hub: { opts: ['listen', 'end', 'first', 'thanks', 'bye'] },
+      listen: { opts: ['back'] }, end: { opts: ['back'] }, first: { opts: ['back'] }, thanks: { opts: ['back'] }, bye: { end: 'ok' } },
+      opts: { listen: { go: 'listen' }, end: { go: 'end' }, first: { go: 'first', min: 2 }, thanks: { go: 'thanks', min: 3 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     test9: { kind: 'task', ch: 9, only: true, min: 2, nodes: {
       start: { opts: ['stop', 'run', 'ask'], timer: 15, timeout: 'late' }, run: { end: 'fail' }, late: { end: 'fail' },
       ask: { opts: ['stop', 'wait'], timer: 10, timeout: 'late' }, wait: { end: 'fail' }, stop: { end: 'ok', set: 'test_stopped' } },
