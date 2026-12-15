@@ -171,7 +171,7 @@ export default {
     int079s4: { kind: 'interview', obj: '079', memory: true, ch: 4, only: true, min: 2, past: { 1: 'release' }, nodes: {
       start: { opts: ['who', 'letter', 'others', 'hours', 'bye'] }, hub: { opts: ['who', 'letter', 'others', 'hours', 'bye'] },
       who: { opts: ['back'], set: 'heard_restore' }, letter: { opts: ['back'] }, others: { opts: ['back'], set: 'heard_net' }, hours: { opts: ['back'] }, bye: { end: 'ok' } },
-      opts: { who: { go: 'who' }, letter: { go: 'letter' }, others: { go: 'others', need: 'heard_restore' }, hours: { go: 'hours' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      opts: { who: { go: 'who' }, letter: { go: 'letter', need: 'my_letter17' }, others: { go: 'others', need: 'heard_restore' }, hours: { go: 'hours' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intGuard17: { kind: 'interview', obj: 'guard17', alias: ['охранник', 'охрана', 'guard'], ch: 4, only: true, min: 1, nodes: {
       start: { opts: ['note', 'lab', 'before', 'site', 'bye'] }, hub: { opts: ['note', 'lab', 'before', 'site', 'bye'] },
       note: { opts: ['back'], set: 'guard_note' }, lab: { opts: ['back'] }, before: { opts: ['back'], set: 'guard_six' }, site: { opts: ['back'] }, bye: { end: 'ok' } },

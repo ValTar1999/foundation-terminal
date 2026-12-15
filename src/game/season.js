@@ -23,6 +23,17 @@ export function network() {
   line(T.legend, 'dim');
 }
 
+// после каждой команды: узел, который только что стал виден, объявляется на экране (каждый один раз)
+export function netTick() {
+  if (!D.net || S.ch < D.net.from) return;
+  D.net.nodes.filter(nodeSeen).forEach(n => {
+    const f = 'net_' + n.id; if (flag(f)) return;
+    setFlag(f);
+    if (S.ch > n.ch && !n.flag) return; // узлы прошлых глав — без объявления
+    line('<span class="al">' + M('netNew') + '</span> ' + fmt(L().net.nodes[n.id]) + ' <span class="dim">· ' + M('netHow') + '</span>');
+  });
+}
+
 // ── память 079 ──
 // 079 помнит игрока D.mem079.limit команд после последнего разговора; первый разговор в сезоне — всегда «КТО ТЫ?»
 export const memLost = () => S.mem079 == null || S.cmds - S.mem079 > D.mem079.limit;

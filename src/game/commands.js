@@ -14,9 +14,9 @@ import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
 import { search } from './search.js';
 import { compare } from './compare.js';
-import { network, clock, scans, tickClock, clockMin } from './season.js';
+import { network, clock, scans, tickClock, clockMin, netTick } from './season.js';
 
-const who = () => line(M('who', { name: esc(S.name), level: esc(S.level) }));
+const who = () => line(M(S.ending === 'stay' ? 'whoCurator' : 'who', { name: esc(S.name), level: esc(S.level) })); // после «Остаться» герой ведёт «Лету»
 
 // журнал — по времени ночи: записи с 18:00 до полуночи идут раньше утренних; без отметки — на своём месте
 const stamp = h => { const m = /\[(\d\d):(\d\d)\]/.exec(h); if (!m) return null; const t = +m[1] * 60 + +m[2]; return t < 720 ? t + 1440 : t; };
@@ -64,7 +64,7 @@ export function exec(c) {
   if (S.step !== 'in' || !S.name) return exec0(c);
   S.cmds = (S.cmds || 0) + 1;
   const r = exec0(c);
-  if (r !== 'drop') { save(); if (!S.dlg) { tickClock(); setGoal(); } }
+  if (r !== 'drop') { save(); if (!S.dlg) { tickClock(); netTick(); setGoal(); } }
   return r;
 }
 

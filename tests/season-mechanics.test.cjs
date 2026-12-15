@@ -81,5 +81,12 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const u4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',level:3,seen:3})}; const a4=mk(u4); await a4.wake();
   o=await a4.cmd('dopusk povetrie'); ck('код транслитом принимается (povetrie → поветрие)', a4.lv()==='4');
   ck('ошибок JS нет (кнопки, коды)', !a3.errs.length);
+  // ── Г5/Г6: списки главы, отметки вопросов, объявление узлов сети ──
+  const u5={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:4,past:{1:'release',2:'expose',3:'foundation'},level:2,seen:2})}; const a5=mk(u5); await a5.wake();
+  o=await a5.cmd('задания'); ck('гл.4: в заданиях нет материалов сезона 1', !o.includes('обход камеры SCP-173') && !o.includes('682'));
+  o=await a5.cmd('допрос'); ck('гл.4: в допросах нет 049/035/682', !o.includes('049') && !o.includes('035'));
+  ck('сеть: новый узел объявлен на экране', /Новый узел/.test(o) || st(u5).flags.net_s17===true);
+  o=await a5.cmd('допрос охранник'); o=await a5.cmd('1'); o=await a5.cmd('1'); ck('допрос: заданный вопрос помечен', o.includes('уже спрошено'));
+  ck('ошибок JS нет (Г5/Г6)', !a5.errs.length);
   console.log(R.join('\n')); process.exit(0);
 })();

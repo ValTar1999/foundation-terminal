@@ -54,6 +54,12 @@ for (const L of [['ru', ru], ['en', en]]) {
   }
   ck(`${L[0]}: у всех узлов и ответов допросов есть текст${miss.length ? ' — нет: ' + miss.slice(0, 8).join(', ') : ''}`, !miss.length);
 }
+// финалы главы 9 помнят выборы глав 7–8 и остановленное испытание
+for (const L of [['ru', ru], ['en', en]]) for (const [e, v] of Object.entries(L[1].ch[9].endings)) {
+  const ls = v.lines.filter(x => typeof x === 'object');
+  const has = (k, val) => ls.some(x => x.past && x.past[k] === val);
+  ck(`${L[0]} гл.9 «${e}»: строки на выборы глав 7, 8 и на остановленное испытание`, has(7, 'tell') && has(7, 'hide') && has(8, 'takebook') && has(8, 'givebook') && ls.some(x => x.flag === 'test_stopped'));
+}
 for (let n = 2; n <= 9; n++) {
   const ids = chDialogs(n);
   const acts = ids.filter(id => D.dialogs[id].kind !== 'report');

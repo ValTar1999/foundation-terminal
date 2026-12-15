@@ -18,7 +18,8 @@ const dopt = (id, o) => D.dialogs[id].opts[o] || (D.dialogs[id].memory && D.mem0
 const tnode = (id, name) => L().dialogs[id].nodes[name] || (D.dialogs[id].memory && L().mem079.nodes[name]) || [];
 export const topt = (id, o) => L().dialogs[id].opts[o] || (D.dialogs[id].memory && L().mem079.opts[o]);
 
-const dlgVisible = id => { const d = D.dialogs[id]; return (d.only ? S.ch === (d.ch || 1) : S.ch >= (d.ch || 1)) && pastOk(d); };
+// разговоры и задания сезона 1 (главы 1–3) в сезонах 2–3 не показываются: в списке главы — только её материалы
+const dlgVisible = id => { const d = D.dialogs[id], c = d.ch || 1; return (d.only ? S.ch === c : S.ch >= c && !(c <= 3 && S.ch >= 4)) && pastOk(d); };
 export const dlgOk = id => S.level >= (D.dialogs[id].min || 1) && (!D.dialogs[id].need || flag(D.dialogs[id].need)) && !(D.dialogs[id].noAfterEnd && S.ending);
 export const dlgList = kind => Object.keys(D.dialogs).filter(id => D.dialogs[id].kind === kind && L().dialogs[id] && dlgVisible(id));
 
@@ -83,7 +84,9 @@ export const optsOf = () => {
 function showOpts() {
   const g = S.dlg; if (!g) return;
   const n = dnode(g.id, g.node);
-  optsOf().forEach((o, i) => line('  <span class="cmd opt" data-c="' + (i + 1) + '">' + (i + 1) + '. ' + topt(g.id, o) + '</span>'));
+  // в допросе уже заданный вопрос помечен — видно, что осталось спросить
+  const asked = o => D.dialogs[g.id].kind === 'interview' && flag('q_' + g.id + '_' + o);
+  optsOf().forEach((o, i) => line('  <span class="cmd opt" data-c="' + (i + 1) + '">' + (i + 1) + '. ' + topt(g.id, o) + '</span>' + (asked(o) ? ' <span class="dim">' + M('asked') + '</span>' : '')));
   line('  <span class="cmd opt" data-c="0">0. ' + M('dlgLeave') + '</span>', 'dim');
   renderChips(); setGoal();
   if (n.timer) {
@@ -115,6 +118,7 @@ export function answer(c) {
   const o = dopt(g.id, list[k - 1]);
   clearTimeout(g.timer); g.seq++;
   (g.picked = g.picked || {})[g.node] = list[k - 1]; // для доклада: выбранный вариант на каждый вопрос
+  if (D.dialogs[g.id].kind === 'interview' && !/^(back|bye)$/.test(list[k - 1])) setFlag('q_' + g.id + '_' + list[k - 1]);
   if (o.set) setFlag(o.set);
   if (o.remember) remember();
   goNode(o.go);
