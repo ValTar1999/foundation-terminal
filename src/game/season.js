@@ -44,20 +44,26 @@ const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + Strin
 // Время идёт от команд, но держится в «окне» текущего этапа главы, чтобы совпадать с текстом сцен:
 // окно задаётся допуском (levels), а после ключевых событий — флагом (flags, последний сработавший важнее)
 // и выбором финала (choice). Внутри окна каждая команда двигает часы на step минут.
-// текущее окно и его имя (чтобы заметить смену этапа)
+// текущий этап и время его начала (чтобы заметить смену этапа)
 function clockWin(c) {
-  let win = (c.levels && c.levels[S.level]) || [c.from, c.stop], key = 'l' + S.level;
+  let win = (c.levels && c.levels[S.level]) || [c.from], key = 'l' + S.level;
   Object.keys(c.flags || {}).forEach(f => { if (flag(f)) { win = c.flags[f]; key = f; } });
   if (S.choice && c.choice) { win = c.choice; key = 'choice'; }
   return { win, key };
 }
-// Внутри окна время идёт от начала окна: step минут за каждую команду с момента, когда этап начался
+// Время ночи идёт двумя путями, и часы показывают более позднее:
+// · вся глава — step минут за каждую команду с её начала (кто тянет, тот опаздывает);
+// · этап — с времени его начала (сюжет не отстаёт от сцен), своим шагом stageStep, если задан.
+// В c.over (03:41) — вынужденный финал главы (commands.js).
 export function clockMin() {
   const c = DC().clock; if (!c) return null;
   const { win, key } = clockWin(c);
   const since = S.clockWin === key ? Math.max(0, S.cmds - (S.clockCmd0 || 0)) : 0;
-  return Math.min(c.stop, win[1], win[0] + c.step * since);
+  const stage = win[0] + ((c.stageStep || {})[key] || c.step) * since;
+  const whole = c.from + c.step * Math.max(0, S.cmds - (S.chCmd0 || 0));
+  return Math.min(c.over, Math.max(stage, whole));
 }
+export const clockOver = () => { const c = DC().clock; return !!c && !S.ending && clockMin() >= c.over; };
 export const clockText = () => { const m = clockMin(); return m == null ? '' : hhmm(m); };
 
 // после каждой команды: если часы прошли отметку — событие (каждое один раз)
@@ -77,7 +83,6 @@ export function tickClock() {
       lines(T.beats[at].slice(1).map(l => fmt(l)));
     }
   });
-  if (now >= c.stop && !flag('clock_' + S.ch + '_stop')) { setFlag('clock_' + S.ch + '_stop'); line(fmt(T.stopped), 'al'); }
 }
 
 export function clock() {

@@ -8,13 +8,13 @@ import { sfx } from '../audio/sound.js';
 import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
 import { hud, setLang, setGoal } from '../ui/hud.js';
 import { help, list, openFile, decrypt, credits } from './files.js';
-import { raise, decide, nextChapter, hint, tier, voice } from './story.js';
+import { raise, decide, nextChapter, hint, tier, voice, forceEnding } from './story.js';
 import { startDialog, answer, endDialog, dlgList } from './dialogs.js';
 import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
 import { search } from './search.js';
 import { compare } from './compare.js';
-import { network, clock, scans, tickClock, clockMin, netTick } from './season.js';
+import { network, clock, scans, tickClock, clockMin, netTick, clockOver } from './season.js';
 
 const who = () => line(M(S.ending === 'stay' ? 'whoCurator' : 'who', { name: esc(S.name), level: esc(S.level) })); // после «Остаться» герой ведёт «Лету»
 
@@ -64,7 +64,7 @@ export function exec(c) {
   if (S.step !== 'in' || !S.name) return exec0(c);
   S.cmds = (S.cmds || 0) + 1;
   const r = exec0(c);
-  if (r !== 'drop') { save(); if (!S.dlg) { tickClock(); netTick(); setGoal(); } }
+  if (r !== 'drop') { save(); if (!S.dlg) { tickClock(); netTick(); if (clockOver()) forceEnding(); setGoal(); } }
   return r;
 }
 

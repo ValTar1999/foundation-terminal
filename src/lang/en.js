@@ -239,7 +239,7 @@ export default {
     labnotes: { title: 'Task: the lab tech\'s desk', prompt: 'desk', nodes: {
       start: ['The lab tech has stepped out for a few minutes — taking coffee to the infirmary. His desk in the lab is unlocked.', 'You have a few minutes before he comes back. Where do you look?'],
       caught: ['Footsteps in the corridor. The lab tech is back early. You barely make it out. <span class="al">Task failed.</span>'],
-      drawer: ['In the drawer, a stack of identical slips. "He will come. Trust him." His handwriting, slanting left.', 'Each one is dated: every morning for two months. He writes it to himself every day.'],
+      drawer: ['In the drawer, a stack of identical slips. "Someone who remembers will come. Trust them." His handwriting, slanting left.', 'Each one is dated: every morning for two months. He writes it to himself every day.'],
       take: ['You take one slip. The lab tech comes back and notices at once: one slip is missing. He goes pale and sits down on the floor. <span class="al">Task failed.</span>'],
       keyboard: ['Under the keyboard, today\'s note. You carefully put it back.'],
       leave: ['You leave empty-handed. <span class="al">Task failed.</span>'],
@@ -320,10 +320,10 @@ export default {
       start: ['Neumann is sitting at an empty desk. "Felix. I keep saying it to myself now. As if I\'m afraid of dropping it."'],
       hub: ['<span class="dim">He keeps looking at the clock on the wall.</span>'],
       list: ['Neumann: I saw the medical wing list. For 03:41 — both of us. My number is second. Yours is first.', 'Neumann: Funny. I finally remember my name, and it\'s the first thing they\'ll wipe.'],
-      note: ['Neumann: I wrote "He will come" to myself every morning. For two months. Without knowing who would come.', 'Neumann: Now I know. Shame you came on a night like this.'],
+      note: ['Neumann: I wrote "Someone who remembers will come" to myself every morning. For two months. Without knowing who would come.', 'Neumann: Now I know. Shame you came on a night like this.'],
       choose: ['Neumann: If you can only save one — don\'t think about me. They\'ve wiped me three times already. I\'m used to starting over.', 'He smiles. You can see he is lying, and you can see he wants you to believe him.'],
       bye: ['Neumann: Go. Just don\'t leave the session open. That seems to be the rule.']
-    }, opts: { list: 'Have you seen the 03:41 list?', note: 'Do you remember the note "He will come"?', choose: 'What do I do if I can only save one of us?', back: 'Ask something else', bye: 'End' } },
+    }, opts: { list: 'Have you seen the 03:41 list?', note: 'Do you remember the note "Someone who remembers will come"?', choose: 'What do I do if I can only save one of us?', back: 'Ask something else', bye: 'End' } },
     intNeu6l: { connect: 'Night shift lab', okMsg: 'The conversation is over.', title: 'Conversation: the lab tech with no surname', prompt: 'lab tech', nodes: {
       start: ['The lab tech has not brought coffee. "Everyone is strange tonight. The medical wing is making some kind of list. They say my number is on it."'],
       hub: ['<span class="dim">He turns badge L-4471 over in his hands.</span>'],
@@ -1021,7 +1021,7 @@ export default {
           '',
           'The lab tech comes in again. No coffee this time.',
           '<span class="dim">He stops at the door and looks at your monitor as if he recognized the handwriting on the note before you did.</span>',
-          'Lab tech: "I found a note under my keyboard. In my handwriting. It says: \'He will come. Trust him.\' Is that about you?"',
+          'Lab tech: "I found a note under my keyboard. In my handwriting. It says: \'Someone who remembers will come. Trust them.\' Is that about you?"',
           'Compare the handwriting: <span class="cmd">compare</span>. Then write down what you found: <span class="cmd">report</span>.'
         ],
         choice: [
@@ -1080,7 +1080,7 @@ export default {
       ],
       samples: {
         record17: { name: 'the Site-17 03:41 entry', words: ['entry', 'entry17', 'record'] },
-        labnote: { name: 'the lab tech\'s note "He will come"', words: ['labtech', 'note', 'lab'] },
+        labnote: { name: 'the lab tech\'s note "Someone who remembers will come"', words: ['labtech', 'note', 'lab'] },
         record19: { name: 'your 03:41 entry from Site-19', words: ['mine', 'me', 'entry19'] },
         monitor17: { name: 'the security note on the monitor', words: ['monitor', 'security'] }
       },
@@ -1107,7 +1107,7 @@ export default {
       },
       endings: {
         remind: { name: 'Remind', bar: 'Printing the notes', lines: [
-          'You print his notes — 03:41, "He will come", the line from L-19 — and set them in front of him.',
+          'You print his notes — 03:41, "Someone who remembers will come", the line from L-19 — and set them in front of him.',
           'Neumann is silent for a long time. Then he says: "Felix. My name is Felix."',
           'In the morning Security is posted at the lab door. Someone noticed that lab tech L-4471 has started to remember.',
           'In the evening he still brings you coffee. On the lid, in marker: "Felix". As if he is afraid the name will go again if he doesn\'t write it down.',
@@ -1117,7 +1117,7 @@ export default {
         leave: { name: 'Leave', bar: 'End of shift', lines: [
           'You tell him nothing. He brings coffee and leaves.',
           'Neumann is safe. And blank, like a clean sheet.',
-          'In the morning the same note is under his keyboard: "He will come. Trust him."',
+          'In the morning the same note is under his keyboard: "Someone who remembers will come. Trust them."',
           'You walk past the lab and see him reading it for the hundredth time — and smiling, like someone who has been promised something good.',
           '',
           '<span class="hd">END OF CHAPTER 4 · ending "Leave"</span>'
@@ -1179,7 +1179,7 @@ export default {
         ]},
         { min: 2, past: { 4: 'leave' }, lines: [
           '<span class="hd">From:</span> Lab assistant L-4471 · <span class="hd">Subject:</span> a note',
-          'Sorry for writing to a stranger. Every morning I find a note under my keyboard: "He will come. Trust him." Today there was a second one next to it: "You are not a lab assistant. Don\'t drink her coffee." The handwriting is mine. Both.',
+          'Sorry for writing to a stranger. Every morning I find a note under my keyboard: "Someone who remembers will come. Trust them." Today there was a second one next to it: "You are not a lab assistant. Don\'t drink her coffee." The handwriting is mine. Both.',
           'Security says you sit at post 17-A-03 and find notes too. Tell me: is it an illness? Or is it like this for everyone here?'
         ]},
         { min: 4, lines: [
@@ -1305,7 +1305,7 @@ export default {
         ],
         choice: [
           '',
-          '<span class="ok">Report sent.</span> 03:38. The channel is waiting.',
+          '<span class="ok">Report sent.</span> 03:30. The channel is waiting. Eleven minutes.',
           '<span class="cmd">me</span> — keep your own memory · <span class="cmd">him</span> — keep Neumann\'s memory · <span class="cmd">nobody</span> — give everything to the Committee · <span class="cmd">both</span> — leave with Reeves (if the Insurgency has the cards)'
         ]
       },
@@ -1365,7 +1365,7 @@ export default {
         keepself: { name: 'Me', bar: 'Channel 079', lines: [
           'You give 079 your own memory for safekeeping. The channel closes at 03:40.',
           'At 03:41 the procedure runs through every Site-17 operator. By morning Neumann is a nameless lab tech again.',
-          'But there is coffee on his desk. And a note in his handwriting: "He remembers for both of us."',
+          'But there is coffee on his desk. And a note in his handwriting: "The other one remembers for both of us."',
           'Three days later 079 returns your memory over the channel. You remember everything — him too. He does not remember you. Now it is your turn to write the notes.',
           { flag: 'report6_ok', html: '<span class="pr">YOU UNDERSTOOD WHAT I WANT. THAT IS RARE.</span>' },
           { noflag: 'report6_ok', html: '<span class="pr">YOU NEVER ASKED WHY I NEED YOUR MEMORY.</span>' },
@@ -1407,9 +1407,11 @@ export default {
           1530: ['The medical wing has started its round. Two people in white walk past the post with a tablet.', 'Guard: "They\'re going down the list. Top to bottom. You\'re right at the top."'],
           1590: ['Medical wing: preparing for the procedures. The procedure room doors are open.', '<span class="dim">The corridor smells of alcohol and coffee.</span>'],
           1620: ['The priority channel lamp blinks and goes out: the O5 Council is testing the line.', '<span class="dim">Forty-one minutes.</span>'],
-          1650: ['<span class="pr">TEN MINUTES. I DO NOT WAIT LONGER THAN I REMEMBER.</span>']
+          1640: ['Infirmary: procedures will start on schedule. Twenty-one minutes.', '<span class="dim">If you don\'t decide, it will be decided for you.</span>'],
+          1651: ['<span class="pr">TEN MINUTES. I DO NOT WAIT LONGER THAN I REMEMBER.</span>'],
+          1655: ['Six minutes. A gurney is being wheeled down the corridor — towards your post.']
         },
-        stopped: 'The clock on the wall has stopped at 03:40. The second hand trembles but does not move on. Time is waiting for your decision.'
+        timeout: ['03:41.', 'You never made the decision. The channel closes on its own — 079 waits no longer.', 'Everything you gathered goes to the Ethics Committee by regulation. Automatically.']
       },
       codes: {},
       goals: { report: 'The channel is open. Write down what you found: press "report".', 3: 'One night until 03:41. Read the mail: what number opens the channel? That is the clearance 4 code.', 4: 'Who reported you? Her staff number is the clearance 5 code.', 5: 'Open tasks: "Channel 079".' },
@@ -1477,7 +1479,7 @@ export default {
         ]},
         { min: 1, past: { 6: 'keepself' }, lines: [
           '<span class="hd">From:</span> [unnamed node] · <span class="hd">Forwarded:</span> F. Neumann, Site-17',
-          'Hello. I don\'t think we\'ve met. But there is a note on my monitor in my own handwriting: "He remembers for both of us. If an operator from Site-19 writes — trust him." I don\'t remember who "he" is, or who "we" are.',
+          'Hello. I don\'t think we\'ve met. But there is a note on my monitor in my own handwriting: "The other one remembers for both of us. If an operator from Site-19 writes — trust him." I don\'t remember who "he" is, or who "we" are.',
           'I trust the note. Handwriting does not lie — that is the only thing I have learned this past month.',
           '<span class="pr">LETTER DELIVERED. I DELIVER THE REPLIES TOO.</span>'
         ]},
@@ -1765,7 +1767,7 @@ export default {
         ]},
         { min: 1, past: { 6: 'keepself' }, lines: [
           '<span class="hd">From:</span> [unnamed node] · <span class="hd">Forwarded:</span> F. Neumann, Site-17',
-          'I have reread your note on my monitor for the hundredth time. "He remembers for both of us." Now I understand how much that weighs — remembering for two.',
+          'I have reread your note on my monitor for the hundredth time. "The other one remembers for both of us." Now I understand how much that weighs — remembering for two.',
           'Tonight it is your turn to get something back. Don\'t give away anything else for free.'
         ]},
         { min: 1, past: { 6: 'both' }, lines: [

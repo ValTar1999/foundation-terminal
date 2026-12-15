@@ -76,6 +76,14 @@ export function decide(kind) {
   line(endedMsg());
 }
 
+// время вышло (ночь главы 6): решение принимается само — финал, заданный в D.ch[n].clock.forced
+export function forceEnding() {
+  const kind = DC().clock.forced; if (!kind || S.ending) return;
+  if (S.dlg) return; // разговор доиграть нельзя — финал после него, на следующей команде
+  line(''); lines((CH().clock.timeout || []).map(l => fmt(l)), 'al');
+  S.choice = true; S.endArmed = kind; decide(kind);
+}
+
 export function endedMsg() {
   const name = CH().endings[S.ending] ? CH().endings[S.ending].name : '';
   return S.ch < lastCh() ? fmt(M('endedNext', { ch: S.ch, ending: name, next: S.ch + 1 })) : fmt(M('ended', { ch: S.ch, ending: name }));

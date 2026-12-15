@@ -60,6 +60,13 @@ for (const L of [['ru', ru], ['en', en]]) for (const [e, v] of Object.entries(L[
   const has = (k, val) => ls.some(x => x.past && x.past[k] === val);
   ck(`${L[0]} гл.9 «${e}»: строки на выборы глав 7, 8 и на остановленное испытание`, has(7, 'tell') && has(7, 'hide') && has(8, 'takebook') && has(8, 'givebook') && ls.some(x => x.flag === 'test_stopped'));
 }
+// игрок — сотрудник без указания рода (решение автора Р1): в обращениях к игроку нет мужских форм
+{
+  const bad = ['Вы выглядите уставшим', 'ТЫ ВЕРНУЛСЯ', 'ТЫ ПОНЯЛ', 'ТЫ ПРИШЁЛ', 'Ты держался', 'Новенький', 'ты пришёл в себя', 'Я сам\'', 'Он придёт', 'Поверь ему', 'Каким я был'];
+  const raw = require('fs').readFileSync(require('path').join(__dirname, '../src/lang/ru.js'), 'utf8');
+  const found = bad.filter(b => raw.includes(b.replace(/\\'/g, "'")));
+  ck('ru: обращения к игроку без рода' + (found.length ? ' — найдено: ' + found.join(', ') : ''), !found.length);
+}
 for (let n = 2; n <= 9; n++) {
   const ids = chDialogs(n);
   const acts = ids.filter(id => D.dialogs[id].kind !== 'report');
