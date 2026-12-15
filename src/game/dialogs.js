@@ -55,6 +55,7 @@ export function startDialog(kind, arg) {
   if (!id) { line(M('dlgNone'), 'dim'); return; }
   if (D.dialogs[id].noAfterEnd && S.ending) { line(M('dlgGone'), 'dim'); return; }
   if (!dlgOk(id)) { sfx.denied(); line(M('dlgLocked', { n: D.dialogs[id].min || 1 }), 'al'); return; }
+  if ((S.retry || {})[id] > S.cmds) { sfx.denied(); line(M('taskWait', { n: S.retry[id] - S.cmds }), 'al'); return; }
   S.dlg = { id, node: null, seq: 0, timer: null }; hud();
   if (D.dialogs[id].kind === 'interview') bar(L().dialogs[id].connect || M('intConnect'), 1100);
   rule();
@@ -166,8 +167,13 @@ export function endDialog(kind) {
     const failWord = M('taskFail').replace(/<[^>]+>/g, '').split('.')[0]; // «Задание провалено»
     const said = d.kind === 'task' && tnode(g.id, g.node).some(l => String(l).includes(failWord));
     const n = dlgList(d.kind).indexOf(g.id) + 1;
-    sfx.denied(); line(M(d.kind === 'task' ? (said ? 'taskRetry' : 'taskFail') : 'intFail', { n }), said ? 'dim' : 'al');
-    rt.chips = [[M('retry'), cmdName(d.kind === 'task' ? 'task' : 'interview') + ' ' + n]]; // кнопка «повторить»
+    if (d.retryLock) { // повторить можно не сразу: перебор ответа не бесплатен
+      S.retry = Object.assign({}, S.retry, { [g.id]: S.cmds + d.retryLock }); save();
+      sfx.denied(); line(M('taskCooldown', { n: d.retryLock }), 'al');
+    } else {
+      sfx.denied(); line(M(d.kind === 'task' ? (said ? 'taskRetry' : 'taskFail') : 'intFail', { n }), said ? 'dim' : 'al');
+      rt.chips = [[M('retry'), cmdName(d.kind === 'task' ? 'task' : 'interview') + ' ' + n]]; // кнопка «повторить»
+    }
   } else line(M('dlgQuit'), 'dim');
   hud(); rule();
 }

@@ -32,6 +32,8 @@ export function raise(code) {
     }
     return;
   }
+  const need = (DC().codeNeed || {})[want]; // код, который сначала нужно подтвердить заданием
+  if (need && !flag(need)) { line(M('codeNeedTask'), 'dim'); return; }
   S.tries = 0; S.lockTo = 0; S.locks = 0;
   S.level = want; if (want === DC().maxLevel && !DC().choiceByTask) S.choice = true;
   save(); // состояние меняется сразу и не зависит от вывода на экран

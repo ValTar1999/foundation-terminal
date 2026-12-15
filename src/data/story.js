@@ -284,7 +284,7 @@ export default {
       start: { opts: ['paper', 'first', 'want', 'janitor', 'bye'] }, hub: { opts: ['paper', 'first', 'want', 'janitor', 'bye'] },
       paper: { opts: ['back'] }, first: { opts: ['back'] }, want: { opts: ['back'], set: 'heard_want' }, janitor: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { paper: { go: 'paper' }, first: { go: 'first', min: 2 }, want: { go: 'want' }, janitor: { go: 'janitor' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
-    ocr8: { kind: 'task', ch: 8, only: true, min: 2, nodes: {
+    ocr8: { kind: 'task', ch: 8, only: true, min: 2, retryLock: 12, nodes: {
       start: { opts: ['n1', 'n2', 'n3'] }, n2bad: { end: 'fail' }, n3bad: { end: 'fail' },
       // номер приказа набирают сами: вариантов на выбор нет, две попытки
       order: { input: { re: '^(п|p)?-?4107$', ok: 'ok', bad: 'obad', tries: 2 } }, obad: { end: 'fail' }, ok: { end: 'ok', set: 'order4107' } },
@@ -355,7 +355,7 @@ export default {
     // ── сезон 3: снова Зона-19, терминал 19-Б-07 ──
     7: { start: 1, maxLevel: 3, choiceByTask: true, choices: ['tell', 'hide'],
          codes: { 2: /^7-?341$/, 3: /^(т|t)-?0341$/ } },
-    8: { start: 1, maxLevel: 3, choiceByTask: true, choices: ['takebook', 'givebook'], codes: { 3: /^(п|p)?-?4107$/ },
+    8: { start: 1, maxLevel: 3, choiceByTask: true, choices: ['takebook', 'givebook'], codeNeed: { 3: 'order4107' }, codes: { 3: /^(п|p)?-?4107$/ },
          samples: { scan: ['lower', 'delete', 'reminder', 'time', 'handK'], o5rec: ['lower', 'delete', 'reminder', 'time', 'handK'], record19: ['lower', 'delete', 'reminder', 'time', 'handL'] } },
     9: { start: 1, maxLevel: 3, choiceByTask: true, choices: ['show', 'stay', 'transfer', 'forget'], choiceNeed: { show: 'report9_ok' },
          codes: {} }

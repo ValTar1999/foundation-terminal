@@ -104,11 +104,17 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   for(let i=0;i<9;i++) await a6.cmd('время');
   o=await a6.cmd('допуск 2207'); ck('гл.3: после паузы верный код принят', a6.lv()==='4');
   const u7={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:8,past:{1:'release',2:'expose',3:'foundation',4:'remind',5:'committee',6:'keepself',7:'tell'},level:2,seen:2})}; const a7=mk(u7); await a7.wake();
+  o=await a7.cmd('допуск 4107'); ck('гл.8: код не принимается, пока скан не восстановлен', o.includes('Номер не подтверждён') && st(u7).level===2);
   o=await a7.cmd('задания'); const n8=taskNo(o,'Задание: восстановить скан'); await a7.cmd('задание '+n8);
   o=await a7.cmd('1'); ck('гл.8: номер приказа набирают, вариантов нет', o.includes('Наберите ответ') && !o.includes('П-4107'));
   o=await a7.cmd('журнал'); ck('гл.8: команда во время ввода не тратит попытку', o.includes('Идёт задание') && !o.includes('Осталось попыток'));
   o=await a7.cmd('п-4l07'); ck('гл.8: неверный номер — осталась попытка', o.includes('Осталось попыток: 1'));
   o=await a7.cmd('п-4107'); ck('гл.8: верный номер — скан восстановлен', st(u7).flags.order4107===true);
+  o=await a7.cmd('допуск 4107'); ck('гл.8: после задания код принят', st(u7).level===3);
+  const u9={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:8,past:{1:'release',2:'expose',3:'foundation',4:'remind',5:'committee',6:'keepself',7:'tell'},level:2,seen:2})}; const a9=mk(u9); await a9.wake();
+  o=await a9.cmd('задания'); const m8=taskNo(o,'Задание: восстановить скан'); await a9.cmd('задание '+m8); await a9.cmd('1'); await a9.cmd('1111');
+  o=await a9.cmd('2222'); ck('гл.8: провал — восстановление заблокировано', o.includes('заблокирована на 12'));
+  o=await a9.cmd('задание '+m8); ck('гл.8: сразу повторить нельзя', o.includes('ещё заблокирована'));
   const u8={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:5,past:{1:'release',2:'expose',3:'foundation',4:'remind'},level:4,seen:4,flags:{done_wald:true}})}; const a8=mk(u8); await a8.wake();
   await a8.cmd('доклад'); await a8.cmd('4'); await a8.cmd('4'); o=await a8.cmd('4'); ck('гл.5: неверный доклад принят с замечаниями', o.includes('с замечаниями') && st(u8).choice===true && !st(u8).flags.report5_ok);
   ck('ошибок JS нет (Г2)', !a6.errs.length && !a7.errs.length && !a8.errs.length);
