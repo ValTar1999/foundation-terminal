@@ -63,7 +63,9 @@ export function parseSave(d) {
       mem079: Number.isInteger(d.mem079) && d.mem079 >= 0 ? d.mem079 : null,
       chCmd0: Number.isInteger(d.chCmd0) && d.chCmd0 >= 0 ? d.chCmd0 : 0,
       clockWin: typeof d.clockWin === 'string' ? d.clockWin.slice(0, 40) : null,
-      clockCmd0: Number.isInteger(d.clockCmd0) && d.clockCmd0 >= 0 ? d.clockCmd0 : 0
+      clockCmd0: Number.isInteger(d.clockCmd0) && d.clockCmd0 >= 0 ? d.clockCmd0 : 0,
+      tries: Number.isInteger(d.tries) && d.tries >= 0 && d.tries < 20 ? d.tries : 0,
+      lockTo: Number.isInteger(d.lockTo) && d.lockTo >= 0 ? d.lockTo : 0
     };
   } catch (e) { return null; }
 }

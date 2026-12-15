@@ -80,7 +80,7 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   o=await a3.cmd('задания'); ck('список заданий даёт кнопки пунктов', chips3().some(c=>/^1\. /.test(c)));
   o=await a3.cmd('1'); ck('«1» сразу после списка начинает первый пункт', !!st(u3).flags && a3.d.getElementById('prompt').textContent.startsWith('обход'));
   o=await a3.cmd('1'); ck('после провала — кнопка «повторить»', chips3().includes('повторить') && (o.match(/Задание провалено/g)||[]).length===1);
-  o=await a3.cmd('подсказка'); await a3.cmd('подсказка'); o=await a3.cmd('подсказка'); ck('подсказка с ответом даёт кнопку команды', chips3().some(c=>c.startsWith('допуск')));
+  o=await a3.cmd('подсказка'); await a3.cmd('подсказка'); o=await a3.cmd('подсказка'); ck('последняя подсказка не даёт готовый код (ни текстом, ни кнопкой)', !chips3().some(c=>/^допуск\s+\S/.test(c)) && !o.includes('допуск поветрие'));
   const u4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',level:3,seen:3})}; const a4=mk(u4); await a4.wake();
   o=await a4.cmd('dopusk povetrie'); ck('код транслитом принимается (povetrie → поветрие)', a4.lv()==='4');
   ck('ошибок JS нет (кнопки, коды)', !a3.errs.length);
@@ -91,5 +91,20 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   ck('сеть: новый узел объявлен на экране', /Новый узел/.test(o) || st(u5).flags.net_s17===true);
   o=await a5.cmd('допрос охранник'); o=await a5.cmd('1'); o=await a5.cmd('1'); ck('допрос: заданный вопрос помечен', o.includes('уже спрошено'));
   ck('ошибок JS нет (Г5/Г6)', !a5.errs.length);
+  // ── Г2: ограниченные попытки обвинения (гл.3), набор номера в задании (гл.8), доклад «с замечаниями» (гл.5) ──
+  const u6={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:3,past:{1:'release',2:'expose'},level:3,seen:3})}; const a6=mk(u6); await a6.wake();
+  o=await a6.cmd('допуск 1111'); ck('гл.3: неверное обвинение — осталось 2 попытки', o.includes('Осталось попыток: 2'));
+  await a6.cmd('допуск 2222'); o=await a6.cmd('допуск 3333'); ck('гл.3: третья ошибка закрывает ввод кода', o.includes('закрыла ввод кода') && st(u6).lockTo>st(u6).cmds);
+  o=await a6.cmd('допуск 2207'); ck('гл.3: пока ввод закрыт, верный код не принимается', o.includes('Ввод кода закрыт') && a6.lv()==='3');
+  for(let i=0;i<8;i++) await a6.cmd('время');
+  o=await a6.cmd('допуск 2207'); ck('гл.3: после паузы верный код принят', a6.lv()==='4');
+  const u7={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:8,past:{1:'release',2:'expose',3:'foundation',4:'remind',5:'committee',6:'keepself',7:'tell'},level:2,seen:2})}; const a7=mk(u7); await a7.wake();
+  o=await a7.cmd('задания'); const n8=taskNo(o,'Задание: восстановить скан'); await a7.cmd('задание '+n8);
+  o=await a7.cmd('1'); ck('гл.8: номер приказа набирают, вариантов нет', o.includes('Наберите ответ') && !o.includes('П-4107'));
+  o=await a7.cmd('п-4l07'); ck('гл.8: неверный номер — осталась попытка', o.includes('Осталось попыток: 1'));
+  o=await a7.cmd('п-4107'); ck('гл.8: верный номер — скан восстановлен', st(u7).flags.order4107===true);
+  const u8={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:5,past:{1:'release',2:'expose',3:'foundation',4:'remind'},level:4,seen:4,flags:{done_wald:true}})}; const a8=mk(u8); await a8.wake();
+  await a8.cmd('доклад'); await a8.cmd('4'); await a8.cmd('4'); o=await a8.cmd('4'); ck('гл.5: неверный доклад принят с замечаниями', o.includes('с замечаниями') && st(u8).choice===true && !st(u8).flags.report5_ok);
+  ck('ошибок JS нет (Г2)', !a6.errs.length && !a7.errs.length && !a8.errs.length);
   console.log(R.join('\n')); process.exit(0);
 })();

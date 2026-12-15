@@ -19,7 +19,9 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   let o=await t.cmd('глава 4'); ck('гл.4: вступление после «Фонда» и «Правды»', o.includes('ЧУЖОЙ ПОЧЕРК') && o.includes('Зону-19 закрыли на ремонт') && o.includes('найти д-ра Неймана') && t.lv()==='1');
   ck('гл.4: терминал Зоны-17 (цвет, табличка, записка, приглашение)', d.body.classList.contains('site17') && d.getElementById('t-model').textContent==='терминал 17-А-03' && d.getElementById('t-note').textContent.includes('Сеанс открытым') && d.getElementById('prompt').textContent.includes('@z17'));
   o=await t.cmd('журнал'); ck('гл.4: запись 03:41 чужой рукой, имя подставлено', o.includes('номер этого терминала') && o.includes('Новый оператор: Лев') && !o.includes('{name}'));
-  o=await t.cmd('допуск 1703'); ck('гл.4: код 1703 → пропуск Л-4471', t.lv()==='2' && o.includes('Л-4471'));
+  o=await t.cmd('допуск 1703'); ck('гл.4: код 1703 → пропуск со стёртыми цифрами', t.lv()==='2' && o.includes('Л-44██') && !o.includes('Л-4471'));
+  o=await t.cmd('журнал'); ck('гл.4: кадры не называют номер пропуска', o.includes('прежней учётной записи') && !o.includes('Л-4471'));
+  o=await t.cmd('поиск удалена'); ck('гл.4: архив Зоны-19 — удалённая учётная запись 4471', o.includes('учётная запись 4471'));
   o=await t.cmd('допуск 4471'); ck('гл.4: код 4471 → архив документов', t.lv()==='3' && o.includes('лета17'));
   o=await t.cmd('открыть лета17'); ck('гл.4: протокол называет куратора', o.includes('И. Вальд') && o.includes('Пилот: Зона-19'));
   o=await t.cmd('почта'); ck('гл.4: письмо 079 после «Свободы»', o.includes('КТО-ТО ВЫУЧИЛ ТВОЙ ПОЧЕРК'));
@@ -34,7 +36,8 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   // ── глава 5 ──
   o=await t.cmd('глава 5'); ck('гл.5: вступление после «Напомнить»', o.includes('ДИРЕКТОР ВАЛЬД') && o.includes('вспомнил своё имя') && t.lv()==='2');
   o=await t.cmd('допуск кларк'); ck('гл.5: код «кларк» → карты', t.lv()==='3' && o.includes('открыть карты'));
-  o=await t.cmd('открыть карты'); ck('гл.5: в картах 19 процедур', o.includes('Всего процедур в картах: 19'));
+  o=await t.cmd('открыть карты'); ck('гл.5: карты без готового итога', !o.includes('Всего процедур') && o.includes('держит отдельно'));
+  o=await t.cmd('поиск переведены'); ck('гл.5: переведённые операторы — в архиве', o.includes('23-А-05'));
   o=await t.cmd('журнал'); ck('гл.5: в отчёте O5 — 6', o.includes('Процедур за квартал: 6'));
   o=await t.cmd('ривзу'); ck('гл.5: выбор до доклада закрыт', o.includes('ешения сейчас не требуется'));
   await t.cmd('допрос ривз'); o=await t.cmd('3'); ck('гл.5: договор с Ривзом', o.includes('договорились с Ривзом')); await t.cmd('0');
@@ -48,7 +51,8 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   // ── глава 6 ──
   o=await t.cmd('глава 6'); ck('гл.6: приказ O5 о закрытии «Леты»', o.includes('ПЕРВАЯ НОЧЬ') && o.includes('Повстанцы получили список') && t.lv()==='3');
   o=await t.cmd('допуск 35'); ck('гл.6: код 35 → канал 079', t.lv()==='4' && o.includes('ТОЛЬКО ОДНОЙ'));
-  o=await t.cmd('поиск рапорт'); ck('гл.6: рапорт подписан А-1717', o.includes('А-1717'));
+  o=await t.cmd('поиск рапорт'); ck('гл.6: рапорт подписан номером куратора, сам номер скрыт', o.includes('куратора программы') && !o.includes('А-1717'));
+  o=await t.cmd('открыть лета17'); ck('гл.6: номер куратора — в протоколе «Лета»', o.includes('А-1717'));
   o=await t.cmd('допуск А-1717'); ck('гл.6: код А-1717 → задание', t.lv()==='5');
   o=await t.cmd('задания'); const n6=taskNo(o,'Задание: канал 079');
   await t.cmd('задание '+n6); await t.cmd('1'); o=await t.cmd('1'); ck('гл.6: канал открыт → доклад', o.includes('В нём одно место') && o.includes('доклад'));
@@ -71,7 +75,7 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   o=await t.cmd('скан 5'); ck('гл.8: скан дела с ошибкой распознавания П-4l07', o.includes('П-4l07') && st(s).flags.kranz_scan===true);
   o=await t.cmd('поиск 4l07'); ck('гл.8: поиск находит текст сканов', o.includes('Кранц'));
   o=await t.cmd('задания'); const n8=taskNo(o,'Задание: восстановить скан');
-  await t.cmd('задание '+n8); await t.cmd('1'); o=await t.cmd('2'); ck('гл.8: скан восстановлен — П-4107', o.includes('приказ № П-4107') && st(s).flags.order4107===true);
+  await t.cmd('задание '+n8); await t.cmd('1'); o=await t.cmd('п-4107'); ck('гл.8: скан восстановлен — П-4107 (номер набран вручную)', o.includes('приказ № П-4107') && st(s).flags.order4107===true);
   o=await t.cmd('допуск 4107'); ck('гл.8: код 4107 → допуск 3', t.lv()==='3' && o.includes('ушёл наверх'));
   o=await t.cmd('сверить скан o5'); ck('гл.8: бумажная запись = запись с узла O5', o.includes('Совпадает всё, включая почерк'));
   await t.cmd('допрос уборщик'); await t.cmd('1'); await t.cmd('1'); o=await t.cmd('3'); ck('гл.8: уборщик помнит Кранца', o.includes('Не узнал')); await t.cmd('0');
@@ -83,7 +87,7 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   await t.cmd('допрос o5'); o=await t.cmd('2'); ck('гл.9: O5 не помнит, 079 подсказывает', o.includes('ПОКАЖИ ЕМУ БУМАГУ')); await t.cmd('1');
   o=await t.cmd('4'); ck('гл.9: ветка «милосердие» открылась после «Леты»', o.includes('милосердие') && o.includes('ДЛЯ СЕБЯ')); await t.cmd('1'); await t.cmd('6');
   o=await t.cmd('допуск милосердие'); ck('гл.9: код «милосердие» → допуск 2', t.lv()==='2' && o.includes('допрос уборщик'));
-  await t.cmd('допрос уборщик'); o=await t.cmd('2'); ck('гл.9: уборщик — подпись должностью', o.includes('дежурный')); await t.cmd('1'); await t.cmd('4');
+  await t.cmd('допрос уборщик'); o=await t.cmd('2'); ck('гл.9: уборщик — подпись должностью, слово не названо', o.includes('должностью') && o.includes('запись 03:41')); await t.cmd('1'); await t.cmd('4');
   o=await t.cmd('задания'); const n9=taskNo(o,'Задание: ночное испытание 03:41');
   await t.cmd('задание '+n9); o=await t.cmd('1'); ck('гл.9: испытание 03:41 остановлено', st(s).flags.test_stopped===true);
   o=await t.cmd('допуск дежурный'); ck('гл.9: код «дежурный» → допуск 3', t.lv()==='3');

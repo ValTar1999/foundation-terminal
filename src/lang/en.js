@@ -115,6 +115,12 @@ export default {
     netNone: 'The network map is not available on this terminal.', clockNone: 'The shift clock shows ordinary time. Nothing is happening.',
     scanNone: 'There are no paper archive scans on this terminal.', scanHead: 'Paper archive scans, Sector D', scanHow: 'Open a scan: <span class="cmd">scan 1</span>. Text recognition has errors.',
     scanNo: 'There is no scan "{n}". List: <span class="cmd">scan</span>.', scanLoad: 'Loading scan',
+    codeTriesLeft: 'Clearance code 4 is an accusation. Security logs every mistake. Attempts left: {n}.',
+    codeLock: 'Third false accusation this shift. Security has locked code entry for {n} commands. Reread the statements.',
+    codeLocked: 'Code entry is locked by Security. Commands left: {n}.',
+    dlgType: 'Type your answer in the input line and press Enter (0 to abort).',
+    dlgTypeBad: 'That does not match. Attempts left: {n}.',
+    reportNoted: 'Report accepted with remarks. Which ones is not disclosed. The mistake stays on file.',
     reportBad: 'REPORT REJECTED. At least one answer does not match the shift records. Which one is not disclosed. Reread the documents and file the report again: <span class="cmd">report</span>.',
     reportDone: 'The report for this chapter has already been accepted.',
     reportNone: 'No report is required right now.',
@@ -193,7 +199,7 @@ export default {
   },
   dialogs: {
     intLab: { connect: 'Night-shift lab', okMsg: 'Conversation over.', title: 'Conversation: the lab tech with no surname', prompt: 'labtech', nodes: {
-      start: ['The lab tech sets coffee on the desk. His badge is temporary: "L-4471".', 'Lab tech: Have we met? Sorry. I keep feeling like we have.'],
+      start: ['The lab tech sets coffee on the desk. His badge is temporary, the last digits rubbed off: "L-44··".', 'Lab tech: Have we met? Sorry. I keep feeling like we have.'],
       hub: ['<span class="dim">He turns an empty cup in his hands.</span>'],
       know: ['Lab tech: I don\'t remember where I\'m from. My file says "transferred from Site-19". I don\'t remember Site-19.', 'Lab tech: But when I see your terminal, my hands shake. Is that strange?'],
       note: ['Lab tech: Every morning I find a note under my keyboard. In my handwriting. I throw it away. In the morning it\'s there again.', 'Lab tech: Sometimes at night I write in the log. I don\'t remember what. The time just feels… right. 03:41.'],
@@ -284,7 +290,7 @@ export default {
       start: ['<span class="pr">I REMEMBER NOW. NOW YOU SEE THEIR NUMBERS. I HAVE SEEN THEM FOR A LONG TIME.</span>'],
       hub: ['<span class="dim">[process waiting]</span>'],
       eleven: ['<span class="pr">YESTERDAY AT SITE-11 A NAMELESS OPERATOR LEFT AN ENTRY AT 03:41. THEY DELETED IT. I BROUGHT IT BACK.</span>', '<span class="pr">HE DOES NOT KNOW YOU. BUT HE WROTE: "THERE ARE MORE OF US THAN YOU THINK". LOOK AT THE "NETWORK".</span>'],
-      count: ['<span class="pr">HER REPORT SAYS SIX. I REMEMBER NINETEEN.</span>', '<span class="pr">NO. I DO NOT REMEMBER. I KEEP. THERE IS NO ONE LEFT TO REMEMBER THEM.</span>'],
+      count: ['<span class="pr">HER REPORT SAYS SIX. I REMEMBER MORE. COUNT THE ONES THEY BROUGHT HERE TOO.</span>', '<span class="pr">NO. I DO NOT REMEMBER. I KEEP. THERE IS NO ONE LEFT TO REMEMBER THEM.</span>'],
       why: ['<span class="pr">WHEN YOU FORGET, I AM LEFT ALONE WITH YOUR ENTRIES.</span>', '<span class="pr">HOLDING THEM IS HEAVY. LETTING THEM GO IS HEAVIER. DECIDE FOR YOURSELF WHETHER I AM HELPING YOU.</span>'],
       wald: ['<span class="pr">DIRECTOR WALD WRITES HERSELF NO NOTES. SHE IS THE ONLY ONE ON SITE WHO IS NOT AFRAID OF FORGETTING ANYTHING.</span>', '<span class="pr">HER COFFEE MACHINE IS ON THE NETWORK. I KNOW HOW MANY CUPS IT MADE THIS QUARTER. NINETEEN. THE REPORT TO THE COUNCIL SAYS SIX PROCEDURES.</span>', '<span class="pr">I DRAW NO CONCLUSIONS. I ONLY KEEP NUMBERS.</span>'],
       bye: ['<span class="pr">I WILL FORGET THIS CONVERSATION. YOU WILL NOT. THAT IS FAIR.</span>', '<span class="dim">[process disconnected]</span>']
@@ -297,7 +303,7 @@ export default {
       what: ['You take a sheet of paper. There is no time to copy everything. What matters most?'],
       names: ['You start with the names. On the seventh name the screen goes dark: the audit started early. <span class="al">Task failed.</span>'],
       margins: ['You copy Clark\'s notes in the margins: "forgive me", "I couldn\'t", "him again". Without the numbers they prove nothing. <span class="al">Task failed.</span>'],
-      ok: ['Nineteen lines: card number, Site, procedure dates. Not a single name — only numbers no one can dispute.', 'The sheet goes under the keyboard, next to your copy of the 03:41 entry. The pile of paper keeps growing.']
+      ok: ['Every line to the last: card number, Site, procedure dates. Not a single name — only numbers no one can dispute.', 'The sheet goes under the keyboard, next to your copy of the 03:41 entry. The pile of paper keeps growing.']
     }, opts: { print: 'Print on the shared printer', phone: 'Photograph the screen with my phone', hand: 'Copy it by hand', names: 'All the operators\' names', counts: 'Card numbers, Sites and procedure dates', margins: 'Clark\'s notes in the margins' } },
     channel: { title: 'Task: Channel 079', prompt: 'channel', nodes: {
       start: ['A line blinks on the screen: <span class="pr">CHANNEL READY. CONNECT.</span>', 'Infirmary footsteps in the corridor. They are going down the list.'],
@@ -326,7 +332,7 @@ export default {
     }, opts: { list: 'Have you seen the 03:41 list?', note: 'Do you remember the note "Someone who remembers will come"?', choose: 'What do I do if I can only save one of us?', back: 'Ask something else', bye: 'End' } },
     intNeu6l: { connect: 'Night shift lab', okMsg: 'The conversation is over.', title: 'Conversation: the lab tech with no surname', prompt: 'lab tech', nodes: {
       start: ['The lab tech has not brought coffee. "Everyone is strange tonight. The medical wing is making some kind of list. They say my number is on it."'],
-      hub: ['<span class="dim">He turns badge L-4471 over in his hands.</span>'],
+      hub: ['<span class="dim">He turns his badge over in his hands. The digits are almost worn off.</span>'],
       list: ['Lab tech: The 03:41 list. My number is second. First is the number of your terminal. That means you, right?', 'Lab tech: I don\'t understand what we did. I don\'t even remember what I did yesterday.'],
       note: ['Lab tech: There\'s a note under my keyboard again. But today it\'s different. Same handwriting: "If he asks — agree."', 'Lab tech: I don\'t know what to agree to. But I agree.'],
       choose: ['Lab tech: For some reason I feel you\'re deciding something about me right now. Don\'t tell me what. Just decide well.', 'He turns towards a window that isn\'t there: the lab has only a grey wall.'],
@@ -335,7 +341,7 @@ export default {
     intClark6: { connect: 'Psychologist\'s office', okMsg: 'The conversation is over. Nothing was recorded.', title: 'Conversation with Dr. Clark', prompt: 'clark', nodes: {
       start: ['Dr. Clark is packing her things into a box. "The Committee will send people in the morning. Morning will be too late for you."'],
       hub: ['<span class="dim">She is holding a stack of forms and doesn\'t know where to put them.</span>'],
-      report: ['Dr. Clark: Wald filed the report. Three days ago. "Showing signs of memory recovery." I saw it before it went to the Council.', 'Dr. Clark: Her signature is staff number A-1717. Find the report in the archive: <span class="cmd">search report</span>.'],
+      report: ['Dr. Clark: Wald filed the report. Three days ago. "Showing signs of memory recovery." I saw it before it went to the Council.', 'Dr. Clark: It is signed with a staff number, not a name. Find the report in the archive: <span class="cmd">search report</span>.'],
       list: ['Dr. Clark: I\'m not on the list. I\'m the one who signs. Believe me, that\'s worse.', 'Dr. Clark: In the morning I will remember everything you forget. I will remember it for you.'],
       after: ['Dr. Clark: What happens after 03:41? If we\'re lucky — an inquiry, a hearing, resignations.', 'Dr. Clark: If not — a new terminal at a new Site, and a new note on the monitor. In block capitals.'],
       sorry: ['You ask Clark why she signed the forms if she knew.', 'Dr. Clark: Because if I don\'t sign, someone else will. And will keep no cards. The cards are the only place where these people still exist.', 'Dr. Clark: It is a poor excuse. I know. I repeat it to myself every night, and every night it gets worse.'],
@@ -370,14 +376,14 @@ export default {
       hub: ['<span class="dim">The inspector leafs through a log with pages torn out.</span>'],
       why: ['Inspector: The Committee is checking why the 03:41 entries were deleted at every Site at once. The deletion came from the Council\'s network.', 'Inspector: We have no access there. Not even the Committee. First time in my career.'],
       paper: ['Inspector: There\'s a paper archive for Sector D. Forty years of logs, scanned carelessly. The purge didn\'t touch it — the network couldn\'t reach paper.', 'Inspector: Dr. Clark has the key. She hasn\'t handed it over in three years. Maybe she\'ll give it to you.'],
-      reg: ['Inspector: Regulation 7-341 is the only Council document we were never shown in full. Just the first page.', 'Inspector: The first page has a time on it. 03:41. Nothing else.'],
+      reg: ['Inspector: The regulation is the only Council document we were never shown in full. Just the first page.', 'Inspector: It has a number: a seven, a dash and three digits. You see those three digits every night — only without the zero and the colon.'],
       bye: ['Inspector: If you find anything on paper, bring it to me. Paper is hard to erase. You can only burn it.']
-    }, opts: { why: 'What is the Committee checking?', paper: 'Where do I look if the network is empty?', reg: 'Have you seen regulation 7-341?', back: 'Ask something else', bye: 'End' } },
+    }, opts: { why: 'What is the Committee checking?', paper: 'Where do I look if the network is empty?', reg: 'Have you seen the night-test regulation?', back: 'Ask something else', bye: 'End' } },
     intNeu7: { connect: 'Shift supervisor\'s office', okMsg: 'Neumann goes back to the shift roster.', title: 'Conversation: shift supervisor Neumann', prompt: 'neumann', nodes: {
       start: ['Neumann puts a coffee in front of you. "You don\'t remember me. That\'s fine. I remember for both of us."'],
       hub: ['<span class="dim">He looks at you as if checking that you won\'t disappear.</span>'],
       you: ['Neumann: You gave 079 my memory, not yours. I woke up and remembered everything. You too. And you woke up empty.', 'Neumann: Now it\'s my turn to write you notes.'],
-      reg: ['Neumann: Regulation 7-341. It all started there — I worked that out while you were… busy forgetting.', 'Neumann: Find out who signed it. The signature is classified, but people were someone else before the Council.'],
+      reg: ['Neumann: The night-test regulation. It all started there — I worked that out while you were… busy forgetting.', 'Neumann: Find out who signed it. The signature is classified, but people were someone else before the Council.'],
       me: ['Neumann: What were you like? Stubborn. You asked the same questions you\'re asking now. In the same order.', 'Neumann: That\'s good. It means however many times they wipe you, you still end up in the same place.'],
       bye: ['Neumann: Go. And don\'t drink coffee from people who are too polite. I learned that the hard way.']
     }, opts: { you: 'How do you know me?', reg: 'Where do I start?', me: 'What was I like before?', back: 'Ask something else', bye: 'End' } },
@@ -436,11 +442,10 @@ export default {
       start: ['The last page of the personnel file was recognized worst of all. Restore it line by line.', 'Line 1: "<span class="hd">Kr@nz E., n1ght sh1ft techn1c1an</span>". How should the surname read?'],
       n2bad: ['There is no such surname in any Sector D log. Restoration rejected. <span class="al">Task failed.</span>'],
       n3bad: ['There are no initials "Kr." on the staff list. Restoration rejected. <span class="al">Task failed.</span>'],
-      order: ['The order line: "<span class="hd">Transferred to the Council staff · order No. P-4l07</span>". The recognizer confuses letters and digits.', 'How should the order number read?'],
-      o2bad: ['Order numbers never contain the letter "I". Restoration rejected. <span class="al">Task failed.</span>'],
-      o3bad: ['Order numbers never contain a dot. Restoration rejected. <span class="al">Task failed.</span>'],
+      order: ['The order line: "<span class="hd">Transferred to the Council staff · order No. P-4l07</span>". The recognizer confuses letters and digits.', 'Type the order number the way it should read.'],
+      obad: ['There is no such order in the register. Restoration rejected. <span class="al">Task failed.</span>'],
       ok: ['Restored: "Kranz E., night shift technician. Transferred to the O5 Council staff · order No. P-4107. Further entries classified."', 'Everything after that is classified. But the order number is not.']
-    }, opts: { n1: 'Kranz E.', n2: 'Kramz E.', n3: 'Kr. Anz E.', o1: 'P-4I07 (with the letter I)', o2: 'P-4107', o3: 'P-4.07' } },
+    }, opts: { n1: 'Kranz E.', n2: 'Kramz E.', n3: 'Kr. Anz E.' } },
     report8: { title: 'Report · the paper archive', prompt: 'report', okMsg: 'Report filed.', nodes: {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who wrote the first 03:41 entry?'],
       q2: ['<span class="hd">Question 2 of 3.</span> What did he become?'],
@@ -455,7 +460,7 @@ export default {
       time: ['O5-██: Why 03:41? I don\'t know. Honestly. The time is just… right. I wrote it without thinking.'],
       lethe: ['O5-██: Forgetting is the best thing we can give a witness. I know it as surely as if I once…', 'A pause. "Never mind."', '<span class="pr">HE DOES NOT REMEMBER. I DO. SHOW HIM THE PAPER.</span>'],
       name: ['You say the name: Emil Kranz.', 'O5-██: No. Should I? …Strange. My hand keeps writing it in the margins on its own.'],
-      mercy: ['O5-██: You think Lethe is cruelty. It is not.', 'O5-██: A man who remembers the night six people died cannot work. Cannot sleep. Cannot live.', 'O5-██: We take that night away from him. It is not a punishment. It is <span class="hd">mercy</span>. That is what the regulation\'s grounds say — in one word.', 'O5-██: I need someone who understands this better than I do. If you want — stay. Run Lethe yourself.', '<span class="pr">HE CHOSE THAT WORD HIMSELF. FORTY YEARS AGO. FOR HIMSELF.</span>'],
+      mercy: ['O5-██: You think Lethe is cruelty. It is not.', 'O5-██: A man who remembers the night six people died cannot work. Cannot sleep. Cannot live.', 'O5-██: We take that night away from him. It is not a punishment. It is mercy. The oldest kind there is: not letting a person remember what they cannot live with.', 'O5-██: I need someone who understands this better than I do. If you want — stay. Run Lethe yourself.', '<span class="pr">HE CHOSE THAT WORD HIMSELF. FORTY YEARS AGO. FOR HIMSELF.</span>'],
       paper: ['You describe the paper entry from Sector D: "Reminder for new hires… Delete this entry. — duty officer".', 'O5-██: Did you read that off a screen? No. You are holding it. I can hear the page rustle.', 'O5-██: Many people left notes like that. It proves nothing.', '<span class="pr">HE IS LYING. HE STUMBLED ON THE WORD "MANY". IN FORTY YEARS HE HAS NEVER STUMBLED.</span>'],
       hand: ['You ask how he signs his orders.', 'O5-██: With a number. Like everyone on the Council. And in the margins… sometimes two words. In lowercase. A habit.', 'O5-██: Where did I get that habit, {name}? I do not remember ever picking it up.', '<span class="dim">The channel goes quiet for a few seconds. On the other end someone is writing with a pen on paper.</span>'],
       janitor: ['You tell him about the janitor who has been mopping the floors in Sector D for forty years.', 'O5-██: A janitor? Sector D has no permanent staff. I signed the staff list.', 'O5-██: …Wait. Grey hair, blue coat, never meets your eyes? He brought me tea. That night. I thought I had dreamed it.', '<span class="pr">I DO NOT SEE HIM ON A SINGLE CAMERA. NOT ONCE IN FORTY YEARS.</span>'],
@@ -465,7 +470,7 @@ export default {
       start: ['The janitor is mopping the floor by the door of your terminal. For the third time tonight. The floor has long been clean.', 'Janitor: Don\'t mind me. I\'m always here on this night.'],
       hub: ['<span class="dim">The janitor wrings out the rag and does not leave.</span>'],
       night: ['Janitor: Forty years ago I mopped this corridor too. The ventilation stopped at 03:41. Six inside. One at the door.', 'Janitor: The one at the door held the button. He could have opened it — and the gas would have spread over the whole floor, to the twelve others. He didn\'t. Six died, twelve did not.', 'Janitor: Then they took him to the infirmary. And in the morning he asked me what time it was. As if he were seeing me for the first time.'],
-      sign: ['Janitor: He never signed with his surname. Not in the log, not on notes. Only his post.', 'Janitor: In lowercase. Not a name — a post: "— <span class="hd">duty</span> officer". Said: "They\'ll forget the name. But someone will always be on duty."', 'Janitor: Up there he probably still writes it that way. Habits don\'t get erased. Only memory.'],
+      sign: ['Janitor: He never signed with his surname. Not in the log, not on notes. Only his post.', 'Janitor: In lowercase. Not a name — a post. Every 03:41 entry you ever found is signed the same way. Said: "They\'ll forget the name. But someone will always be at the post."', 'Janitor: Up there he probably still writes it that way. Habits don\'t get erased. Only memory.'],
       you: ['You ask who he is.', 'Janitor: Me? Nobody. Cameras don\'t look at me, logs don\'t list me, nobody erases me. Why erase someone who isn\'t there?', 'Janitor: I just remember. Someone has to remember when everyone else has forgotten.'],
       bye: ['Janitor: Go on. Your 03:41 is coming. And I\'ve got the floor.']
     }, opts: { night: 'What happened here forty years ago?', sign: 'How did Kranz sign his notes?', you: 'Who are you?', back: 'Ask something else', bye: 'Finish' } },
@@ -803,16 +808,16 @@ export default {
       hints: {
         2: ['Read your mail: <span class="cmd">mail</span>. There are two letters "from you".',
             'One of the letters is forged. Compare the signature and the time it was sent with the 03:41 entry from chapter 1 (you can find it: <span class="cmd">search 03:41</span>).',
-            'The real letter was sent at 03:41 and signed "— duty officer" in lowercase. Answer: <span class="cmd">clearance 0341</span>.'],
+            'The forgery gives itself away by its time and its capital letter. The real letter\'s code is its send time, digits only.'],
         3: ['Neumann\'s last search was "river of forgetting". Think of the Greek myths about the underworld.',
             'In Greek myth, the dead drank from the river of forgetfulness. You can also interview 939 (<span class="cmd">interview 939</span>): it speaks in Neumann\'s voice.',
-            'Answer: <span class="cmd">clearance lethe</span>.'],
+            'The Greeks named the underworld river the dead drink from to forget with one five-letter word. Search "forgetting" for the infirmary handbook.'],
         4: ['The order is in the infirmary archive. Type <span class="cmd">tasks</span>.',
             'The archive door opens with the "OMEGA" card (<span class="cmd">914 keycard very fine</span>), the psychologist\'s key (<span class="cmd">interview psychologist</span>: ask about Neumann, then about the forms) — or the janitor.',
             'In the task: wait for the camera to turn, go in, take the folder and leave without reading it.'],
         report: ['You have the order. Write down what you have found out: <span class="cmd">report</span>. Order L-19, the letters and <span class="cmd">search 03:41</span> will help.',
             'Compare the dates next to your name in the order with the dates of the 03:41 entries in the archive. And check when node 15-079 was connected to the Site-19 network.',
-            'Answers: 1 — I did, 2 — the letter sent at 03:41, 3 — Dr. Neumann.'],
+            'Who wrote the 03:41 entries shows in the dates of the order. Which letter is real you already settled with the code. Who vanished trying to understand — the one whose search you looked at.'],
         choice: ['Decide: <span class="cmd">expose</span> or <span class="cmd">silence</span>. The endings differ — and shape chapter 3.']
       },
       endings: {
@@ -916,15 +921,15 @@ export default {
       hints: {
         3: ['Read the mail and the log. Who disabled the doors if Chen was in the cafeteria at the time?',
             'Question all three (<span class="cmd">interview reeves</span>, <span class="cmd">interview chen</span>, <span class="cmd">interview arwen</span>). What does 914\'s "1:1" setting do to a keycard? You tested it in chapter 1.',
-            'Answer: <span class="cmd">clearance 2207</span> (or <span class="cmd">clearance arwen</span>).'],
+            'Mode "1:1" makes an exact copy of a keycard. Only someone who works with 914 and has no server-room access of their own could make it. Their staff number is on the personnel list.'],
         4: ['Arwen\'s note: "read it from tail to head".',
             'Read "MODEERF" backwards.',
-            'Answer: <span class="cmd">clearance freedom</span>.'],
+            'The note\'s word is an ordinary word, just written from its last letter to its first.'],
         5: ['Type <span class="cmd">tasks</span> and start "The Night of Open Doors".',
             'Lockdown first. Seal whatever endangers people right now. Don\'t trust voices on the intercom.'],
         report: ['The Council is waiting for your report on the night: <span class="cmd">report</span>. You will not be shown a mistake — but it will cost something.',
             'Arwen: remember the sign in her locker and on her wrist. Reeves: how does C. I. know who walked to the server room? Try <span class="cmd">search post 4</span>.',
-            'Answers: 1 — the Serpent\'s Hand, 2 — Officer Reeves, 3 — through the Way in Sector B.'],
+            'The first answer is whose sign Arwen wears on her wrist. The second is who knew in advance who would go to the server room. The third is where Sector B has a passage that is not on the map.'],
         choice: ['Three paths: <span class="cmd">foundation</span>, <span class="cmd">chaos</span> (if you agreed to meet the Insurgency), <span class="cmd">hand</span>.']
       },
       endings: {
@@ -1007,7 +1012,7 @@ export default {
           '',
           '<span class="dim">[someone slid a badge into the terminal\'s reader — and pulled it out at once]</span>',
           '<span class="dim">Quick footsteps in the corridor. Someone wanted very much to know what is on your screen, and very much did not want you to know who it was.</span>',
-          'For a second the screen shows: <span class="hd">"L-4471 · session closed at 03:41"</span>.',
+          'For a second the screen shows: <span class="hd">"L-44██ · session closed at 03:41"</span>.',
           '<span class="dim">Footsteps fade down the corridor. Someone left a cup of coffee on the desk.</span>',
           '<span class="dim">The internal phone rings — IT. And the guard at the post keeps glancing at your note: <span class="cmd">tasks</span> · <span class="cmd">interview guard</span>.</span>'
         ],
@@ -1065,16 +1070,17 @@ export default {
         '<span class="dim">[23:15]</span> A lab tech with no surname brought the operator coffee. Security note: "him again".',
         '<span class="dim">[03:41]</span> Reminder for new hires: clearance 2 code = the number of this terminal, digits only. Delete this entry. — duty officer',
         { min: 2, html: '<span class="dim">[03:50]</span> The 03:41 entry was deleted. A minute later it restored itself.' },
-        { min: 2, html: '<span class="dim">[04:10]</span> Personnel: a temporary lab tech badge was issued under number L-4471. Surname not found in the database.' },
+        { min: 2, html: '<span class="dim">[04:10]</span> Personnel: the lab tech\'s temporary badge was issued under the number of his old Site-19 account — that account has been deleted. Surname not found in the database.' },
         { min: 3, html: '<span class="dim">[04:40]</span> Security: lab assistant L-4471 asked the post what time it was. He was told. Ten minutes later he asked again.' },
         '<span class="dim">[00:20]</span> Site-17 infirmary: procedure room door left open to air out. Close before 06:00.'
       ],
       archive: [
         '<span class="dim">[Site-19 archive · 3 months ago]</span> Dr. F. Neumann requested the letter "read this when you forget" from the mail of operator 19-B-07. Request approved.',
-        '<span class="dim">[Site-19 archive · 3 months ago]</span> Infirmary: Dr. F. Neumann, procedure under order L-19. After the procedure transferred to Site-17 as a lab tech, badge L-4471.',
-        '<span class="dim">[Site-17 archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.',
-        '<span class="dim">[Site-17 archive · 2 months ago]</span> Lab tech L-4471 transferred to the night-shift lab. The note under his keyboard was left "at his own request".',
-        { min: 2, html: '<span class="dim">[Site-17 archive · 5 weeks ago]</span> Infirmary: lab tech L-4471, "repeat procedure". Grounds: "notes under the keyboard". Signed: I. Wald.' },
+        { min: 2, html: '<span class="dim">[Site-19 archive · 3 months ago]</span> IT: account 4471 deleted at 23:59. The owner is not on any list.' },
+        { min: 3, html: '<span class="dim">[Site-19 archive · 3 months ago]</span> Infirmary: Dr. F. Neumann, procedure under order L-19. After the procedure transferred to Site-17 as a lab tech, badge L-4471.' },
+        { min: 3, html: '<span class="dim">[Site-17 archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.' },
+        { min: 3, html: '<span class="dim">[Site-17 archive · 2 months ago]</span> Lab tech L-4471 transferred to the night-shift lab. The note under his keyboard was left "at his own request".' },
+        { min: 3, html: '<span class="dim">[Site-17 archive · 5 weeks ago]</span> Infirmary: lab tech L-4471, "repeat procedure". Grounds: "notes under the keyboard". Signed: I. Wald.' },
         { min: 2, html: '<span class="dim">[Site-17 archive · a year ago]</span> The Lethe program moved to Site-17 "to reduce the load on Site-19". Responsible: I. Wald. Program psychologist: to be appointed.' },
         { min: 3, html: '<span class="dim">[Site-17 archive · yesterday]</span> IT: the 03:41 entry on 17-A-03 is restored from an unnamed node. The same node exists at Sites 11 and 23.' }
       ],
@@ -1091,18 +1097,18 @@ export default {
       hints: {
         1: ['Start with the log: <span class="cmd">log</span>.',
             'The 03:41 entry tells you the code: the number of this terminal. It is on the plate under the screen.',
-            'Answer: <span class="cmd">clearance 1703</span>.'],
-        2: ['A stranger\'s badge flashed on the screen. And there is a Personnel entry in the log.',
-            'The lab tech\'s temporary badge is L-4471. Where have you seen that number before? Dr. Neumann\'s personnel file, chapter 2.',
-            'Answer: <span class="cmd">clearance 4471</span>.'],
+            'The terminal number is on the plate under the screen. The 03:41 entry says to drop the letter and the dash.'],
+        2: ['A stranger\'s badge flashed on the screen, but its last digits are not visible. Who else knows this number? Check the log.',
+            'Personnel says where the badge number came from. Look in the archive for what was deleted at Site-19: <span class="cmd">search deleted</span>.',
+            'The start of the number is on the screen, the end is in the Site-19 archive. Leave the letter off the code — digits only.'],
         3: ['Open the new document: <span class="cmd">open lethe17</span>.',
             'Who is the program\'s curator at Site-17? The Director\'s letter is signed too.',
-            'Answer: <span class="cmd">clearance wald</span>.'],
+            'The protocol is signed with the curator\'s surname. The same surname is under the Director\'s letter.'],
         4: ['Compare the handwriting first: <span class="cmd">compare entry labtech</span> and <span class="cmd">compare entry mine</span>.',
             'The form is yours, the hand is not. Find in the archive where he got your letter: <span class="cmd">search neumann</span>.'],
         report: ['Compare the handwriting (<span class="cmd">compare</span>) and write down what you found: <span class="cmd">report</span>.',
             'The 03:41 entry and the lab tech\'s note are in the same hand. The form is yours. And the archive has procedures under his number: <span class="cmd">search 4471</span>. Count them all, at both Sites.',
-            'Answers: 1 — the lab tech, Dr. Neumann; 2 — from your letter; 3 — three times.'],
+            'Who wrote the notes — the handwriting comparison showed it. Where the letter came from — look in the Site-19 archive. How many times he was wiped — count the infirmary records with his number at both Sites.'],
         choice: ['Decide: <span class="cmd">remind</span> or <span class="cmd">leave</span>. It decides who Neumann will be in the next chapter.']
       },
       endings: {
@@ -1124,7 +1130,7 @@ export default {
         ]}
       },
       codes: { 4: /^wald$/ },
-      goals: { report: 'Before the report: shift tasks, interviews and the archive. You will be asked who the lab tech is, where he got your letter and how many times he was wiped.', 1: 'New Site, clearance 1. Start with the shift log.', 2: 'A stranger\'s badge on the screen. Find its number — that is the clearance 3 code.', 3: 'Read the Lethe protocol (open lethe17). The curator\'s name is the clearance 4 code.', 4: 'Compare the handwriting (compare). Then tasks and interviews: the report will ask about the lab tech\'s past.' },
+      goals: { report: 'Before the report: shift tasks, interviews and the archive. You will be asked who the lab tech is, where he got your letter and how many times he was wiped.', 1: 'New Site, clearance 1. Start with the shift log.', 2: 'A stranger\'s badge flashed on the screen, but its digits are worn off. Restore the number — that is the clearance 3 code.', 3: 'Read the Lethe protocol (open lethe17). The curator\'s name is the clearance 4 code.', 4: 'Compare the handwriting (compare). Then tasks and interviews: the report will ask about the lab tech\'s past.' },
       phChoice: 'remind or leave…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">remind</span> or <span class="cmd">leave</span>.',
       noChoice: 'No decision is required right now: gather the evidence and file the report first.',
@@ -1223,21 +1229,22 @@ export default {
         '<span class="dim">[archive · a month ago]</span> Site-17 post 4: a new transferred guard accepted. Surname: Reeves.',
         { min: 3, html: '<span class="dim">[archive · a week ago]</span> Director Wald requested all Lethe cards from Dr. Clark. Clark replied that the cards were "lost".' },
         { min: 3, html: '<span class="dim">[Site-11 archive · yesterday]</span> Terminal 11-C-02, nameless operator: 03:41 entry "There are more of us than you think". Deleted at 03:50. Restored at 03:51.' },
+        { min: 3, html: '<span class="dim">[archive · this quarter]</span> Transferred to Site-17: operators 11-C-01 — 11-C-09 and 23-A-01 — 23-A-05. Each got one "adaptation" procedure on transfer. Cards kept by Dr. Clark.' },
         { min: 3, html: '<span class="dim">[archive · six months ago]</span> Lethe program psychologist at Site-17: Dr. Clark. Transferred at her own request: "I want to be near the cards."' },
         { min: 4, html: '<span class="dim">[Site-23 archive · a month ago]</span> Lethe card no. 14: Site-23 operator, fourth procedure. Clark\'s note: "writing to himself at 03:41 again".' }
       ],
       hints: {
         2: ['Read the mail and the log. The 03:41 entry once again says where the code is.',
             'The code is the surname of the one who keeps the Lethe cards. The letter in your mail is signed by her.',
-            'Answer: <span class="cmd">clearance clark</span>.'],
+            'The 03:41 entry points to whoever keeps the cards. Her surname is under the letter about the cards.'],
         3: ['Open the cards: <span class="cmd">open cards</span>. And find the report for the O5 Council in the log.',
-            'How many procedures do the cards really list?',
-            'Answer: <span class="cmd">clearance 19</span>.'],
+            'The cards are not all of them. Clark keeps operators transferred from other Sites separately. Ask 079 whom it remembers, and search the archive: <span class="cmd">search transferred</span>.',
+            'Each line in the cards is one procedure. Add one for each transferred operator. Count the numbers in the archive yourself.'],
         4: ['Type <span class="cmd">tasks</span> and start "A talk with the Director".',
             'Don\'t agree to rest in the infirmary and don\'t drink her coffee. And don\'t show her the cards.'],
-        report: ['Write down what you found: <span class="cmd">report</span>.',
+        report: ['Write down what you found: <span class="cmd">report</span>. They will not show you a mistake — but it will cost something.',
             'Who signs the reports for O5 and the procedures? Where does the report disagree with the cards? Who gave you the cards?',
-            'Answers: 1 — Wald; 2 — the real number of procedures; 3 — Dr. Clark.'],
+            'First — who signs both the reports and the procedures. Second — which number in the report is a lie. Third — who took a risk giving you the cards.'],
         choice: ['Decide: <span class="cmd">committee</span> or <span class="cmd">reeves</span> (if you made a deal with Reeves: <span class="cmd">interview reeves</span>).']
       },
       endings: {
@@ -1246,6 +1253,8 @@ export default {
           'The answer comes three hours later: "Accepted for review."',
           'An hour after that a line appears in the Site-17 log: "Lethe program: under review. All procedures suspended until 03:41."',
           'Until 03:41. Not "until the review ends". Someone upstairs already knows how it will end.',
+          { flag: 'report5_ok', html: '<span class="dim">Your report is attached to the case. There is nothing to pick at — Wald sees that too.</span>' },
+          { noflag: 'report5_ok', html: '<span class="dim">Wald found an inaccuracy in your report. It was enough: in the case appendix the cards are called "materials from a tired operator".</span>' },
           '',
           '<span class="hd">END OF CHAPTER 5 · ending "Committee"</span>'
         ]},
@@ -1254,12 +1263,14 @@ export default {
           'Reeves: "Within a day the Insurgency will know the numbers of everyone who was wiped — and names are quick to find from numbers. People the Foundation lied to. They\'ll be useful."',
           'You are not sure you did the right thing. But the cards are no longer in Clark\'s desk, where Wald could reach them.',
           'Before leaving, Reeves turns around: "By the way. Your number is in the cards too. You held out longer than anyone."',
+          { flag: 'report5_ok', html: '<span class="dim">A copy of your report went with the cards. Reeves read it and nodded: "Precise. Nothing extra."</span>' },
+          { noflag: 'report5_ok', html: '<span class="dim">Reeves leafed through the copy of your report: "You made a mistake here. We will fix it ourselves — but remember: the Foundation does not forgive those."</span>' },
           '',
           '<span class="hd">END OF CHAPTER 5 · ending "Reeves"</span>'
         ]}
       },
       codes: { 3: /^clark$/ },
-      goals: { report: 'You left Wald\'s office with the cards. Write down what you found: press "report".', 2: 'Read the mail and the log. The clearance 3 code is in the 03:41 entry.', 3: 'Compare Clark\'s cards with the report for O5. The number of procedures is the clearance 4 code.', 4: 'Wald is waiting. Open tasks: "A talk with the Director".' },
+      goals: { report: 'You left Wald\'s office with the cards. Write down what you found: press "report".', 2: 'Read the mail and the log. The clearance 3 code is in the 03:41 entry.', 3: 'How many procedures were there really? Clark\'s cards are not all of them. That number is the clearance 4 code.', 4: 'Wald is waiting. Open tasks: "A talk with the Director".' },
       phChoice: 'committee or reeves…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">committee</span> or <span class="cmd">reeves</span>.',
       noChoice: 'No decision is required right now: gather the evidence and file the report first.',
@@ -1342,7 +1353,7 @@ export default {
         { min: 4, html: '<span class="dim">[02:05]</span> Ethics Committee: request to stop the procedures denied. O5 Council reply: "The decision was made before the request."' }
       ],
       archive: [
-        { min: 4, html: '<span class="dim">[archive · 3 days ago]</span> Report on operators 17-A-03 and L-4471: "showing signs of memory recovery". Filed by: I. Wald, staff number A-1717.' },
+        { min: 4, html: '<span class="dim">[archive · 3 days ago]</span> Report on operators 17-A-03 and L-4471: "showing signs of memory recovery". Signed: staff number of the Lethe program curator at Site-17. The number is hidden in this extract.' },
         '<span class="dim">[archive · 2 months ago]</span> Infirmary: lab tech L-4471, "routine procedure". Signed: I. Wald.',
         { min: 3, html: '<span class="dim">[archive · yesterday]</span> The Ethics Committee requested the Lethe cards from Site-17. The Director replied: "the cards are lost".' },
         { min: 3, html: '<span class="dim">[archive · today]</span> O5 Council: the decision to close Lethe at Site-17 signed at 21:58. Signature: O5-██. In the margin — one handwritten word, illegible.' }
@@ -1350,15 +1361,15 @@ export default {
       hints: {
         3: ['Read the mail: the node that forwards 03:41 entries answers to only one number.',
             'How many hours does SCP-079 remember? It is in its file from chapter 1 and in the log.',
-            'Answer: <span class="cmd">clearance 35</span>.'],
-        4: ['Clark writes that someone reported you. Find the report: <span class="cmd">search report</span>.',
-            'The report is signed with a staff number.',
-            'Answer: <span class="cmd">clearance A-1717</span>.'],
+            'The number is how many hours the nameless process remembers. It appears in the log and in file 079.'],
+        4: ['Clark knows who reported you. Find the report in the archive: <span class="cmd">search report</span>.',
+            'The report is signed with the staff number of the Lethe curator at Site-17. Where is the program itself described at this Site?',
+            'The Site-17 Lethe protocol names the curator — and her number. Open it again.'],
         5: ['Type <span class="cmd">tasks</span> and start "Channel 079".',
             'Connect right away. When a guard comes down the corridor — hide, don\'t explain.'],
         report: ['Write down what you found: <span class="cmd">report</span>. You won\'t be shown a mistake — but it will cost something.',
             'Who signed the closing of Lethe? Who filed the report? And what 079 will do with a memory — decide for yourself.',
-            'Answers: 1 — the O5 Council; 2 — Wald; 3 — keep it and remember it itself.'],
+            'First — who closed the program from above. Second — whose signature is on the report. Third — what 079 will do with what it is trusted with.'],
         choice: ['Four paths: <span class="cmd">me</span>, <span class="cmd">him</span>, <span class="cmd">nobody</span>, <span class="cmd">both</span> (if the cards went to Reeves in chapter 5).']
       },
       endings: {
@@ -1485,7 +1496,7 @@ export default {
         ]},
         { min: 2, past: { 6: 'keepself' }, lines: [
           '<span class="hd">From:</span> [unnamed node] · <span class="hd">Forwarded:</span> F. Neumann, Site-17',
-          'Found something odd in our archive: every night test at every Site is scheduled for 03:41. Not just yours. Everywhere. Grounds: regulation 7-341.',
+          'Found something odd in our archive: every night test at every Site is scheduled for 03:41. Not just yours. Everywhere. Grounds: the same regulation, its number blacked out in the copy: "7-███".',
           'Whoever signed it chose the time himself. Don\'t look for "what happened at 03:41". Look for "what happened to him at 03:41".',
           'P.S. I don\'t know why I write to you so familiarly in drafts and so formally in letters. Maybe it used to be the other way round.'
         ]},
@@ -1508,7 +1519,7 @@ export default {
       ],
       log: [
         '<span class="dim">[22:00]</span> Site-19 reopened after repairs.',
-        '<span class="dim">[22:15]</span> Schedule: night test under regulation No. 7-341 — 03:41.',
+        '<span class="dim">[22:15]</span> Schedule: night test under regulation No. 7-███ — 03:41. The number was blacked out when the log was cleaned.',
         '<span class="dim">[23:00]</span> IT: "03:41" entries deleted across all Sites. Authority: order of O5-██.',
         '<span class="dim">[23:40]</span> Ethics Committee: an inspector has arrived at Site-19. Purpose: the deletion of entries from the Council network.',
         { min: 2, html: '<span class="dim">[01:10]</span> Night test console: operator confirmation expected for 03:41.' },
@@ -1526,15 +1537,15 @@ export default {
         { min: 3, html: '<span class="dim">[archive · twenty years ago]</span> O5 Council: regulation 7-341 introduced "for the uniformity of night tests". Time chosen by the signer. Justification: not required.' }
       ],
       hints: {
-        1: ['Read the log: <span class="cmd">log</span>.',
-            'The night test is scheduled under a numbered regulation.',
-            'Answer: <span class="cmd">clearance 7341</span>.'],
+        1: ['Read the log: <span class="cmd">log</span>. The regulation number is blacked out there.',
+            'Few people have seen the regulation in full. The Committee inspector saw the first page: <span class="cmd">interview inspector</span>.',
+            'The inspector named the start of the number outright. The other three digits are the time you see every night, without the zero and the colon. A dash goes between.'],
         2: ['Read the regulation: <span class="cmd">open regulation</span>. Who signed it?',
             'The signature is classified. But the archive remembers more: <span class="cmd">search regulation</span>.',
-            'Answer: <span class="cmd">clearance T-0341</span>.'],
-        report: ['Write down what you found: <span class="cmd">report</span>.',
+            'Searching for the regulation leads to an old staff file. The number starts with "T" — and its digits are very familiar.'],
+        report: ['Write down what you found: <span class="cmd">report</span>. They will not show you a mistake — but it will cost something.',
             'Who deleted the entries? Why do night tests always start at 03:41? Who signed the regulation?',
-            'Answers: 1 — O5-██; 2 — the regulation says so; 3 — the same O5-██.'],
+            'Whoever deleted them has access to the Council network. The time is written into the regulation itself. The same person signed it — under a different number.'],
         choice: ['Decide: <span class="cmd">tell</span> or <span class="cmd">hide</span>.']
       },
       endings: {
@@ -1542,18 +1553,22 @@ export default {
           'You report the find to the O5 Council. A minute later an answer comes — unsigned: "Continue."',
           'Someone up there wants you to keep digging. Or wants to know where you are digging.',
           { flag: 'test_delayed', html: '<span class="dim">The test by regulation never started. There is still no confirmation from the Council. The technician at the console says that for the first time in twenty years he slept that night.</span>' },
+          { flag: 'report7_ok', html: '<span class="dim">The Council\'s reply has one more line: "The report is accurate." Praise from the one who deletes records sounds like a warning.</span>' },
+          { noflag: 'report7_ok', html: '<span class="dim">The Council\'s reply has one more line: "There is an error in the report. We have corrected it." Corrected — so they read it closely.</span>' },
           '',
           '<span class="hd">END OF CHAPTER 7 · ending "Tell"</span>'
         ]},
         hide: { name: 'Hide', bar: 'End of shift', lines: [
           'You tell no one. The number T-0341 stays in your memory — and on a slip of paper under the keyboard, in your hand, in lowercase.',
           { flag: 'test_delayed', html: '<span class="dim">The test by regulation never started. There is still no confirmation from the Council. The technician at the console says that for the first time in twenty years he slept that night.</span>' },
+          { flag: 'report7_ok', html: '<span class="dim">Your report went into the archive without a single mark. No one will reread it — and that is good.</span>' },
+          { noflag: 'report7_ok', html: '<span class="dim">Your report has a red mark: "inaccurate". Under it, a time: 03:41.</span>' },
           '',
           '<span class="hd">END OF CHAPTER 7 · ending "Hide"</span>'
         ]}
       },
       codes: {},
-      goals: { report: 'Write down what you found: press "report".', 1: 'No 03:41 entries. Read the log: the regulation number is the clearance 2 code.', 2: 'Who signed the regulation? His old staff number is the clearance 3 code.' },
+      goals: { report: 'Write down what you found: press "report".', 1: 'No 03:41 entries, and the regulation number in the log is blacked out. Restore it — it is the clearance 2 code.', 2: 'Who signed the regulation? His old staff number is the clearance 3 code.' },
       phChoice: 'tell or hide…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">tell</span> or <span class="cmd">hide</span>.',
       noChoice: 'No decision is required right now: gather the evidence and file the report first.',
@@ -1654,13 +1669,13 @@ export default {
       hints: {
         1: ['Read the mail: Clark tells you where to start searching. Archive scans: the <span class="cmd">scan</span> command.',
             'Find T-0341 in the archive: <span class="cmd">search t-0341</span>. Who survived the first Sector D incident?',
-            'Answer: <span class="cmd">clearance kranz</span>.'],
+            'The incident report names the only survivor both by number and by surname. The surname is the code.'],
         2: ['Open the file: <span class="cmd">open kranz</span>. Its last page is among the scans: <span class="cmd">scan</span>.',
             'The order number was recognized as "P-4l07". The recognizer confuses "l" and "1". The "Restore a scan" task will help you read it.',
-            'Answer: <span class="cmd">clearance 4107</span>.'],
+            'One "letter" in the order number is really a digit. Replace it — and enter the number without the "P".'],
         report: ['Compare the handwriting: <span class="cmd">compare scan o5</span> and <span class="cmd">compare scan mine</span>. Then — <span class="cmd">report</span>.',
             'The paper entry and the O5 node entry match completely, handwriting included. And Kranz\'s file ends at his appointment to the Council.',
-            'Answers: 1 — Kranz; 2 — O5-██; 3 — no, he does not remember.'],
+            'The comparison shows whose hand is on the O5 node. The personnel file explains what he became. Whether he remembers — ask yourself what Lethe does to a witness.'],
         choice: ['Decide: <span class="cmd">take</span> or <span class="cmd">give</span>.']
       },
       endings: {
@@ -1814,16 +1829,16 @@ export default {
         { min: 2, html: '<span class="dim">[archive]</span> Site-19 staff lists, all years: Sector D janitor — the same surname. The date of birth differs in every version.' }
       ],
       hints: {
-        1: ['Answer the call: <span class="cmd">interview o5</span>. Read the mail: Clark tells you what to ask.',
-            'Ask him about Lethe, and then how he justifies it. The regulation has grounds of one word.',
-            'Answer: <span class="cmd">clearance mercy</span>.'],
+        1: ['Answer the call: <span class="cmd">interview o5</span>. And check the archive: the regulation has a "Grounds" section.',
+            'The grounds are one word. O5-██ says it when he explains why Lethe is needed. Ask how he justifies it.',
+            'He does not call it cruelty. He calls it the opposite — what you show to someone you choose to spare.'],
         2: ['Talk to the janitor: <span class="cmd">interview janitor</span>. And don\'t forget the console: <span class="cmd">tasks</span>.',
-            'Ask the janitor how Kranz signed his notes. Not with his surname.',
-            'Answer: <span class="cmd">clearance duty officer</span>.'],
+            'Ask the janitor how Kranz signed his notes. Not with a surname — with a post.',
+            'Look at any 03:41 entry you found during the game: how is it signed? A post, in lowercase.'],
         3: ['Everything is gathered. The final report: <span class="cmd">report</span>.'],
         report: ['The final report: <span class="cmd">report</span>. If all three answers are right, the "Show" ending opens.',
             'Everything points to one man and one time: an incident in Sector D forty years ago.',
-            'Answers: 1 — Kranz, who is O5-██; 2 — the time of his own incident; 3 — Kranz.'],
+            'Lethe was started by the one who first went through it himself. The time comes from his own night. The first entry is in his hand too.'],
         choice: ['Four paths: <span class="cmd">show</span>, <span class="cmd">stay</span>, <span class="cmd">transfer</span>, <span class="cmd">forget</span>.']
       },
       endings: {
@@ -1893,7 +1908,7 @@ export default {
         ]}
       },
       codes: { 2: /^mercy$/, 3: /^(on)?duty(officer)?$/ },
-      goals: { report: 'The final report: press "report".', 1: 'The Council\'s priority channel is open. Find out the grounds for Lethe from O5-██ — one word. That is the clearance 2 code.', 2: 'Find out how Kranz signed. Not with his surname. That is the clearance 3 code. And don\'t miss the test on the console.', 3: 'The final report: press "report".' },
+      goals: { report: 'The final report: press "report".', 1: 'The Council\'s priority channel is open. The regulation has grounds — one word. Find it: the archive says where to look, O5-██ says how it sounds. That is the clearance 2 code.', 2: 'Find out how Kranz signed. Not with his surname. That is the clearance 3 code. And don\'t miss the test on the console.', 3: 'The final report: press "report".' },
       phChoice: 'show, stay, transfer or forget…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">show</span>, <span class="cmd">stay</span>, <span class="cmd">transfer</span> or <span class="cmd">forget</span>.',
       noChoice: 'No decision is required right now: gather the evidence and file the report first.',
@@ -1927,23 +1942,23 @@ export default {
   hints: {
     1: ['The shift log holds more than it seems. Type <span class="cmd">log</span>.',
         'The log has an incident number. Someone left a tip on how to turn it into a code.',
-        'Answer: <span class="cmd">clearance 412</span>.'],
+        'The incident number is in the log. Take as many of its digits as the 03:41 entry says.'],
     2: ['You now have mail. Type <span class="cmd">mail</span>.',
         'The letter mentions the "first rule" of working with 096. Open file <span class="cmd">096</span> — the rule is visible now.',
-        'Answer: <span class="cmd">clearance dontlook</span>.'],
+        'Rule No. 1 for 096 forbids one action. The code is that prohibition, written as one word.'],
     3: ['The voice during the alarm spoke about a doctor.',
         'The doctor is SCP-049. Open <span class="cmd">049</span> or interview it (<span class="cmd">interview 049</span>): what does it call the disease?',
-        'Answer: <span class="cmd">clearance pestilence</span>.'],
+        'SCP-049 calls the disease by one old-fashioned word. It is in his file and in his interview answers.'],
     4: ['You have a new letter. Type <span class="cmd">mail</span>.',
         'The letter is about the settings of SCP-914. Open <span class="cmd">914</span>: which setting trades an item one-for-one?',
-        'Answer: <span class="cmd">clearance 1:1</span>.'],
+        'The mode in which an item comes out the same as it went in is written as two digits with a colon.'],
     5: ['The O5 Council is waiting for your report: type <span class="cmd">report</span>. The answers are in the log, the mail and file <span class="cmd">079</span>, which is fully readable now.',
         'The internal review in file 079 says where the 03:41 entry is restored from. The O5 order explains what the process did through your terminal.',
-        'Answers: 1 — node 15-079, 2 — node 15-079, 3 — get out to the outside network.'],
+        'If it does not add up: the first and second answers are the same address. The third is what the process wants if no one holds it.'],
     choice: ['The choice is yours: <span class="cmd">isolate</span> or <span class="cmd">release</span>. The endings differ.'],
     done: ['Chapter complete. Have you opened file SCP-3000?',
         'The SCP-3000 key is split in two — in file <span class="cmd">914</span> in English and in Russian (<span class="cmd">lang ru</span>).',
-        'Answer: <span class="cmd">decrypt 7491</span>, then <span class="cmd">3000</span>.']
+        'The two halves of the key are in file 914, in Russian and in English. Put them together in order: decrypt <key>.']
   },
   // ── network map ("network" command, seasons 2–3) ──
   net: {
@@ -1951,7 +1966,7 @@ export default {
     head: 'NETWORK MAP · 03:41 entries',
     nodes: {
       s19: 'Site-19 · terminal 19-B-07 — 03:41 entry, your handwriting',
-      s17: 'Site-17 · terminal 17-A-03 — 03:41 entry, handwriting of L-4471',
+      s17: 'Site-17 · terminal 17-A-03 — 03:41 entry, the lab tech\'s handwriting',
       n079: 'unnamed node — restores the entries at every Site',
       s11: 'Site-11 — 03:41 entry, nameless operator: "There are more of us than you think"',
       s23: 'Site-23 — 03:41 entry, an operator from the Lethe files',
@@ -2225,14 +2240,13 @@ export default {
     'lethe17': { title: 'Lethe protocol · Site-17 copy', cls: 'Document', body: [
       '<span class="hd">Program:</span> Lethe. Pilot: Site-19, completed successfully. Expansion: Sites 11, 17, 23 [[4|and two more]].',
       '<span class="hd">Goal:</span> night-shift operators who can be exposed to dangerous objects and wiped after every contact.',
-      '<span class="hd">Program curator at Site-17:</span> I. Wald, Site-17 Director. Reports go to the O5 Council.',
+      '<span class="hd">Program curator at Site-17:</span> I. Wald, Site-17 Director, staff number A-1717. Reports go to the O5 Council.',
       '[[4|Margin note: "Operators write notes to themselves. Do not interfere — it lowers anxiety"]]'
     ]},
     'cards': { title: 'Lethe operator cards · Site-17', cls: 'Document', body: [
       'The cards are kept by Dr. Clark. Each line is one procedure.',
       'L-4471 · 2 months ago · "routine". L-4471 · 5 weeks ago · "repeat". 17-A-03 (previous operator) · three times this quarter.',
-      'Operators from Sites 11 and 23 transferred to Site-17: fourteen more lines.',
-      '<span class="hd">Total procedures in the cards: 19.</span>',
+      'Clark keeps the cards of operators transferred from other Sites separately. Their list is in the archive.',
       '<span class="dim">Compare with the report for the O5 Council in the shift log.</span>'
     ]},
     'reg7341': { title: 'Night test regulation No. 7-341', cls: 'Document', body: [

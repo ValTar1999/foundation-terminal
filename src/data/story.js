@@ -199,7 +199,7 @@ export default {
       start: { opts: ['agree', 'coffee', 'refuse'], timer: 15, timeout: 'late' }, agree: { end: 'fail' }, coffee: { end: 'fail' }, late: { end: 'fail' },
       press: { opts: ['cards', 'tired'], timer: 12, timeout: 'late' }, cards: { end: 'fail' }, ok: { end: 'ok' } },
       opts: { agree: { go: 'agree' }, coffee: { go: 'coffee' }, refuse: { go: 'press' }, cards: { go: 'cards' }, tired: { go: 'ok' } } },
-    report5: { kind: 'report', ch: 5, only: true, min: 4, need: 'done_wald', onOk: 'choice', key: { start: 'aWald', q2: 'bCount', q3: 'cClark' }, nodes: {
+    report5: { kind: 'report', ch: 5, only: true, min: 4, need: 'done_wald', onOk: 'choice', lenient: true, okFlag: 'report5_ok', key: { start: 'aWald', q2: 'bCount', q3: 'cClark' }, nodes: {
       start: { opts: ['aClark', 'aWald', 'aO5', 'aNeu'] }, q2: { opts: ['bName', 'b079', 'bCount', 'bPast'] }, q3: { opts: ['cClark', 'cReeves', 'cWald', 'cJanitor'] },
       send: { end: 'report' } },
       opts: { aClark: { go: 'q2' }, aWald: { go: 'q2' }, aO5: { go: 'q2' }, aNeu: { go: 'q2' },
@@ -265,7 +265,7 @@ export default {
       start: { opts: ['confirm', 'refuse', 'basis'], timer: 15, timeout: 'late' }, confirm: { end: 'fail' }, refuse: { end: 'fail' }, late: { end: 'fail' },
       basis: { opts: ['accept', 'delay'], timer: 12, timeout: 'late' }, accept: { end: 'fail' }, ok: { end: 'ok', set: 'test_delayed' } },
       opts: { confirm: { go: 'confirm' }, refuse: { go: 'refuse' }, basis: { go: 'basis' }, accept: { go: 'accept' }, delay: { go: 'ok' } } },
-    report7: { kind: 'report', ch: 7, only: true, min: 3, onOk: 'choice', key: { start: 'aO5', q2: 'bReg', q3: 'cSame' }, nodes: {
+    report7: { kind: 'report', ch: 7, only: true, min: 3, onOk: 'choice', lenient: true, okFlag: 'report7_ok', key: { start: 'aO5', q2: 'bReg', q3: 'cSame' }, nodes: {
       start: { opts: ['a079', 'aO5', 'aWald', 'aNeu'] }, q2: { opts: ['bChance', 'b079', 'bReg', 'bHabit'] }, q3: { opts: ['cDir', 'cCouncil', 'cWald', 'cSame'] },
       send: { end: 'report' } },
       opts: { a079: { go: 'q2' }, aO5: { go: 'q2' }, aWald: { go: 'q2' }, aNeu: { go: 'q2' },
@@ -286,8 +286,9 @@ export default {
       opts: { paper: { go: 'paper' }, first: { go: 'first', min: 2 }, want: { go: 'want' }, janitor: { go: 'janitor' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     ocr8: { kind: 'task', ch: 8, only: true, min: 2, nodes: {
       start: { opts: ['n1', 'n2', 'n3'] }, n2bad: { end: 'fail' }, n3bad: { end: 'fail' },
-      order: { opts: ['o1', 'o2', 'o3'] }, o2bad: { end: 'fail' }, o3bad: { end: 'fail' }, ok: { end: 'ok', set: 'order4107' } },
-      opts: { n1: { go: 'order' }, n2: { go: 'n2bad' }, n3: { go: 'n3bad' }, o1: { go: 'o2bad' }, o2: { go: 'ok' }, o3: { go: 'o3bad' } } },
+      // номер приказа набирают сами: вариантов на выбор нет, две попытки
+      order: { input: { re: '^(п|p)?-?4107$', ok: 'ok', bad: 'obad', tries: 2 } }, obad: { end: 'fail' }, ok: { end: 'ok', set: 'order4107' } },
+      opts: { n1: { go: 'order' }, n2: { go: 'n2bad' }, n3: { go: 'n3bad' } } },
     report8: { kind: 'report', ch: 8, only: true, min: 3, onOk: 'choice', key: { start: 'aKranz', q2: 'bO5', q3: 'cNo' }, nodes: {
       start: { opts: ['aSelf', 'aNeu', 'aKranz', 'a079'] }, q2: { opts: ['bO5', 'bDir', 'bWald', 'bJanitor'] }, q3: { opts: ['cYes', 'cPart', 'cUnknown', 'cNo'] },
       send: { end: 'report' } },
@@ -333,7 +334,7 @@ export default {
   ch: {
     2: { start: 2, maxLevel: 4, choiceByTask: true, choices: ['expose', 'silence'],
          codes: { 3: /^(0?3:?41)$/ } },
-    3: { start: 3, maxLevel: 5, choiceByTask: true, choices: ['foundation', 'chaos', 'hand'], choiceNeed: { chaos: 'ci_meet' },
+    3: { start: 3, maxLevel: 5, codeTries: { 4: 3 }, codeLock: 8, choiceByTask: true, choices: ['foundation', 'chaos', 'hand'], choiceNeed: { chaos: 'ci_meet' },
          codes: { 4: /^(н|n)?2207$/ } },
     // ── сезон 2: Зона-17, терминал 17-А-03 ──
     4: { start: 1, maxLevel: 4, choiceByTask: true, site: '17', choices: ['remind', 'leave'],

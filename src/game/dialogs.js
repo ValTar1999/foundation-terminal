@@ -6,7 +6,7 @@
 import { S, rt, save, flag, setFlag } from '../core/state.js';
 import { D, L, M, fmt, ALIAS, cmdName } from '../core/i18n.js';
 import { CH, pastOk } from '../core/chapters.js';
-import { has } from '../core/util.js';
+import { has, toCyr } from '../core/util.js';
 import { sfx } from '../audio/sound.js';
 import { memLost, remember } from './season.js';
 import { line, lines, call, bar, push, rule } from '../ui/output.js';
@@ -78,7 +78,7 @@ function goNode(name) {
 // варианты ответа, доступные сейчас (с учётом флагов и допуска)
 export const optsOf = () => {
   const g = S.dlg;
-  return dnode(g.id, g.node).opts.filter(o => { const x = dopt(g.id, o); return (!x.need || flag(x.need)) && (!x.not || !flag(x.not)) && S.level >= (x.min || 0); });
+  return (dnode(g.id, g.node).opts || []).filter(o => { const x = dopt(g.id, o); return (!x.need || flag(x.need)) && (!x.not || !flag(x.not)) && S.level >= (x.min || 0); });
 };
 
 function showOpts() {
@@ -86,6 +86,7 @@ function showOpts() {
   const n = dnode(g.id, g.node);
   // в допросе уже заданный вопрос помечен — видно, что осталось спросить
   const asked = o => D.dialogs[g.id].kind === 'interview' && flag('q_' + g.id + '_' + o);
+  if (n.input) line(M('dlgType'), 'dim');
   optsOf().forEach((o, i) => line('  <span class="cmd opt" data-c="' + (i + 1) + '">' + (i + 1) + '. ' + topt(g.id, o) + '</span>' + (asked(o) ? ' <span class="dim">' + M('asked') + '</span>' : '')));
   line('  <span class="cmd opt" data-c="0">0. ' + M('dlgLeave') + '</span>', 'dim');
   renderChips(); setGoal();
@@ -109,6 +110,15 @@ export function answer(c) {
   if (g.lockUntil && performance.now() < g.lockUntil) { line(M('dlgLate'), 'dim'); return; }
   const w = c.trim().toLowerCase();
   if (w === '0' || has(ALIAS, w) && (ALIAS[w] === 'exit' || ALIAS[w] === 'end')) return endDialog('quit');
+  const inp = dnode(g.id, g.node).input; // узел, где ответ набирают, а не выбирают
+  if (inp) {
+    if (!w) { line(M('dlgType'), 'dim'); return; }
+    const v = w.replace(/\s+/g, '');
+    if (new RegExp(inp.re, 'i').test(v) || new RegExp(inp.re, 'i').test(toCyr(v))) { clearTimeout(g.timer); g.inTries = 0; return goNode(inp.ok); }
+    g.inTries = (g.inTries || 0) + 1;
+    if (g.inTries < (inp.tries || 1)) { sfx.denied(); line(M('dlgTypeBad', { n: (inp.tries || 1) - g.inTries }), 'al'); return; }
+    clearTimeout(g.timer); return goNode(inp.bad);
+  }
   const list = optsOf(), k = /^\d+[.)]?$/.test(w) ? parseInt(w, 10) : NaN;
   if (!(k >= 1 && k <= list.length)) {
     // команда посреди разговора — объяснить, почему она не сработала
@@ -131,9 +141,10 @@ export function endDialog(kind) {
   if (kind === null) return;
   const d = D.dialogs[g.id];
   // доклад принимается, только если верны все ответы; какой именно неверен — не сообщается
+  let noted = false;
   if (kind === 'report') {
     const right = Object.keys(d.key).every(q => (g.picked || {})[q] === d.key[q]);
-    if (d.lenient) { if (right) setFlag(d.okFlag); kind = 'ok'; } // ошибка не показывается, но меняет финал
+    if (d.lenient) { if (right) setFlag(d.okFlag); else noted = true; kind = 'ok'; } // ошибка не называется, но меняет финал
     else kind = right ? 'ok' : 'rejected';
   }
   if (kind === 'rejected') { sfx.denied(); line(M('reportBad'), 'al'); rule(); return; }
@@ -144,6 +155,7 @@ export function endDialog(kind) {
     // у доклада последний узел уже сказал «Доклад записан» — второй раз не нужно
     const said = d.kind === 'report' && tnode(g.id, g.node).length;
     if (!said && !(scene && scene.some(l => String(l).includes('class="ok"')))) line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
+    if (noted) line(M('reportNoted'), 'dim');
     // задание, которое открывает финальный выбор главы
     // задание, после которого показывается сцена главы (final), и доклад, который открывает выбор (choice)
     if (d.onOk === 'final') { rule(); lines((CH().events.final || []).map(l => fmt(l))); return; }

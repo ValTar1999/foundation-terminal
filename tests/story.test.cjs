@@ -24,7 +24,7 @@ async function play(lang, ending){
   await cmd('96'); ck(P+'«96» = 096', (out().match(/SCP-096 — /g)||[]).length>=1);
   await cmd(ru?'открыть':'open'); ck(P+'«открыть» без номера', has(ru?'Укажите номер объекта':'Enter an object number'));
   await cmd(ru?'подсказка':'hint'); await cmd(ru?'подсказка':'hint'); await cmd(ru?'подсказка':'hint'); await cmd(ru?'подсказка':'hint');
-  ck(P+'подсказки ур.1: 3 ступени, дальше не растут', has('[1/3]') && has('[2/3]') && (out().split('[3/3]').length-1)===2 && has(ru?'допуск 412':'clearance 412'));
+  ck(P+'подсказки ур.1: 3 ступени, дальше не растут', has('[1/3]') && has('[2/3]') && (out().split('[3/3]').length-1)===2 && !has(ru?'Ответ: ':'Answer: ') && !has(ru?'допуск 412':'clearance 412'));
   await cmd(ru?'о проекте':'about'); ck(P+'о проекте', has(ru?'интерактивная история':'interactive story'));
   await cmd(ru?'лицензии':'credits'); ck(P+'лицензии: все авторы', has('Tanhony') && has('thedeadlymoose') && has(ru?'автор неизвестен':'author unknown'));
   await cmd(ru?'список':'list'); ck(P+'список: архив отдельным блоком', has(ru?'Открытый архив':'Open archive') && has('SCP-5000') && out().lastIndexOf('SCP-1471') < out().lastIndexOf(ru?'Открытый архив':'Open archive'));

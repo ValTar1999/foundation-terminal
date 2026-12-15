@@ -60,6 +60,18 @@ for (const L of [['ru', ru], ['en', en]]) for (const [e, v] of Object.entries(L[
   const has = (k, val) => ls.some(x => x.past && x.past[k] === val);
   ck(`${L[0]} гл.9 «${e}»: строки на выборы глав 7, 8 и на остановленное испытание`, has(7, 'tell') && has(7, 'hide') && has(8, 'takebook') && has(8, 'givebook') && ls.some(x => x.flag === 'test_stopped'));
 }
+// подсказки никогда не дают готовый ответ (решение автора Р2): ни «Ответ:», ни готовой команды «допуск <код>» для кода главы
+for (const L of [['ru', ru], ['en', en]]) {
+  const bad = [];
+  for (let n = 1; n <= 9; n++) {
+    const C = n === 1 ? L[1] : L[1].ch[n];
+    for (const [k, arr] of Object.entries(C.hints || {})) (arr || []).forEach((h, i) => {
+      const t = String(h).replace(/<[^>]+>/g, '');
+      if (/(^|\s)(Ответы?|Answers?):/.test(t) || /(допуск|clearance)\s+[\wа-яё:-]*\d|(допуск|clearance)\s+(несмотреть|поветрие|лета|свобода|вальд|кларк|кранц|милосердие|дежурный|dontlook|pestilence|lethe|freedom|wald|clark|kranz|mercy|duty)/i.test(t)) bad.push(n + '.' + k + '.' + (i + 1));
+    });
+  }
+  ck(`${L[0]}: подсказки не дают готовых ответов` + (bad.length ? ' — ' + bad.join(', ') : ''), !bad.length);
+}
 // игрок — сотрудник без указания рода (решение автора Р1): в обращениях к игроку нет мужских форм
 {
   const bad = ['Вы выглядите уставшим', 'ТЫ ВЕРНУЛСЯ', 'ТЫ ПОНЯЛ', 'ТЫ ПРИШЁЛ', 'Ты держался', 'Новенький', 'ты пришёл в себя', 'Я сам\'', 'Он придёт', 'Поверь ему', 'Каким я был'];
