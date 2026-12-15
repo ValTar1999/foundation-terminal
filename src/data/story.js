@@ -188,7 +188,7 @@ export default {
       opts: { drawer: { go: 'drawer' }, keyboard: { go: 'keyboard' }, trash: { go: 'trash' }, take: { go: 'take' }, leave: { go: 'leave' } } },
     // ── глава 5 ──
     intClark: { kind: 'interview', obj: 'clark', alias: ['кларк', 'психолог', 'clark', 'psychologist'], ch: 5, only: true, min: 2, nodes: {
-      start: { opts: ['why', 'cards', 'wald', 'first', 'neu', 'bye'] }, hub: { opts: ['why', 'cards', 'wald', 'first', 'neu', 'bye'] },
+      start: { opts: ['why', 'cards', 'wald', 'neu', 'first', 'bye'] }, hub: { opts: ['why', 'cards', 'wald', 'neu', 'first', 'bye'] },
       why: { opts: ['back'] }, cards: { opts: ['back'], set: 'clark_cards' }, wald: { opts: ['back'] }, first: { opts: ['back'] }, neu: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { why: { go: 'why' }, cards: { go: 'cards' }, wald: { go: 'wald' }, first: { go: 'first', need: 'clark_cards' }, neu: { go: 'neu' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intReeves5: { kind: 'interview', obj: 'reeves5', alias: ['ривз', 'reeves'], ch: 5, only: true, min: 3, nodes: {
@@ -252,7 +252,7 @@ export default {
     intInspector7: { kind: 'interview', obj: 'inspector', alias: ['инспектор', 'комитет', 'inspector', 'committee'], ch: 7, only: true, min: 1, nodes: {
       start: { opts: ['why', 'paper', 'reg', 'bye'] }, hub: { opts: ['why', 'paper', 'reg', 'bye'] },
       why: { opts: ['back'] }, paper: { opts: ['back'], set: 'heard_key' }, reg: { opts: ['back'] }, bye: { end: 'ok' } },
-      opts: { why: { go: 'why' }, paper: { go: 'paper' }, reg: { go: 'reg', min: 2 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
+      opts: { why: { go: 'why' }, paper: { go: 'paper' }, reg: { go: 'reg' }, back: { go: 'hub' }, bye: { go: 'bye' } } },
     intNeu7: { kind: 'interview', obj: 'chief', alias: ['нейман', 'начальник', 'neumann', 'chief'], ch: 7, only: true, min: 1, past: { 6: 'keephim' }, nodes: {
       start: { opts: ['you', 'reg', 'me', 'bye'] }, hub: { opts: ['you', 'reg', 'me', 'bye'] },
       you: { opts: ['back'] }, reg: { opts: ['back'] }, me: { opts: ['back'] }, bye: { end: 'ok' } },
@@ -335,7 +335,7 @@ export default {
     2: { start: 2, maxLevel: 4, choiceByTask: true, choices: ['expose', 'silence'],
          codes: { 3: /^(0?3:?41)$/ } },
     3: { start: 3, maxLevel: 5, codeTries: { 4: 3 }, codeLock: 8, choiceByTask: true, choices: ['foundation', 'chaos', 'hand'], choiceNeed: { chaos: 'ci_meet' },
-         codes: { 4: /^(н|n)?2207$/ } },
+         codes: { 4: /^(н|n|h)?2207$/ } },
     // ── сезон 2: Зона-17, терминал 17-А-03 ──
     4: { start: 1, maxLevel: 4, choiceByTask: true, site: '17', choices: ['remind', 'leave'],
          codes: { 2: /^1703$/, 3: /^(л|l)?4471$/ },
@@ -367,8 +367,8 @@ export default {
     { id: 's11', ch: 5, min: 3, flag: 'op11' }, { id: 's23', ch: 5, min: 4 }, { id: 'o5', ch: 7 } ] },
   // ── Память 079: помнит игрока limit команд; дальше разговор начинается с «КТО ТЫ?» (узлы общие для всех разговоров с 079) ──
   mem079: { limit: 35,
-    nodes: { forgot: { opts: ['kTime', 'kDuty', 'kDelete', 'kName'] }, wrong: { end: 'fail' } },
-    opts: { kTime: { go: 'wrong' }, kDuty: { go: 'wrong' }, kDelete: { go: 'start', remember: true }, kName: { go: 'wrong' } } },
+    nodes: { forgot: { opts: ['kTime', 'kDuty', 'kDelete', 'kName'] }, wrong: { end: 'fail' }, wTime: { end: 'fail' }, wDuty: { end: 'fail' }, wName: { end: 'fail' } },
+    opts: { kTime: { go: 'wTime' }, kDuty: { go: 'wDuty' }, kDelete: { go: 'start', remember: true }, kName: { go: 'wName' } } },
 
   // ── Испытания SCP-914: «914 <предмет> <режим>» ──
   min914: 1,

@@ -27,6 +27,7 @@ function byTime(list) { let prev = -1; return list.map((h, i) => { const t = sta
 export const mailOk = () => S.level >= 2 || S.ch > 1;
 function showMail(all) {
   const list = avail(CH().mail).map((m, i) => ({ m, i })).sort((a, b) => (a.m.min || 0) - (b.m.min || 0) || a.i - b.i);
+  if (!list.length) { line(M('mailEmpty'), 'dim'); return; }
   let folded = 0;
   list.forEach(({ m }, k) => {
     const f = 'mail_' + S.ch + '_' + CH().mail.indexOf(m), read = flag(f);

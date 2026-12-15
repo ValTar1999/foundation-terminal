@@ -1,5 +1,5 @@
 // Сюжет: коды допуска, сюжетные сцены, прорыв 682, концовки, переход между главами, подсказки.
-import { S, rt, save, flag } from '../core/state.js';
+import { S, rt, save, flag, setFlag } from '../core/state.js';
 import { D, L, M, fmt, cmdName } from '../core/i18n.js';
 import { DC, CH, hasCode, codeOk, lastCh, avail, pastOk } from '../core/chapters.js';
 import { sfx } from '../audio/sound.js';
@@ -16,22 +16,23 @@ export function raise(code) {
   const want = S.level + 1;
   if (!code) { line(M('needCode'), 'dim'); return; }
   if (!hasCode(want)) { line(M('noLevel'), 'dim'); return; }
+  if (S.ending) { line(M('codeAfterEnd'), 'dim'); return; }
   if (!codeOk(want, code) && /[a-z]/.test(code) && codeOk(want, toCyr(code))) code = toCyr(code); // код транслитом
   const lim = (DC().codeTries || {})[want]; // код с ограниченным числом попыток (обвинение в главе 3)
-  if (lim && S.lockTo > S.cmds) { sfx.denied(); line(M('codeLocked', { n: S.lockTo - S.cmds }), 'al'); return; }
+  if (lim && S.lockTo > S.cmds) { S.lockTo++; sfx.denied(); line(M('codeLocked', { n: S.lockTo - S.cmds }), 'al'); return; }
   if (!codeOk(want, code)) {
     // код прошлого уровня — не ошибка: игрок просто ввёл его повторно
     for (let l = S.level; l >= 2; l--) if (codeOk(l, code)) { line(M('codeUsed', { n: S.level, next: want }), 'dim'); return; }
     sfx.denied(); line(M('badCode'), 'al');
     if (lim) {
       S.tries = (S.tries || 0) + 1;
-      if (S.tries >= lim) { S.tries = 0; S.lockTo = S.cmds + (DC().codeLock || 8); line(M('codeLock', { n: DC().codeLock || 8 }), 'al'); }
+      if (S.tries >= lim) { S.tries = 0; S.locks = (S.locks || 0) + 1; const n = (DC().codeLock || 8) * 2 ** (S.locks - 1); S.lockTo = S.cmds + n; line(M('codeLock', { n }), 'al'); }
       else line(M('codeTriesLeft', { n: lim - S.tries }), 'dim');
       save();
     }
     return;
   }
-  S.tries = 0; S.lockTo = 0;
+  S.tries = 0; S.lockTo = 0; S.locks = 0;
   S.level = want; if (want === DC().maxLevel && !DC().choiceByTask) S.choice = true;
   save(); // состояние меняется сразу и не зависит от вывода на экран
   bar(M('checking'), 900);
@@ -91,7 +92,7 @@ export function forceEnding() {
   const kind = DC().clock.forced; if (!kind || S.ending) return;
   if (S.dlg) return; // разговор доиграть нельзя — финал после него, на следующей команде
   line(''); lines((CH().clock.timeout || []).map(l => fmt(l)), 'al');
-  S.choice = true; S.endArmed = kind; decide(kind);
+  setFlag('forced_end'); S.choice = true; S.endArmed = kind; decide(kind);
 }
 
 export function endedMsg() {

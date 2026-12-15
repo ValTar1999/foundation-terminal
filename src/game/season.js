@@ -91,10 +91,12 @@ export function clock() {
 }
 
 // ── сканы бумажного архива ──
-const scanList = () => Object.keys(CH().scans || {}).filter(k => S.level >= (CH().scans[k].min || 1) && pastOk(CH().scans[k]));
+// в главе 9 журнал сектора Г лежит под клавиатурой, если в главе 8 его забрали: сканы главы 8 доступны целиком
+const scanSrc = () => CH().scans || (S.ch === 9 && S.past[8] === 'takebook' ? L().ch[8].scans : null);
+const scanList = () => { const a = scanSrc() || {}; const own = a === CH().scans; return Object.keys(a).filter(k => (!own || S.level >= (a[k].min || 1)) && pastOk(a[k])); };
 
 export function scans(arg) {
-  const all = CH().scans;
+  const all = scanSrc();
   if (!all) { line(M('scanNone'), 'dim'); return; }
   const ids = scanList();
   if (!arg) {
@@ -112,4 +114,4 @@ export function scans(arg) {
   if (all[k].set) setFlag(all[k].set);
   rule();
 }
-export const scanTexts = () => scanList().map(k => ({ title: CH().scans[k].title, body: CH().scans[k].body }));
+export const scanTexts = () => scanList().map(k => ({ title: scanSrc()[k].title, body: scanSrc()[k].body }));

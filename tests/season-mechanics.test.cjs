@@ -26,7 +26,7 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const f={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:4,past:{1:'release',2:'expose',3:'foundation'},level:3,seen:3,cmds:40,mem079:2})};
   const u=mk(f); await u.wake();
   o=await u.cmd('допрос 079'); ck('079: через 35 команд снова «КТО ТЫ?»', o.includes('КТО ТЫ?'));
-  o=await u.cmd('1'); ck('079: неверный ответ — процесс отключён', o.includes('НЕ ТВОЁ'));
+  o=await u.cmd('1'); ck('079: неверный ответ — процесс отключён', o.includes('процесс отключён') && o.includes('ВРЕМЯ ЗНАЮТ ВСЕ'));
   // ── ночные часы главы 6 ──
   const c={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:0,chCmd0:0})};
   const v=mk(c); await v.wake();
@@ -37,6 +37,11 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const c3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,choice:true,cmds:200,chCmd0:0,clockWin:'choice',clockCmd0:0})};
   const y=mk(c3); await y.wake();
   o=await y.cmd('часы'); ck('часы: в 03:41 без решения — вынужденный финал «Никого»', o.includes('Решения вы так и не приняли') && st(c3).ending==='nobody');
+  ck('часы: вынужденный финал без «вы закрываете канал»', o.includes('Канал закрывается сам') && !o.includes('Вы закрываете канал'));
+  const cf={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:300,chCmd0:0})};
+  const yf=mk(cf); await yf.wake(); await yf.cmd('часы');
+  o=await yf.cmd('допуск 35'); ck('после вынужденного финала код главы не повышает допуск', st(cf).ending==='nobody' && st(cf).level===3 && o.includes('Глава уже закончилась'));
+  o=await yf.cmd('задания'); ck('после вынужденного финала задания главы закрыты', !/Канал 079[^\n]*не выполнено/.test(o));
   const c5={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,choice:true,cmds:40,chCmd0:0,clockWin:'choice',clockCmd0:40})};
   const y5=mk(c5); await y5.wake();
   o=await y5.cmd('часы'); ck('часы: после доклада — 03:30 и минута за команду', o.includes('03:31') && !st(c5).ending);
@@ -96,11 +101,12 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   o=await a6.cmd('допуск 1111'); ck('гл.3: неверное обвинение — осталось 2 попытки', o.includes('Осталось попыток: 2'));
   await a6.cmd('допуск 2222'); o=await a6.cmd('допуск 3333'); ck('гл.3: третья ошибка закрывает ввод кода', o.includes('закрыла ввод кода') && st(u6).lockTo>st(u6).cmds);
   o=await a6.cmd('допуск 2207'); ck('гл.3: пока ввод закрыт, верный код не принимается', o.includes('Ввод кода закрыт') && a6.lv()==='3');
-  for(let i=0;i<8;i++) await a6.cmd('время');
+  for(let i=0;i<9;i++) await a6.cmd('время');
   o=await a6.cmd('допуск 2207'); ck('гл.3: после паузы верный код принят', a6.lv()==='4');
   const u7={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:8,past:{1:'release',2:'expose',3:'foundation',4:'remind',5:'committee',6:'keepself',7:'tell'},level:2,seen:2})}; const a7=mk(u7); await a7.wake();
   o=await a7.cmd('задания'); const n8=taskNo(o,'Задание: восстановить скан'); await a7.cmd('задание '+n8);
   o=await a7.cmd('1'); ck('гл.8: номер приказа набирают, вариантов нет', o.includes('Наберите ответ') && !o.includes('П-4107'));
+  o=await a7.cmd('журнал'); ck('гл.8: команда во время ввода не тратит попытку', o.includes('Идёт задание') && !o.includes('Осталось попыток'));
   o=await a7.cmd('п-4l07'); ck('гл.8: неверный номер — осталась попытка', o.includes('Осталось попыток: 1'));
   o=await a7.cmd('п-4107'); ck('гл.8: верный номер — скан восстановлен', st(u7).flags.order4107===true);
   const u8={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:5,past:{1:'release',2:'expose',3:'foundation',4:'remind'},level:4,seen:4,flags:{done_wald:true}})}; const a8=mk(u8); await a8.wake();

@@ -18,7 +18,7 @@ async function branchA(){ // RU: изоляция → правда → хаос
   o=await t.cmd('глава 2'); ck(P+'глава 2: начало после изоляции', o.includes('ПРОБЕЛ В ПАМЯТИ') && o.includes('Вы просыпаетесь в медблоке') && t.lv()==='2' && t.chn()==='2');
   o=await t.cmd('почта'); ck(P+'два письма самому себе: настоящее и поддельное', o.includes('прочитай, когда забудешь') && o.includes('Отправлено:') && o.includes('— дежурный') && o.includes('— Дежурный') && !o.includes('ТЫ НЕ ЗАБЫЛ МЕНЯ'));
   o=await t.cmd('допуск 0740'); ck(P+'код из поддельного письма не подходит', o.includes('НЕВЕРНЫЙ КОД') && t.lv()==='2');
-  o=await t.cmd('список'); ck(P+'в главе 2 досье 682 снова закрыто (допуск 2), новые документы видны', o.includes('Личное дело № 4471') && o.includes('SCP-682') && o.includes('допуск 3'));
+  o=await t.cmd('список'); ck(P+'в главе 2 досье 682 снова закрыто (допуск 2), новые документы видны', o.includes('Личное дело — д-р Ф. Нейман') && o.includes('SCP-682') && o.includes('допуск 3'));
   o=await t.cmd('допрос'); ck(P+'гл.2: допрос 079 «снаружи» скрыт после изоляции; 079 гл.1 скрыт', !o.includes('Входящее соединение') && !o.includes('Разговор с SCP-079') && o.includes('психологом'));
   o=await t.cmd('допуск 03:41'); ck(P+'код 03:41 → допуск 3 + сессия Неймана', t.lv()==='3' && o.includes('река забвения'));
   await t.cmd('допрос 939'); o=await t.cmd('1'); ck(P+'939 голосом Неймана', o.includes('доктор Нейман')); await t.cmd('0');
@@ -98,7 +98,7 @@ async function branchD(){ // проверки по отчёту второго �
   const s2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:2,past:{1:'isolate'},level:2,seen:2})}; t=mk(s2); await t.wake();
   o=await t.cmd('106'); ck(P+'106 на допуске 2: протокол вымаран, без [[', !o.includes('[[') && !o.includes('ДАННЫЕ УДАЛЕНЫ].]]'));
   o=await t.cmd('открыть лета'); ck(P+'документ: подпись «архив документов», без [[ и без SCP-lethe', !o.includes('SCP-lethe') && !o.includes('[['));
-  o=await t.cmd('4471'); ck(P+'«4471» открывает дело Неймана', o.includes('Личное дело № 4471'));
+  o=await t.cmd('4471'); ck(P+'«4471» открывает дело Неймана', o.includes('Учётная запись: 4471'));
   o=await t.cmd('список'); ck(P+'гл.2: «Лета» не выдана в списке до допуска 4', !o.includes('«Лета»') && o.includes('Протокол L-19'));
   // подсказки не переносятся между главами
   const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:2,past:{1:'isolate'},level:4,seen:4,choice:true,flags:{done_infirmary:true}})}; t=mk(s3); await t.wake();

@@ -20,7 +20,7 @@ export const topt = (id, o) => L().dialogs[id].opts[o] || (D.dialogs[id].memory 
 
 // разговоры и задания сезона 1 (главы 1–3) в сезонах 2–3 не показываются: в списке главы — только её материалы
 const dlgVisible = id => { const d = D.dialogs[id], c = d.ch || 1; return (d.only ? S.ch === c : S.ch >= c && !(c <= 3 && S.ch >= 4)) && pastOk(d); };
-export const dlgOk = id => S.level >= (D.dialogs[id].min || 1) && (!D.dialogs[id].need || flag(D.dialogs[id].need)) && !(D.dialogs[id].noAfterEnd && S.ending);
+export const dlgOk = id => S.level >= (D.dialogs[id].min || 1) && (!D.dialogs[id].need || flag(D.dialogs[id].need)) && !(D.dialogs[id].noAfterEnd && S.ending) && !(S.ending && flag('forced_end') && D.dialogs[id].ch === S.ch && D.dialogs[id].kind !== 'interview');
 export const dlgList = kind => Object.keys(D.dialogs).filter(id => D.dialogs[id].kind === kind && L().dialogs[id] && dlgVisible(id));
 
 function listDialogs(kind) {
@@ -113,6 +113,7 @@ export function answer(c) {
   const inp = dnode(g.id, g.node).input; // узел, где ответ набирают, а не выбирают
   if (inp) {
     if (!w) { line(M('dlgType'), 'dim'); return; }
+    if (has(ALIAS, w.split(/\s+/)[0])) { line(M('taskBusy'), 'dim'); return; }
     const v = w.replace(/\s+/g, '');
     if (new RegExp(inp.re, 'i').test(v) || new RegExp(inp.re, 'i').test(toCyr(v))) { clearTimeout(g.timer); g.inTries = 0; return goNode(inp.ok); }
     g.inTries = (g.inTries || 0) + 1;
@@ -122,7 +123,7 @@ export function answer(c) {
   const list = optsOf(), k = /^\d+[.)]?$/.test(w) ? parseInt(w, 10) : NaN;
   if (!(k >= 1 && k <= list.length)) {
     // команда посреди разговора — объяснить, почему она не сработала
-    if (isNaN(k) && has(ALIAS, w.split(/\s+/)[0])) { line(M('dlgBusy'), 'dim'); return; }
+    if (isNaN(k) && has(ALIAS, w.split(/\s+/)[0])) { line(M(D.dialogs[g.id].kind === 'task' ? 'taskBusy' : 'dlgBusy'), 'dim'); return; }
     line(list.length === 1 ? M('dlgPick1') : M('dlgPick', { n: list.length }), 'dim'); return;
   }
   const o = dopt(g.id, list[k - 1]);

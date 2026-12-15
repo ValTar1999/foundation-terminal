@@ -91,5 +91,7 @@ export function renderChips() {
     if (dlgList('interview').some(dlgOk)) b.push([cmdName('interview'), cmdName('interview'), '']);
     b.push([cmdName('help'), cmdName('help'), '']);
   }
-  dynEl.innerHTML = b.map(([t, c, k]) => '<button type="button" class="' + k + '" data-run="' + esc(c) + '">' + esc(t) + '</button>').join('');
+  // одна и та же команда — одна кнопка (подсказка «журнал» и постоянная кнопка «журнал»)
+  const seen = new Set(); const u = b.filter(([, c]) => !c || c === '0' || !seen.has(c) && seen.add(c));
+  dynEl.innerHTML = u.map(([t, c, k]) => '<button type="button" class="' + k + '" data-run="' + esc(c) + '">' + esc(t) + '</button>').join('');
 }

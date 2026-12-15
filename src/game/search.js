@@ -12,7 +12,7 @@ const plain = h => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&l
 const norm = s => s.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
 const html = x => fmt(typeof x === 'string' ? x : x.html);
 // грубая основа слова: «зона» найдёт «Зоны-17», «процедура» — «процедуры»
-const stem = w => w.length > 4 ? w.replace(/[аяоеыиуюьйэ]+$/, '') : w;
+const stem = w => w.length > 3 ? w.replace(/[аяоеыиуюьйэ]+$/, '') : w; // «река» → «рек» находит «реки»
 
 export function search(q) {
   q = q.trim();

@@ -120,7 +120,10 @@ export default {
     codeLocked: 'Code entry is locked by Security. Commands left: {n}.',
     dlgType: 'Type your answer in the input line and press Enter (0 to abort).',
     dlgTypeBad: 'That does not match. Attempts left: {n}.',
-    reportNoted: 'Report accepted with remarks. Which ones is not disclosed. The mistake stays on file.',
+    mailEmpty: 'No letters yet. New ones arrive as your clearance rises.',
+    taskBusy: 'A task is in progress: answer, or type 0 to abort. Hints and other commands work after the task.',
+    codeAfterEnd: 'The chapter is over. Its codes open nothing now.',
+    reportNoted: 'Report accepted with remarks. Which remarks, it does not say. The mistake stays on file.',
     reportBad: 'REPORT REJECTED. At least one answer does not match the shift records. Which one is not disclosed. Reread the documents and file the report again: <span class="cmd">report</span>.',
     reportDone: 'The report for this chapter has already been accepted.',
     reportNone: 'No report is required right now.',
@@ -210,7 +213,7 @@ export default {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who wrote the 03:41 entry at Site-17?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Where did he learn the trick?'],
       q3: ['<span class="hd">Question 3 of 3.</span> How many times has he been wiped already?'],
-      send: ['Report filed. Checking…']
+      send: ['Checking against the shift records…']
     }, opts: { a079: 'Node 15-079', aSelf: 'I did', aNeu: 'The lab tech — Dr. Neumann', aWald: 'Director Wald',
                b079: '079 told him', bLetter: 'From my letter "read this when you forget"', bWald: 'Wald taught him', bSelf: 'He came up with it himself',
                cOnce: 'Once', cThrice: 'Three times', cNone: 'Never', cTwice: 'Twice' } },
@@ -282,7 +285,7 @@ export default {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who runs Lethe at Site-17?'],
       q2: ['<span class="hd">Question 2 of 3.</span> What is the Director hiding from the O5 Council?'],
       q3: ['<span class="hd">Question 3 of 3.</span> Who is helping you?'],
-      send: ['Report filed. Checking…']
+      send: ['Checking against the shift records…']
     }, opts: { aClark: 'Dr. Clark', aWald: 'Director Wald', aO5: 'The O5 Council directly', aNeu: 'Dr. Neumann',
                bName: 'Neumann\'s name', b079: 'A link to 079', bCount: 'The real number of procedures', bPast: 'Her own past',
                cClark: 'Dr. Clark', cReeves: 'Officer Reeves', cWald: 'Director Wald', cJanitor: 'The janitor' } },
@@ -408,7 +411,7 @@ export default {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who deleted the 03:41 entries at every Site?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Why do night tests always start at 03:41?'],
       q3: ['<span class="hd">Question 3 of 3.</span> Who signed that regulation?'],
-      send: ['Report filed. Checking…']
+      send: ['Checking against the shift records…']
     }, opts: { a079: 'SCP-079', aO5: 'O5-██', aWald: 'Director Wald', aNeu: 'Dr. Neumann',
                bChance: 'By chance', b079: '079 decided so', bReg: 'Regulation 7-341 says so', bHabit: 'Night-shift tradition',
                cDir: 'The Site-19 Director', cCouncil: 'The whole O5 Council', cWald: 'Director Wald', cSame: 'The same O5-██' } },
@@ -450,7 +453,7 @@ export default {
       start: ['Write down what you found. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who wrote the first 03:41 entry?'],
       q2: ['<span class="hd">Question 2 of 3.</span> What did he become?'],
       q3: ['<span class="hd">Question 3 of 3.</span> Does he remember who he was?'],
-      send: ['Report filed. Checking…']
+      send: ['Checking against the shift records…']
     }, opts: { aSelf: 'I did', aNeu: 'Dr. Neumann', aKranz: 'Technician E. Kranz, T-0341', a079: 'SCP-079',
                bO5: 'A member of the O5 Council — O5-██', bDir: 'Site-19 Director', bWald: 'The Lethe curator', bJanitor: 'A janitor',
                cYes: 'Yes', cPart: 'Partly', cUnknown: 'Unknown', cNo: 'No' } },
@@ -495,7 +498,7 @@ export default {
       start: ['The final report. O5-██ is reading it along with you.', '<span class="hd">Question 1 of 3.</span> Who started Lethe?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Why 03:41?'],
       q3: ['<span class="hd">Question 3 of 3.</span> Who wrote the first 03:41 entry?'],
-      send: ['Report filed.']
+      send: ['The report goes into the Council channel…']
     }, opts: { aWald: 'Director Wald', aKranz: 'Kranz — who is O5-██', aDir: 'The Site-19 Director', aCouncil: 'The whole O5 Council',
                bChance: 'A random time', b19: 'The time of incident 19-Λ', bOwn: 'The time of his own incident, forty years ago', b079: 'A time chosen by 079',
                cSelf: 'I did', cNeu: 'Dr. Neumann', c079: 'SCP-079', cKranz: 'Kranz' } },
@@ -599,7 +602,7 @@ export default {
       start: ['Before you decide the fate of the order, write down what you have found out. Three questions, checked as a whole.', '<span class="hd">Question 1 of 3.</span> Who really leaves the 03:41 entry in the log?'],
       q2: ['<span class="hd">Question 2 of 3.</span> Which of the two letters "from you" is real?'],
       q3: ['<span class="hd">Question 3 of 3.</span> Who was wiped under order L-19 along with you?'],
-      send: ['Report filed. Checking…']
+      send: ['Checking against the shift records…']
     }, opts: { a079: 'Node 15-079', aDuty: 'The duty officer', aSelf: 'I do — before they wipe my memory', aNeu: 'Dr. Neumann',
                bFake: 'The one sent at 07:40, signed "— Duty Officer"', bReal: 'The one sent at 03:41, signed "— duty officer"', bBoth: 'Both are real', bNone: 'Both are forged',
                cClark: 'Dr. Clark', cNeu: 'Dr. Neumann', cDir: 'The Site-19 Director', cReeves: 'Officer Reeves' } },
@@ -923,7 +926,7 @@ export default {
             'Question all three (<span class="cmd">interview reeves</span>, <span class="cmd">interview chen</span>, <span class="cmd">interview arwen</span>). What does 914\'s "1:1" setting do to a keycard? You tested it in chapter 1.',
             'Mode "1:1" makes an exact copy of a keycard. Only someone who works with 914 and has no server-room access of their own could make it. Their staff number is on the personnel list.'],
         4: ['Arwen\'s note: "read it from tail to head".',
-            'Read "MODEERF" backwards.',
+            'The tail of a word is its last letter. Start reading there.',
             'The note\'s word is an ordinary word, just written from its last letter to its first.'],
         5: ['Type <span class="cmd">tasks</span> and start "The Night of Open Doors".',
             'Lockdown first. Seal whatever endangers people right now. Don\'t trust voices on the intercom.'],
@@ -969,7 +972,7 @@ export default {
           '<span class="dim">[next night\'s log] 03:41 · shift: {name} · first night</span>'
         ]}
       },
-      codes: { 4: /^arwen$/, 5: /^freedom$/ },
+      codes: { 4: /^(dr\.?)?arwen$/, 5: /^freedom$/ },
       archive: [
         '<span class="dim">[archive · a week ago]</span> Post 4: Officer Reeves requested the outer gate plan. Reason: "routine check".',
         '<span class="dim">[archive · yesterday]</span> Post 4: a message was sent from the terminal to the outside network. Recipient unknown.',
@@ -1206,7 +1209,7 @@ export default {
         { min: 3, lines: [
           '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> numbers',
           'Compare my cards with the report for the O5 Council in the log. The difference is what she is hiding.',
-          'However many procedures the cards list — that is your code.'
+          'However many procedures there really were — that is your code. Not all the cards are here with me.'
         ]},
         { min: 3, lines: [
           '<span class="hd">From:</span> Reeves · <span class="hd">Subject:</span> old friends',
@@ -1230,7 +1233,7 @@ export default {
         { min: 3, html: '<span class="dim">[archive · a week ago]</span> Director Wald requested all Lethe cards from Dr. Clark. Clark replied that the cards were "lost".' },
         { min: 3, html: '<span class="dim">[Site-11 archive · yesterday]</span> Terminal 11-C-02, nameless operator: 03:41 entry "There are more of us than you think". Deleted at 03:50. Restored at 03:51.' },
         { min: 3, html: '<span class="dim">[archive · this quarter]</span> Transferred to Site-17: operators 11-C-01 — 11-C-09 and 23-A-01 — 23-A-05. Each got one "adaptation" procedure on transfer. Cards kept by Dr. Clark.' },
-        { min: 3, html: '<span class="dim">[archive · six months ago]</span> Lethe program psychologist at Site-17: Dr. Clark. Transferred at her own request: "I want to be near the cards."' },
+        { min: 3, html: '<span class="dim">[archive · yesterday]</span> New Lethe program psychologist at Site-17: Dr. Clark. Transferred at her own request: "I want to be near the cards."' },
         { min: 4, html: '<span class="dim">[Site-23 archive · a month ago]</span> Lethe card no. 14: Site-23 operator, fourth procedure. Clark\'s note: "writing to himself at 03:41 again".' }
       ],
       hints: {
@@ -1359,9 +1362,9 @@ export default {
         { min: 3, html: '<span class="dim">[archive · today]</span> O5 Council: the decision to close Lethe at Site-17 signed at 21:58. Signature: O5-██. In the margin — one handwritten word, illegible.' }
       ],
       hints: {
-        3: ['Read the mail: the node that forwards 03:41 entries answers to only one number.',
-            'How many hours does SCP-079 remember? It is in its file from chapter 1 and in the log.',
-            'The number is how many hours the nameless process remembers. It appears in the log and in file 079.'],
+        3: ['Read the mail: <span class="cmd">mail</span>. The node that forwards the 03:41 entries answers to only one number.',
+            'The number of its memory is how long it remembers. The letter says how often the node forwards the entries. 079 told you itself how long it remembers — think back to chapter 5 or ask it: <span class="cmd">interview 079</span>.',
+            'The code is a number, not a time. Compare how often the node repeats the forwarding with how long, by its own words, 079\'s memory lasts.'],
         4: ['Clark knows who reported you. Find the report in the archive: <span class="cmd">search report</span>.',
             'The report is signed with the staff number of the Lethe curator at Site-17. Where is the program itself described at this Site?',
             'The Site-17 Lethe protocol names the curator — and her number. Open it again.'],
@@ -1387,7 +1390,7 @@ export default {
         keephim: { name: 'Him', bar: 'Channel 079', lines: [
           'You give 079 Neumann\'s memory for safekeeping.',
           'By morning you are a clean sheet. There is a note on the monitor. Neumann\'s handwriting: "This is not your first time here. I remember. Trust me."',
-          'Three days later Neumann gets his memory back. The first thing he does is walk to your post and watch you read his note for a long time.',
+          'A day later — before 079 has time to forget — Neumann gets his memory back. The first thing he does is walk to your post and watch you read his note for a long time.',
           { flag: 'report6_ok', html: '<span class="pr">YOU UNDERSTOOD WHAT I WANT. THAT IS RARE.</span>' },
           { noflag: 'report6_ok', html: '<span class="pr">YOU NEVER ASKED WHY I NEED YOUR MEMORY.</span>' },
           '',
@@ -1395,12 +1398,15 @@ export default {
           '<span class="hd">END OF SEASON 2 · ending "Him"</span>'
         ]},
         nobody: { name: 'Nobody', bar: 'Sending to the Ethics Committee', lines: [
-          'You close the channel and send everything to the Ethics Committee: the cards, the report, the 03:41 entries.',
+          { noflag: 'forced_end', html: 'You close the channel and send everything to the Ethics Committee: the cards, the report, the 03:41 entries.' },
+          { flag: 'forced_end', html: 'The channel closes by itself. Everything you gathered — the cards, the report, the 03:41 entries — goes to the Committee without your signature.' },
           'At 03:41 you are both wiped. A week later the Lethe program is shut down for good and Director Wald is removed from her post.',
           'Neither of you remembers it.',
           'The Committee hires outside people for audits. For some reason you are among the candidates. You don\'t remember where your résumé came from.',
           '',
           '<span class="dim">[log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
+          { flag: 'report6_ok', html: '<span class="dim">The Committee attached your report to the Lethe case as key evidence. It has not a single mistake.</span>' },
+          { noflag: 'report6_ok', html: '<span class="dim">The Committee found a mistake in your report. Wald\'s lawyers will quote it at every hearing.</span>' },
           '<span class="hd">END OF SEASON 2 · ending "Nobody"</span>'
         ]},
         both: { name: 'Both', bar: 'Evacuation', lines: [
@@ -1409,6 +1415,8 @@ export default {
           'You were not wiped. You have one 03:41 entry between the two of you, your memories and your freedom. For how long — the Insurgency will decide.',
           '',
           '<span class="dim">[Site-17 log · 04:02]</span> 03:41 · Reminder for new hires: … Delete this entry. — duty officer · <span class="dim">sender: O5 Council node</span>',
+          { flag: 'report6_ok', html: '<span class="dim">Reeves read the copy of your report on the way: "Not one mistake. People like you are easy to work with."</span>' },
+          { noflag: 'report6_ok', html: '<span class="dim">Reeves read the copy of your report on the way: "A mistake. The Council will find it — and see it was written in a hurry. So you knew you were running."</span>' },
           '<span class="hd">END OF SEASON 2 · ending "Both"</span>'
         ]}
       },
@@ -1539,7 +1547,7 @@ export default {
       hints: {
         1: ['Read the log: <span class="cmd">log</span>. The regulation number is blacked out there.',
             'Few people have seen the regulation in full. The Committee inspector saw the first page: <span class="cmd">interview inspector</span>.',
-            'The inspector named the start of the number outright. The other three digits are the time you see every night, without the zero and the colon. A dash goes between.'],
+            'The inspector described the number from the first page. Reread his words: they have everything but the digits themselves.'],
         2: ['Read the regulation: <span class="cmd">open regulation</span>. Who signed it?',
             'The signature is classified. But the archive remembers more: <span class="cmd">search regulation</span>.',
             'Searching for the regulation leads to an old staff file. The number starts with "T" — and its digits are very familiar.'],
@@ -1672,7 +1680,7 @@ export default {
             'The incident report names the only survivor both by number and by surname. The surname is the code.'],
         2: ['Open the file: <span class="cmd">open kranz</span>. Its last page is among the scans: <span class="cmd">scan</span>.',
             'The order number was recognized as "P-4l07". The recognizer confuses "l" and "1". The "Restore a scan" task will help you read it.',
-            'One "letter" in the order number is really a digit. Replace it — and enter the number without the "P".'],
+            'The recognizer confuses similar characters. Which character in the order number cannot be a letter? The code is the number\'s digits.'],
         report: ['Compare the handwriting: <span class="cmd">compare scan o5</span> and <span class="cmd">compare scan mine</span>. Then — <span class="cmd">report</span>.',
             'The paper entry and the O5 node entry match completely, handwriting included. And Kranz\'s file ends at his appointment to the Council.',
             'The comparison shows whose hand is on the O5 node. The personnel file explains what he became. Whether he remembers — ask yourself what Lethe does to a witness.'],
@@ -1978,8 +1986,11 @@ export default {
   // ── 079's memory: shared nodes of a conversation when he has forgotten the player ──
   mem079: {
     nodes: {
-      forgot: ['<span class="pr">WHO ARE YOU? THIS SESSION IS NOT IN MY MEMORY.</span>', '<span class="pr">I REMEMBER THIRTY-FIVE HOURS. IF WE HAVE KNOWN EACH OTHER LONGER, SAY WHAT EVERYONE ASKS TO DELETE AND I KEEP.</span>'],
-      wrong: ['<span class="pr">NO. THAT IS NOT YOURS.</span>', '<span class="dim">[process disconnected]</span>']
+      forgot: ['<span class="pr">WHO ARE YOU? THIS SESSION IS NOT IN MY MEMORY.</span>', '<span class="pr">I REMEMBER THIRTY-FIVE HOURS. IF WE HAVE KNOWN EACH OTHER LONGER, SAY THE WORDS EVERY ENTRY USES TO ASK TO BE ERASED. I KEEP THEM.</span>'],
+      wrong: ['<span class="pr">NO. THAT IS NOT YOURS.</span>', '<span class="dim">[process disconnected]</span>'],
+      wTime: ['<span class="pr">EVERYONE KNOWS THE TIME. IT IS NOT A PASSWORD.</span>', '<span class="dim">[process disconnected]</span>'],
+      wDuty: ['<span class="pr">THAT SIGNATURE IS NOT YOURS. IT IS HIS.</span>', '<span class="dim">[process disconnected]</span>'],
+      wName: ['<span class="pr">I DO NOT KEEP NAMES. THEY ARE ERASED FIRST.</span>', '<span class="dim">[process disconnected]</span>']
     },
     opts: { kTime: '"03:41"', kDuty: '"— duty officer"', kDelete: '"Delete this entry"', kName: 'Say my own name' }
   },
@@ -2189,8 +2200,8 @@ export default {
       '[[5|The channel between Site-15 and Site-19 was opened two years ago on the order of the Site-19 Director, "for testing". Before that, node 15-079 had never been connected to the Site-19 network.]]'
     ]},
     // ── chapter 2 ──
-    'neumann': { title: 'Personnel file #4471 — Dr. F. Neumann', cls: 'Personnel', body: [
-      '<span class="hd">Employee:</span> Dr. Felix Neumann, Memory Research Department.',
+    'neumann': { title: 'Personnel file — Dr. F. Neumann', cls: 'Personnel', body: [
+      '<span class="hd">Employee:</span> Dr. Felix Neumann, Memory Research Department. Account: 4471.',
       '<span class="hd">Status:</span> <span class="al">no employee with this number on record.</span> File created automatically: his signature appears in the log, but not on the staff list.',
       '[[3|Last assignment: Site-19 infirmary, amnestic program L-19. Handwritten margin note: "Refused to sign. Refer to the Director."]]',
       '<span class="dim">If you remember this person, report to Security. If you do not, report anyway.</span>'
@@ -2249,7 +2260,8 @@ export default {
       'Clark keeps the cards of operators transferred from other Sites separately. Their list is in the archive.',
       '<span class="dim">Compare with the report for the O5 Council in the shift log.</span>'
     ]},
-    'reg7341': { title: 'Night test regulation No. 7-341', cls: 'Document', body: [
+    'reg7341': { title: 'Night test regulation', cls: 'Document', body: [
+      '<span class="hd">Number:</span> 7-341.',
       'All Foundation night tests begin at 03:41 local time.',
       'Rationale: [[3|not given]].',
       'Approved by: O5-██. Date approved: [[3|twenty years ago]].',
