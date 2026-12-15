@@ -28,7 +28,7 @@ export const FILES = all => {
 // документ по имени: «открыть нейман» → id из story.js (alias)
 export const fileId = a => (Object.keys(D.files).find(k => (D.files[k].alias || []).includes(a)) || a);
 // записи журнала и письма открываются по уровням допуска: строка — всегда, { min } — с уровня min
-export const avail = arr => arr.filter(x => typeof x === 'string' || (S.level >= (x.min || 0) && pastOk(x)));
+export const avail = arr => arr.filter(x => typeof x === 'string' || (S.level >= (x.min || 0) && pastOk(x) && (!x.flag || !!S.flags[x.flag])));
 
 // [[N|текст]] — текст скрыт, пока допуск ниже N
 export const red = t => t.replace(/\[\[(\d)\|((?:[^\]]|\](?!\]))+)\]\]/g, (m, n, s) =>

@@ -12,7 +12,7 @@ const sampleOf = w => {
 export function compare(args) {
   const S = DC().samples || {}, T = CH().samples || {}, TR = CH().traits || {};
   if (!Object.keys(S).length) { line(M('cmpNone'), 'dim'); return; }
-  const list = () => { line(M('cmpHead')); Object.keys(S).forEach(k => line('  <span class="cmd">' + T[k].words[0] + '</span> — ' + T[k].name)); line(M('cmpHow'), 'dim'); };
+  const list = () => { line(M('cmpHead')); Object.keys(S).forEach(k => line('  <span class="cmd">' + T[k].words[0] + '</span> — ' + T[k].name)); const ks = Object.keys(S); line(M('cmpHow', { a: T[ks[0]].words[0], b: T[ks[1] || ks[0]].words[0] }), 'dim'); };
   if (args.length < 2) return list();
   const a = sampleOf(args[0]), b = sampleOf(args[1]);
   if (!a || !b) { line(M('cmpUnknown'), 'dim'); return list(); }

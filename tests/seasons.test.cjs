@@ -29,7 +29,7 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   o=await t.cmd('сверить запись моя'); ck('сверка: форма ваша, рука нет', o.includes('Совпадений: 4') && o.includes('✗ прямой почерк'));
   o=await t.cmd('сверить зебра моя'); ck('сверка: неизвестный образец', o.includes('Такого образца нет'));
   o=await t.cmd('поиск нейман'); ck('гл.4: поиск — он взял ваше письмо', o.includes('прочитай, когда забудешь'));
-  await t.cmd('доклад'); await t.cmd('3'); await t.cmd('2'); o=await t.cmd('4'); ck('гл.4: доклад принят → выбор', o.includes('Доклад записан') && st(s).choice===true);
+  await t.cmd('доклад'); await t.cmd('3'); await t.cmd('2'); o=await t.cmd('2'); ck('гл.4: доклад принят (стирали трижды) → выбор', o.includes('Доклад записан') && st(s).choice===true);
   await t.cmd('напомнить'); o=await t.cmd('напомнить'); ck('гл.4: концовка «Напомнить»', o.includes('Меня зовут Феликс') && o.includes('глава 5'));
   // ── глава 5 ──
   o=await t.cmd('глава 5'); ck('гл.5: вступление после «Напомнить»', o.includes('ДИРЕКТОР ВАЛЬД') && o.includes('вспомнил своё имя') && t.lv()==='2');
@@ -42,13 +42,14 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   o=await t.cmd('задания'); const n5=taskNo(o,'Задание: разговор с директором');
   await t.cmd('задание '+n5); o=await t.cmd('2'); ck('гл.5: кофе Вальд — провал', o.includes('засыпаете'));
   await t.cmd('задание '+n5); await t.cmd('3'); o=await t.cmd('2'); ck('гл.5: ушли с картами → нужен доклад', o.includes('Карты Кларк всё ещё у вас') && st(s).choice!==true);
+  ck('гл.5: сразу после задания — цель «доклад» и кнопка доклада (без лишней команды)', /доклад/i.test(t.d.getElementById('goal').textContent) && [...t.d.getElementById('dyn').querySelectorAll('button')].some(b=>b.textContent==='доклад'));
   await t.cmd('доклад'); await t.cmd('2'); await t.cmd('3'); o=await t.cmd('1'); ck('гл.5: доклад принят', o.includes('Доклад записан') && st(s).choice===true);
   await t.cmd('ривзу'); o=await t.cmd('ривзу'); ck('гл.5: концовка «Ривз»', o.includes('концовка «Ривз»'));
   // ── глава 6 ──
   o=await t.cmd('глава 6'); ck('гл.6: приказ O5 о закрытии «Леты»', o.includes('ПЕРВАЯ НОЧЬ') && o.includes('Повстанцы получили список') && t.lv()==='3');
   o=await t.cmd('допуск 35'); ck('гл.6: код 35 → канал 079', t.lv()==='4' && o.includes('ТОЛЬКО ОДНОЙ'));
-  o=await t.cmd('поиск рапорт'); ck('гл.6: рапорт подписан Д-1717', o.includes('Д-1717'));
-  o=await t.cmd('допуск Д-1717'); ck('гл.6: код Д-1717 → задание', t.lv()==='5');
+  o=await t.cmd('поиск рапорт'); ck('гл.6: рапорт подписан А-1717', o.includes('А-1717'));
+  o=await t.cmd('допуск А-1717'); ck('гл.6: код А-1717 → задание', t.lv()==='5');
   o=await t.cmd('задания'); const n6=taskNo(o,'Задание: канал 079');
   await t.cmd('задание '+n6); await t.cmd('1'); o=await t.cmd('1'); ck('гл.6: канал открыт → доклад', o.includes('В нём одно место') && o.includes('доклад'));
   await t.cmd('доклад'); await t.cmd('3'); await t.cmd('2'); o=await t.cmd('4'); ck('гл.6: доклад отправлен, флаг верного ответа', o.includes('Доклад отправлен') && st(s).flags.report6_ok===true);
@@ -102,6 +103,6 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const z={'scp-lang':'ru','scp-term':JSON.stringify({name:'Ия',ch:5,past:{1:'isolate',2:'expose',3:'foundation',4:'leave'},level:2,seen:2})};
   const v=mk(z); await wait(500); ck('заставка: Зона-17 до входа', v.out().includes('ТЕРМИНАЛ ЗОНЫ-17') && v.d.body.classList.contains('site17') && v.d.getElementById('t-model').textContent==='терминал 17-А-03');
   await v.wake(); ck('загрузка: узел и канал Зоны-17', v.out().includes('УЗЕЛ ЗОНЫ-17') && v.out().includes('Канал связи Зоны-17') && !v.out().includes('Зоны-19'));
-  o=await v.cmd('выход'); o=await v.cmd('выход'); await wait(9000); ck('после выхода — снова Зона-19', v.out().includes('УЗЕЛ ЗОНЫ-19') && !v.d.body.classList.contains('site17'));
+  o=await v.cmd('сброс'); o=await v.cmd('сброс'); await wait(9000); ck('после выхода — снова Зона-19', v.out().includes('УЗЕЛ ЗОНЫ-19') && !v.d.body.classList.contains('site17'));
   console.log(R.join('\n')); process.exit(0);
 })();

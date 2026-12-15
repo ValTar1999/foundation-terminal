@@ -25,7 +25,7 @@ function mk(store){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToB
   ck('старое сохранение без seen не повторяет сцену', !t.has('THE DOCTOR KNOWS'));
   await t.cmd('list'); ck('список: 079 вымаран на ур.3', t.has('SCP-███ — [DATA EXPUNGED]') && !t.has('Old AI'));
   await t.cmd('hello!'); ck('«hello!» работает', t.has('HELLO, VERA'));
-  await t.cmd('exit'); await t.cmd('list'); ck('после «exit» и другой команды подтверждение сбрасывается', !!st['scp-term']);
+  await t.cmd('reset'); await t.cmd('list'); ck('после «reset» и другой команды подтверждение сбрасывается', !!st['scp-term']);
   st={'scp-lang':'ru','scp-term':JSON.stringify({name:'Вера',level:3,seen:3})}; t=mk(st); await t.wake();
   await t.cmd('допуск поветрием'); ck('код 4 в творительном падеже', t.d.getElementById('lvlnum').textContent==='4');
   await t.cmd('кто ты'); ck('«кто ты» на ур.4 — «открой моё дело»', t.has('ОТКРОЙ МОЁ ДЕЛО'));

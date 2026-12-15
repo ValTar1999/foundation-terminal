@@ -1,7 +1,7 @@
 // Досье объектов: список, открытие, расшифровка SCP-3000, авторы оригиналов.
 import { S, save } from '../core/state.js';
 import { D, L, M, fmt } from '../core/i18n.js';
-import { FILES, red } from '../core/chapters.js';
+import { FILES, red, DC } from '../core/chapters.js';
 import { esc } from '../core/util.js';
 import { sfx } from '../audio/sound.js';
 import { line, lines, call, bar, narrow, rule } from '../ui/output.js';
@@ -9,7 +9,7 @@ import { line, lines, call, bar, narrow, rule } from '../ui/output.js';
 export const help = () => lines(narrow() ? L().helpShort.map(c => '  <span class="cmd">' + c + '</span>') : L().help);
 
 export function list() {
-  line(M('listHead'));
+  line(M('listHead', { site: DC().site || '19' }));
   const slim = narrow();
   // скрытый 3000 появится в списке, когда файл расшифрован; архив — отдельным блоком ниже
   let archHead = false;
@@ -36,8 +36,9 @@ export function openFile(n) {
   bar(/^\d+$/.test(n) ? M('archive', { n }) : M('archiveDoc'), 1600 + Math.random() * 600);
   rule();
   line('<span class="hd">' + f.title + '</span>');
-  line(M('objClass') + ': <span class="hd">' + f.cls + '</span>');
-  f.body.forEach(b => line(red(b)));
+  line(M(/^\d+$/.test(f.id) ? 'objClass' : 'docClass') + ': <span class="hd">' + f.cls + '</span>');
+  // строка досье может быть только для части глав: { ch: [от, до], html }
+  f.body.filter(b => typeof b === 'string' || (S.ch >= b.ch[0] && S.ch <= b.ch[1])).forEach(b => line(red(typeof b === 'string' ? b : b.html)));
   if (f.orig) line(M('origCredit'));
   else line(M(f.url ? 'hubCredit' : 'fileCredit', { url: f.url || D.url(n), id: n, title: f.title, author: whoWrote(f.authors || []) }));
   rule();

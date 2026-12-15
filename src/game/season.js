@@ -30,9 +30,16 @@ export function remember() { S.mem079 = S.cmds; save(); }
 
 // ── ночные часы главы 6 ──
 const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+// Время идёт от команд, но держится в «окне» текущего этапа главы, чтобы совпадать с текстом сцен:
+// окно задаётся допуском (levels), а после ключевых событий — флагом (flags, последний сработавший важнее)
+// и выбором финала (choice). Внутри окна каждая команда двигает часы на step минут.
 export function clockMin() {
   const c = DC().clock; if (!c) return null;
-  return Math.min(c.stop, c.from + c.step * Math.max(0, S.cmds - (S.chCmd0 || 0)));
+  let win = (c.levels && c.levels[S.level]) || [c.from, c.stop];
+  Object.keys(c.flags || {}).forEach(f => { if (flag(f)) win = c.flags[f]; });
+  if (S.choice && c.choice) win = c.choice;
+  const run = c.from + c.step * Math.max(0, S.cmds - (S.chCmd0 || 0));
+  return Math.min(c.stop, win[1], Math.max(win[0], run));
 }
 export const clockText = () => { const m = clockMin(); return m == null ? '' : hhmm(m); };
 

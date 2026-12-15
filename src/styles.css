@@ -103,7 +103,7 @@ form label{color:var(--ph-dim);white-space:nowrap;max-width:45%;overflow:hidden;
 .chips button{font:15px "IBM Plex Mono",monospace;color:#cfeedd;background:#0b160f;border:1px solid var(--line);border-radius:10px;padding:0 16px;min-height:46px;cursor:pointer}
 .chips button:hover{border-color:var(--ph-dim)}
 .chips button.main{background:var(--ph);border-color:var(--ph);color:#04120a;font-weight:600;box-shadow:0 0 18px rgba(90,255,140,.25)}
-.chips button.opt{min-width:46px;font-weight:600}
+.chips button.opt{min-width:46px;font-weight:600;text-align:left;max-width:100%;white-space:normal;line-height:1.3;padding:8px 14px}
 .chips button.alert{border-color:var(--alert);background:#2a0d0b;color:#ffd9d6}
 button:focus-visible{outline:2px solid var(--ph);outline-offset:2px}
 #in:focus-visible{outline:none}

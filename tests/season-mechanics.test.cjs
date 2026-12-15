@@ -31,12 +31,16 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const c={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:0,chCmd0:0})};
   const v=mk(c); await v.wake();
   o=await v.cmd('часы'); ck('часы: смена идёт с 22:00', o.includes('На часах смены: 22:0'));
-  const c2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:34,chCmd0:0})};
+  const c2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:69,chCmd0:0})};
   const x=mk(c2); await x.wake();
   o=await x.cmd('часы'); ck('часы: в 01:30 — обход медблока', o.includes('Медблок начал обход') && st(c2).flags.clock_6_1530===true);
-  const c3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:200,chCmd0:0})};
+  const c3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,choice:true,cmds:200,chCmd0:0})};
   const y=mk(c3); await y.wake();
   o=await y.cmd('часы'); ck('часы: стоят на 03:40, игра не проиграна', o.includes('03:40') && !st(c3).ending);
+  const c4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,cmds:300,chCmd0:0})};
+  const z4=mk(c4); await z4.wake();
+  o=await z4.cmd('часы'); ck('часы: на допуске 5 до канала не дальше 03:10 (сцена канала — 03:12)', o.includes('03:10'));
+  o=await z4.cmd('журнал'); ck('журнал: записи по времени, без будущего (03:10 — только после канала)', !o.includes('[03:10]') && o.indexOf('[22:30]') < o.indexOf('[00:45]') && o.indexOf('[00:45]') < o.indexOf('[02:40]'));
   ck('ошибок JS нет (часы)', !v.errs.length && !x.errs.length && !y.errs.length);
   // EN: сеть и часы
   const e={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',ch:6,past:{1:'isolate',2:'silence',3:'hand',4:'leave',5:'committee'},level:3,seen:3})};
@@ -53,5 +57,17 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const n7=P7('nobody'); const q=mk(n7); await q.wake();
   o=await q.cmd('почта'); ck('гл.7 «Никого»: назначение архивариусом', o.includes('Ваше личное дело пустое'));
   ck('ошибок JS нет (гл.7)', !g.errs.length && !h.errs.length && !q.errs.length);
+  // ── понятный ввод (по итогам плейтеста) ──
+  const u1={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',level:2,seen:2})}; const a1=mk(u1); await a1.wake();
+  o=await a1.cmd('открой 096'); ck('«открой 096» открывает досье', o.includes('SCP-096'));
+  o=await a1.cmd(';ehyfk'); ck('английская раскладка: «;ehyfk» = журнал', o.includes('[03:41]'));
+  o=await a1.cmd('dopusk'); ck('транслит: «dopusk» = допуск', !o.includes('Неизвестная команда'));
+  o=await a1.cmd('что делать?'); ck('«что делать?» — подсказка', o.includes('[1/') || o.includes('Подсказка') || o.includes('подсказ'));
+  o=await a1.cmd('2'); ck('одна цифра вне разговора — объяснение, не «SCP-002 не найден»', o.includes('номер ответа сейчас не нужен'));
+  o=await a1.cmd('выход'); ck('«выход» ничего не стирает', o.includes('Выходить не нужно') && !!u1['scp-term']);
+  o=await a1.cmd('поиск правило'); ck('поиск ищет по досье', o.includes('[досье'));
+  ck('ошибок JS нет (ввод)', !a1.errs.length);
+  const u2={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',ch:9,past:{1:'isolate',2:'silence',3:'hand',4:'remind',5:'reeves',6:'both',7:'hide',8:'takebook'},level:2,seen:2})}; const a2=mk(u2); await a2.wake();
+  o=await a2.cmd('clearance duty officer'); ck('EN гл.9: «clearance duty officer» принимается', a2.lv()==='3');
   console.log(R.join('\n')); process.exit(0);
 })();

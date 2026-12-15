@@ -13,7 +13,7 @@ function mk(store){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToB
   const st={'scp-lang':'ru','scp-term':JSON.stringify({name:'Тест',level:1,seen:1})}; let t=mk(st); await t.wake();
   let o=await t.cmd('задания'); ck('список заданий', o.includes('обход камеры SCP-173') && o.includes('не выполнено') && o.includes('допуск 3'));
   o=await t.cmd('задание 1'); ck('задание 1 началось, приглашение изменилось', o.includes('Ночной обход') && t.d.getElementById('prompt').textContent.startsWith('обход'));
-  o=await t.cmd('помощь'); ck('в задании ввод — только номер', o.includes('Выберите номер варианта'));
+  o=await t.cmd('помощь'); ck('в задании ввод — только номер (команда объясняет, почему не сработала)', o.includes('Идёт разговор') && o.includes('0 — прервать'));
   o=await t.cmd('1'); ck('войти одному — гибель и провал', o.includes('Хруст') && o.includes('Задание провалено') && !t.d.getElementById('prompt').textContent.startsWith('обход'));
   await t.cmd('задание 1'); await t.cmd('2'); await t.cmd('2'); o=await t.cmd('2');
   ck('правильный путь — задание выполнено', o.includes('аварийный свет') && o.includes('Задание выполнено') && JSON.parse(st['scp-term']).flags.done_patrol173);

@@ -85,7 +85,7 @@ async function branchC(){ // RU: длань из сохранения + пере
   ck(P+'перезагрузка в гл.2: недосмотренная сцена', o.includes('река забвения'));
   const s3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:99,past:{1:'zzz'},level:9})}; t=mk(s3); await t.wake();
   ck(P+'испорченное сохранение (глава 99) не ломает', !t.errs.length && t.chn()==='9');
-  o=await t.cmd('выход'); o=await t.cmd('выход'); await wait(2000);
+  o=await t.cmd('сброс'); o=await t.cmd('сброс'); await wait(2000);
   ck(P+'выход сбрасывает главу', t.chn()==='1');
 }
 async function branchD(){ // проверки по отчёту второго проверщика

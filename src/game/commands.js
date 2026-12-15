@@ -1,7 +1,7 @@
 // Разбор введённой строки и выполнение команд.
-import { S, rt, fresh, save, SAVE_KEY, hooks } from '../core/state.js';
+import { S, rt, fresh, save, SAVE_KEY, hooks, flag, setFlag } from '../core/state.js';
 import { D, L, M, fmt, ALIAS, SECRET_WORDS } from '../core/i18n.js';
-import { DC, CH, fileId, avail } from '../core/chapters.js';
+import { DC, CH, fileId, avail, FILES } from '../core/chapters.js';
 import { esc, has, lev, normCode, store } from '../core/util.js';
 import { inp, promptEl } from '../dom.js';
 import { sfx } from '../audio/sound.js';
@@ -17,6 +17,26 @@ import { compare } from './compare.js';
 import { network, clock, scans, tickClock } from './season.js';
 
 const who = () => line(M('who', { name: esc(S.name), level: esc(S.level) }));
+
+// журнал — по времени ночи: записи с 18:00 до полуночи идут раньше утренних; без отметки — на своём месте
+const stamp = h => { const m = /\[(\d\d):(\d\d)\]/.exec(h); if (!m) return null; const t = +m[1] * 60 + +m[2]; return t < 720 ? t + 1440 : t; };
+function byTime(list) { let prev = -1; return list.map((h, i) => { const t = stamp(h); prev = t == null ? prev : t; return { h, i, t: prev }; }).sort((a, b) => a.t - b.t || a.i - b.i).map(x => x.h); }
+
+// почта: с главы 2 открыта сразу (герой уже сотрудник), в главе 1 — с допуска 2.
+// Письма — по порядку допуска; прочитанные сворачиваются в одну строку-заголовок («почта все» — целиком).
+export const mailOk = () => S.level >= 2 || S.ch > 1;
+function showMail(all) {
+  const list = avail(CH().mail).map((m, i) => ({ m, i })).sort((a, b) => (a.m.min || 0) - (b.m.min || 0) || a.i - b.i);
+  let folded = 0;
+  list.forEach(({ m }, k) => {
+    const f = 'mail_' + S.ch + '_' + CH().mail.indexOf(m), read = flag(f);
+    if (read && !all) { folded++; line(fmt(m.lines[0]), 'dim'); return; }
+    if (k) line('');
+    if (!read) line(M('mailNewMark'), 'ok');
+    lines(m.lines.map(l => fmt(l))); setFlag(f);
+  });
+  if (folded) { line(''); line(M('mailFolded', { n: folded }), 'dim'); }
+}
 
 // опечатка → ближайшая известная команда (расстояние Левенштейна ≤ 2)
 export function suggest(w) {
@@ -48,7 +68,13 @@ export function exec(c) {
   return r;
 }
 
+// клавиши английской раскладки → русские буквы на тех же местах
+const QW = '`qwertyuiop[]asdfghjkl;\'zxcvbnm,.', RU = 'ёйцукенгшщзхъфывапролджэячсмитьбю';
+const toRu = s => s.replace(/./g, ch => { const i = QW.indexOf(ch); return i < 0 ? ch : RU[i]; });
+
 function exec0(c) {
+  // «что делать?», «что дальше» — это просьба о подсказке
+  if (/^(что|чё|че|what)\s+(мне\s+)?(делать|дальше|now|next)(?![a-zа-яё])/i.test(c.trim())) return hint();
   // «кто ты?», «привет!» — знаки препинания по краям слов не мешают (код допуска «1:1» не трогаем)
   const parts = c.trim().toLowerCase().split(/\s+/).map(w => w.replace(/^[?!.,;«»"]+|[?!.,;«»"]+$/g, '')).filter(Boolean);
   let [word = '', ...rest] = parts;
@@ -57,10 +83,15 @@ function exec0(c) {
   const num = pad(word.replace(/^scp-?/, ''));
   const arg = pad(rest.join('').replace(/^scp-?/, ''));
   const key = /^\d{1,4}$/.test(num) ? 'number' : has(SECRET_WORDS, word) ? 'secret' : ALIAS[word];
-  if (key !== 'exit') S.exitArmed = false; // подтверждение выхода действует только на следующую команду
+  if (key !== 'reset') S.exitArmed = false; // подтверждение сброса действует только на следующую команду
   if (S.endArmed && key !== S.endArmed) { S.endArmed = null; hud(); } // подтверждение финала — тоже
 
-  if (key === 'number') return num === '914' && rest.length ? experiment(rest) : openFile(fileId(word) !== word ? fileId(word) : num);
+  if (key === 'number') {
+    if (num === '914' && /[a-zа-яё]/i.test(rest.join(''))) return experiment(rest);
+    // одна цифра вне разговора — скорее всего, номер ответа после конца диалога, а не объект SCP-00N
+    if (/^\d$/.test(word) && !FILES(false).has(num)) return line(M('noDialogNum'), 'dim');
+    return openFile(fileId(word) !== word ? fileId(word) : num);
+  }
   const sec = L().secret;
   if (key === 'secret') { const k = SECRET_WORDS[word]; return lines(sec[k === 'ls' && S.level < 4 ? 'lsLow' : k].map(l => fmt(l))); }
   const choices = DC().choices || [];
@@ -72,17 +103,16 @@ function exec0(c) {
     case 'help': return help();
     case 'list': return list();
     case 'open': { const raw = rest.join('').replace(/^scp-?/, ''); return !raw ? line(M('openNoArg'), 'dim') : openFile(fileId(raw) !== raw ? fileId(raw) : arg); }
-    case 'log': return lines(avail(CH().log).map(x => fmt(typeof x === 'string' ? x : x.html)));
+    case 'log': return lines(byTime(avail(CH().log).map(x => typeof x === 'string' ? x : x.html)).map(x => fmt(x)));
     case 'search': return search(rest.join(' '));
     case 'compare': return compare(rest);
     case 'net': return network();
     case 'clock': return clock();
     case 'scan': return scans(rest.join(''));
     case 'mail':
-      if (S.level < 2) { sfx.denied(); return line(M('mailDenied'), 'al'); }
+      if (!mailOk()) { sfx.denied(); return line(M('mailDenied'), 'al'); }
       bar(M('mailFetch'), 1200);
-      avail(CH().mail).forEach((m, i) => { if (i) line(''); lines(m.lines.map(l => fmt(l))); });
-      return;
+      return showMail(/^(все|всё|all)$/i.test(rest.join('')));
     case 'clearance': return raise(normCode(rest.join('')));
     case 'whoami':
       if (/^(ты|you|areyou|аты)$/.test(arg)) return voice(tier(sec.whoYou, [3, 4, 5]));
@@ -107,10 +137,17 @@ function exec0(c) {
       if (!arg || !setLang(arg.slice(0, 2))) return line(M('langUnknown'), 'dim');
       return line(M('langSet'), 'ok');
     case 'clear': clearScreen(); return;
-    case 'exit':
+    // «выход» вне разговора ничего не стирает: прогресс и так сохраняется сам. Стирание — отдельная команда «сброс».
+    case 'exit': return line(M('exitInfo'), 'dim');
+    case 'reset':
       if (!S.exitArmed) { S.exitArmed = true; return line(M('exitWarn')); } // прогресс стирается только после подтверждения
       return reset();
     default: {
+      // «лета17», «персонал», «карты» — имя документа без «открыть»
+      if (fileId(word) !== word) return openFile(fileId(word));
+      // набрано в английской раскладке: «;ehyfk» → «журнал»
+      const ru = toRu(c.trim().toLowerCase());
+      if (ru !== c.trim().toLowerCase() && ALIAS[ru.split(/\s+/)[0]]) return exec0(ru);
       const sug = suggest(word);
       line(M('unknown', { cmd: esc(word) }) + (sug ? ' ' + M('didYouMean', { cmd: '<span class="cmd">' + sug + '</span>' }) : ''), 'dim');
     }

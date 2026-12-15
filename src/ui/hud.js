@@ -7,7 +7,7 @@ import { esc } from '../core/util.js';
 import { $, out, inp, promptEl, screenEl, dynEl, goalEl, sndBtn, ambBtn, lngBtn } from '../dom.js';
 import { isMuted } from '../audio/sound.js';
 import { isAmbOn } from '../audio/ambient.js';
-import { optsOf, dlgList, dlgOk, dnode } from '../game/dialogs.js';
+import { optsOf, dlgList, dlgOk, dnode, topt } from '../game/dialogs.js';
 import { clockText } from '../game/season.js';
 
 export function hud() {
@@ -73,8 +73,10 @@ export function renderChips() {
   const b = []; // [подпись, команда, класс]
   if (S.step === 'standby') b.push([L().ui.connect, '', 'main']);
   else if (S.step === 'in' && S.dlg && S.dlg.node && !dnode(S.dlg.id, S.dlg.node).end) {
-    optsOf().forEach((o, i) => b.push([String(i + 1), String(i + 1), 'opt']));
-    b.push([M('dlgLeave'), '0', '']);
+    // на кнопке — номер и начало ответа, как на экране: не нужно сверять цифры глазами
+    const short = t => { const p = String(t).replace(/<[^>]+>/g, '').trim(); return p.length > 34 ? p.slice(0, 33).trimEnd() + '…' : p; };
+    optsOf().forEach((o, i) => b.push([(i + 1) + '. ' + short(topt(S.dlg.id, o)), String(i + 1), 'opt']));
+    b.push(['0. ' + M('dlgLeave'), '0', '']);
   } else if (S.step === 'in') {
     if (S.ending && S.ch < lastCh()) b.push([cmdName('next') + ' ' + (S.ch + 1), cmdName('next') + ' ' + (S.ch + 1), 'main']);
     else if (S.choice && !S.ending && S.endArmed) b.push([fmt(L().ui.confirmEnd, { cmd: cmdName(S.endArmed) }), cmdName(S.endArmed), 'main alert'], [L().ui.cancelEnd, cmdName('hint'), '']);
@@ -83,7 +85,7 @@ export function renderChips() {
     if (rep) b.push([cmdName('report'), cmdName('report'), 'main']);
     if (!S.endArmed || S.ending) b.push([cmdName('hint'), cmdName('hint'), S.ending || S.choice || rep ? '' : 'main']);
     ['list', 'log'].forEach(k => b.push([cmdName(k), cmdName(k), '']));
-    if (S.level >= 2) b.push([cmdName('mail'), cmdName('mail'), '']);
+    if (S.level >= 2 || S.ch > 1) b.push([cmdName('mail'), cmdName('mail'), '']);
     if (dlgList('task').some(dlgOk)) b.push([cmdName('task'), cmdName('task'), '']);
     if (dlgList('interview').some(dlgOk)) b.push([cmdName('interview'), cmdName('interview'), '']);
     b.push([cmdName('help'), cmdName('help'), '']);

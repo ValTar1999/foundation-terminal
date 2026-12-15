@@ -16,7 +16,7 @@ import { hud, renderChips, setGoal } from '../ui/hud.js';
 export const dnode = (id, name) => D.dialogs[id].nodes[name] || (D.dialogs[id].memory && D.mem079.nodes[name]);
 const dopt = (id, o) => D.dialogs[id].opts[o] || (D.dialogs[id].memory && D.mem079.opts[o]);
 const tnode = (id, name) => L().dialogs[id].nodes[name] || (D.dialogs[id].memory && L().mem079.nodes[name]) || [];
-const topt = (id, o) => L().dialogs[id].opts[o] || (D.dialogs[id].memory && L().mem079.opts[o]);
+export const topt = (id, o) => L().dialogs[id].opts[o] || (D.dialogs[id].memory && L().mem079.opts[o]);
 
 const dlgVisible = id => { const d = D.dialogs[id]; return (d.only ? S.ch === (d.ch || 1) : S.ch >= (d.ch || 1)) && pastOk(d); };
 export const dlgOk = id => S.level >= (D.dialogs[id].min || 1) && (!D.dialogs[id].need || flag(D.dialogs[id].need)) && !(D.dialogs[id].noAfterEnd && S.ending);
@@ -99,8 +99,12 @@ export function answer(c) {
   if (g.lockUntil && performance.now() < g.lockUntil) { line(M('dlgLate'), 'dim'); return; }
   const w = c.trim().toLowerCase();
   if (w === '0' || has(ALIAS, w) && (ALIAS[w] === 'exit' || ALIAS[w] === 'end')) return endDialog('quit');
-  const list = optsOf(), k = parseInt(w, 10);
-  if (!(k >= 1 && k <= list.length)) { line(M('dlgPick', { n: list.length }), 'dim'); return; }
+  const list = optsOf(), k = /^\d+[.)]?$/.test(w) ? parseInt(w, 10) : NaN;
+  if (!(k >= 1 && k <= list.length)) {
+    // команда посреди разговора — объяснить, почему она не сработала
+    if (isNaN(k) && has(ALIAS, w.split(/\s+/)[0])) { line(M('dlgBusy'), 'dim'); return; }
+    line(list.length === 1 ? M('dlgPick1') : M('dlgPick', { n: list.length }), 'dim'); return;
+  }
   const o = dopt(g.id, list[k - 1]);
   clearTimeout(g.timer); g.seq++;
   (g.picked = g.picked || {})[g.node] = list[k - 1]; // для доклада: выбранный вариант на каждый вопрос
@@ -123,14 +127,19 @@ export function endDialog(kind) {
   }
   if (kind === 'rejected') { sfx.denied(); line(M('reportBad'), 'al'); rule(); return; }
   if (kind === 'ok') {
-    setFlag('done_' + g.id); sfx.granted();
-    line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
+    setFlag('done_' + g.id); sfx.granted(); hud(); // флаг «выполнено» открывает доклад и меняет цель — обновить сразу
+    // сцена после доклада сама начинается со строки «Доклад записан» — не повторять её
+    const scene = d.onOk === 'final' ? CH().events.final : d.onOk === 'choice' && !S.choice ? (CH().events.choice || CH().events.final) : null;
+    if (!(scene && scene.some(l => String(l).includes('class="ok"')))) line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
     // задание, которое открывает финальный выбор главы
     // задание, после которого показывается сцена главы (final), и доклад, который открывает выбор (choice)
     if (d.onOk === 'final') { rule(); lines((CH().events.final || []).map(l => fmt(l))); return; }
     if (d.onOk === 'choice' && !S.choice) { S.choice = true; save(); hud(); rule(); lines((CH().events.choice || CH().events.final || []).map(l => fmt(l))); return; }
   } else if (kind === 'fail') {
-    sfx.denied(); line(M(d.kind === 'task' ? 'taskFail' : 'intFail', { n: dlgList(d.kind).indexOf(g.id) + 1 }), 'al');
+    // узел провала уже сказал «Задание провалено» — осталось подсказать, как повторить
+    const failWord = M('taskFail').replace(/<[^>]+>/g, '').split('.')[0]; // «Задание провалено»
+    const said = d.kind === 'task' && tnode(g.id, g.node).some(l => String(l).includes(failWord));
+    sfx.denied(); line(M(d.kind === 'task' ? (said ? 'taskRetry' : 'taskFail') : 'intFail', { n: dlgList(d.kind).indexOf(g.id) + 1 }), said ? 'dim' : 'al');
   } else line(M('dlgQuit'), 'dim');
-  rule();
+  hud(); rule();
 }

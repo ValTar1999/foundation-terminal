@@ -64,8 +64,9 @@ async function scenario(audio) {
   key('ArrowUp'); check('история ↑', inp.value === 'допуск 1'); inp.value = '';
   send('журнал'); await wait(100); send('очистить'); await wait(1500); check('очистить посреди вывода (после допечатки)', out().length < 40);
   check('сессия сохранена', JSON.parse(store['scp-term']).level === 3);
-  send('выход'); await wait(1500); check('выход просит подтверждения, прогресс цел', has('Выход сотрёт весь прогресс') && !!store['scp-term']);
-  send('выход'); await wait(7000); check('выход → перезагрузка, снова вход', has('Введите ваше имя') && !d.body.classList.contains('breach'));
+  send('выход'); await wait(1500); check('«выход» ничего не стирает и называет «сброс»', has('Выходить не нужно') && !!store['scp-term']);
+  send('сброс'); await wait(1500); check('сброс просит подтверждения, прогресс цел', has('Сброс сотрёт весь прогресс') && !!store['scp-term']);
+  send('сброс'); await wait(7000); check('сброс → перезагрузка, снова вход', has('Введите ваше имя') && !d.body.classList.contains('breach'));
   check('сессия удалена', !store['scp-term']);
   key('ArrowUp'); check('[аудит 19] история очищена после выхода', inp.value === ''); inp.value = '';
   send('Тест'); await wait(4000); send('допуск 412'); await wait(3500);

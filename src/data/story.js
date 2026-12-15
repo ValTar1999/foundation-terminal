@@ -162,7 +162,7 @@ export default {
       start: { opts: ['know', 'note', 'name', 'bye'] }, hub: { opts: ['know', 'note', 'name', 'bye'] },
       know: { opts: ['back'] }, note: { opts: ['back'], set: 'lab_note' }, name: { opts: ['back'] }, bye: { end: 'ok' } },
       opts: { know: { go: 'know' }, note: { go: 'note' }, name: { go: 'name', min: 3 }, back: { go: 'hub' }, bye: { go: 'bye' } } },
-    report4: { kind: 'report', ch: 4, only: true, min: 4, onOk: 'choice', key: { start: 'aNeu', q2: 'bLetter', q3: 'cTwice' }, nodes: {
+    report4: { kind: 'report', ch: 4, only: true, min: 4, onOk: 'choice', key: { start: 'aNeu', q2: 'bLetter', q3: 'cThrice' }, nodes: {
       start: { opts: ['a079', 'aSelf', 'aNeu', 'aWald'] }, q2: { opts: ['b079', 'bLetter', 'bWald', 'bSelf'] }, q3: { opts: ['cOnce', 'cThrice', 'cNone', 'cTwice'] },
       send: { end: 'report' } },
       opts: { a079: { go: 'q2' }, aSelf: { go: 'q2' }, aNeu: { go: 'q2' }, aWald: { go: 'q2' },
@@ -343,9 +343,13 @@ export default {
     5: { start: 2, maxLevel: 4, choiceByTask: true, site: '17', choices: ['committee', 'reeves'], choiceNeed: { reeves: 'reeves_deal' },
          codes: { 4: /^19$/ } },
     6: { start: 3, maxLevel: 5, choiceByTask: true, site: '17', choices: ['keepself', 'keephim', 'nobody', 'both'], choiceNeed: { both: { past: { 5: 'reeves' } } },
-         // ночные часы: с 22:00, +6 минут за команду, стоят на 03:40 (минуты от полуночи предыдущего дня)
-         clock: { from: 1320, step: 6, stop: 1660 },
-         codes: { 4: /^35$/, 5: /^(д|d)?1717$/ } },
+         // ночные часы (минуты от полуночи предыдущего дня): с 22:00, +3 минуты за команду, стоят на 03:40.
+         // Окна по этапам совпадают с журналом и сценами: глава начинается с допуска 3 в 22:00;
+         // допуск 5 — «до 03:41 меньше часа»; канал 079 — 03:12; доклад — 03:38.
+         clock: { from: 1320, step: 3, stop: 1660,
+                  levels: { 3: [1320, 1555], 4: [1565, 1600], 5: [1610, 1630] },
+                  flags: { done_channel: [1632, 1656] }, choice: [1658, 1660] },
+         codes: { 4: /^35$/, 5: /^(а|a|д|d)?1717$/ } },
     // ── сезон 3: снова Зона-19, терминал 19-Б-07 ──
     7: { start: 1, maxLevel: 3, choiceByTask: true, choices: ['tell', 'hide'],
          codes: { 2: /^7-?341$/, 3: /^(т|t)-?0341$/ } },

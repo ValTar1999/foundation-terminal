@@ -22,7 +22,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const R=[];const ck=(n,o)=>R.pu
   await send('допуск 412'); ck('уровень 2: задача про почту, кнопка «почта» появилась', goal().includes('почта') && chips().includes('почта'));
   await send('096'); ck('досье открывается вводом', out().includes('Правило'));
   await send('задание 1');
-  ck('задание открывается нажатием; кнопки — номера вариантов', chips().includes('1') && chips().includes('2') && goal().includes('Идёт задание'));
+  ck('задание открывается нажатием; кнопки — номера вариантов', chips().some(c=>c.startsWith('1. ')) && chips().some(c=>c.startsWith('2. ')) && goal().includes('Идёт задание'));
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.dataset.run==='2'));
   ck('кнопка варианта ответа работает', out().includes('Вы входите втроём'));
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.dataset.run==='0'));
