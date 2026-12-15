@@ -33,24 +33,34 @@ const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + Strin
 // Время идёт от команд, но держится в «окне» текущего этапа главы, чтобы совпадать с текстом сцен:
 // окно задаётся допуском (levels), а после ключевых событий — флагом (flags, последний сработавший важнее)
 // и выбором финала (choice). Внутри окна каждая команда двигает часы на step минут.
+// текущее окно и его имя (чтобы заметить смену этапа)
+function clockWin(c) {
+  let win = (c.levels && c.levels[S.level]) || [c.from, c.stop], key = 'l' + S.level;
+  Object.keys(c.flags || {}).forEach(f => { if (flag(f)) { win = c.flags[f]; key = f; } });
+  if (S.choice && c.choice) { win = c.choice; key = 'choice'; }
+  return { win, key };
+}
+// Внутри окна время идёт от начала окна: step минут за каждую команду с момента, когда этап начался
 export function clockMin() {
   const c = DC().clock; if (!c) return null;
-  let win = (c.levels && c.levels[S.level]) || [c.from, c.stop];
-  Object.keys(c.flags || {}).forEach(f => { if (flag(f)) win = c.flags[f]; });
-  if (S.choice && c.choice) win = c.choice;
-  const run = c.from + c.step * Math.max(0, S.cmds - (S.chCmd0 || 0));
-  return Math.min(c.stop, win[1], Math.max(win[0], run));
+  const { win, key } = clockWin(c);
+  const since = S.clockWin === key ? Math.max(0, S.cmds - (S.clockCmd0 || 0)) : 0;
+  return Math.min(c.stop, win[1], win[0] + c.step * since);
 }
 export const clockText = () => { const m = clockMin(); return m == null ? '' : hhmm(m); };
 
 // после каждой команды: если часы прошли отметку — событие (каждое один раз)
 export function tickClock() {
   const c = DC().clock; if (!c || S.ending) return;
+  const { key } = clockWin(c);
+  if (S.clockWin !== key) { S.clockWin = key; S.clockCmd0 = S.cmds; save(); } // новый этап — часы с начала его окна
   const now = clockMin(), T = CH().clock;
   Object.keys(T.beats).map(Number).sort((a, b) => a - b).forEach(at => {
     const f = 'clock_' + S.ch + '_' + at;
     if (now >= at && !flag(f)) {
       setFlag(f);
+      // отметка, которую время перескочило со сменой этапа (или после решения), проходит молча — без «прошлого» на экране
+      if (S.choice || now - at > 20) return;
       line('');
       line('<span class="al">[' + hhmm(at) + ']</span> ' + fmt(T.beats[at][0]));
       lines(T.beats[at].slice(1).map(l => fmt(l)));

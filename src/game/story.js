@@ -3,6 +3,7 @@ import { S, rt, save, flag } from '../core/state.js';
 import { D, L, M, fmt, cmdName } from '../core/i18n.js';
 import { DC, CH, hasCode, codeOk, lastCh, avail, pastOk } from '../core/chapters.js';
 import { sfx } from '../audio/sound.js';
+import { toCyr } from '../core/util.js';
 import { flicker } from '../audio/ambient.js';
 import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
 import { hud } from '../ui/hud.js';
@@ -15,7 +16,12 @@ export function raise(code) {
   const want = S.level + 1;
   if (!code) { line(M('needCode'), 'dim'); return; }
   if (!hasCode(want)) { line(M('noLevel'), 'dim'); return; }
-  if (!codeOk(want, code)) { sfx.denied(); line(M('badCode'), 'al'); return; }
+  if (!codeOk(want, code) && /[a-z]/.test(code) && codeOk(want, toCyr(code))) code = toCyr(code); // код транслитом
+  if (!codeOk(want, code)) {
+    // код прошлого уровня — не ошибка: игрок просто ввёл его повторно
+    for (let l = S.level; l >= 2; l--) if (codeOk(l, code)) { line(M('codeUsed', { n: S.level, next: want }), 'dim'); return; }
+    sfx.denied(); line(M('badCode'), 'al'); return;
+  }
   S.level = want; if (want === DC().maxLevel && !DC().choiceByTask) S.choice = true;
   save(); // состояние меняется сразу и не зависит от вывода на экран
   bar(M('checking'), 900);
@@ -80,7 +86,7 @@ export function nextChapter() {
   if (!S.ending) { line(M('chNotYet', { ch: S.ch }), 'dim'); return; }
   if (S.ch >= lastCh()) { line(M('chLast'), 'dim'); return; }
   S.past[S.ch] = S.ending; S.ch++; rt.hintStep = { at: null, n: 0 };
-  const dc = DC(); S.level = dc.start; S.seen = dc.start; S.choice = false; S.ending = null; S.chCmd0 = S.cmds || 0; save();
+  const dc = DC(); S.level = dc.start; S.seen = dc.start; S.choice = false; S.ending = null; S.chCmd0 = S.cmds || 0; S.clockWin = null; S.clockCmd0 = S.cmds || 0; save();
   clearScreen();
   call(() => { hud(); flicker(); });
   bar(M('chLoad', { ch: S.ch }), 1800);
@@ -101,6 +107,9 @@ export function hint() {
   if (rt.hintStep.at !== hk) rt.hintStep = { at: hk, n: 0 };
   const list = H[at], i = Math.min(rt.hintStep.n, list.length - 1); rt.hintStep.n++;
   line('<span class="dim">[' + (i + 1) + '/' + list.length + ']</span> ' + list[i]);
+  // команда из подсказки («допуск 412», «задание 4») — сразу кнопкой
+  rt.chips = [...String(list[i]).matchAll(/<span class="cmd">([^<]{1,40})<\/span>/g)].map(m => m[1]).filter(c => !/[<&]/.test(c)).slice(0, 3).map(c => [c, c]);
+  hud();
 }
 
 // голос 079 отвечает по-разному в зависимости от того, как далеко зашёл игрок

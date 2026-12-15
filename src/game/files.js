@@ -36,7 +36,8 @@ export function openFile(n) {
   bar(/^\d+$/.test(n) ? M('archive', { n }) : M('archiveDoc'), 1600 + Math.random() * 600);
   rule();
   line('<span class="hd">' + f.title + '</span>');
-  line(M(/^\d+$/.test(f.id) ? 'objClass' : 'docClass') + ': <span class="hd">' + f.cls + '</span>');
+  const isObj = /^\d+$/.test(f.id);
+  if (isObj || !/^(документ|document)$/i.test(f.cls)) line(M(isObj ? 'objClass' : 'docClass') + ': <span class="hd">' + f.cls + '</span>');
   // строка досье может быть только для части глав: { ch: [от, до], html }
   f.body.filter(b => typeof b === 'string' || (S.ch >= b.ch[0] && S.ch <= b.ch[1])).forEach(b => line(red(typeof b === 'string' ? b : b.html)));
   if (f.orig) line(M('origCredit'));

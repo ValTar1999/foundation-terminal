@@ -61,7 +61,9 @@ export function parseSave(d) {
       t: Number.isFinite(d.t) ? d.t : 0,
       cmds: Number.isInteger(d.cmds) && d.cmds >= 0 ? d.cmds : 0,
       mem079: Number.isInteger(d.mem079) && d.mem079 >= 0 ? d.mem079 : null,
-      chCmd0: Number.isInteger(d.chCmd0) && d.chCmd0 >= 0 ? d.chCmd0 : 0
+      chCmd0: Number.isInteger(d.chCmd0) && d.chCmd0 >= 0 ? d.chCmd0 : 0,
+      clockWin: typeof d.clockWin === 'string' ? d.clockWin.slice(0, 40) : null,
+      clockCmd0: Number.isInteger(d.clockCmd0) && d.clockCmd0 >= 0 ? d.clockCmd0 : 0
     };
   } catch (e) { return null; }
 }

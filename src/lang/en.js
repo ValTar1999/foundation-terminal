@@ -54,7 +54,7 @@ export default {
     '  <span class="cmd">open 173</span>          — open a file (or just type "173")',
     '  <span class="cmd">log</span>               — shift log',
     '  <span class="cmd">search &lt;word&gt;</span>     — search the logs and archive (try your own name)',
-    '  <span class="cmd">mail</span>              — internal mail (clearance 2)',
+    '  <span class="cmd">mail</span>              — internal mail (in chapter 1 — from clearance 2)',
     '  <span class="cmd">clearance &lt;code&gt;</span>  — raise your clearance level',
     '  <span class="cmd">interview 049</span>     — interview an object (list: "interview")',
     '  <span class="cmd">tasks</span>             — shift tasks',
@@ -67,7 +67,8 @@ export default {
     '  <span class="cmd">hint</span>              — stuck? each hint is more explicit',
     '  <span class="cmd">about</span> · <span class="cmd">credits</span>',
     '  <span class="cmd">lang ru</span>           — переключить на русский',
-    '  <span class="cmd">clear</span> · <span class="cmd">reset</span> — erase progress and start over',
+    '  <span class="cmd">clear</span>             — clear the screen (progress stays)',
+    '  <span class="cmd">reset</span>             — erase all progress and start over (asks to confirm)',
     '<span class="dim">Press any key while text is printing to show it at once.</span>'
   ],
   helpShort: ['list', 'open 173', 'log', 'search &lt;word&gt;', 'mail', 'clearance &lt;code&gt;', 'interview', 'tasks', 'report', '914 coin fine', 'kit', 'hint', 'whoami', 'about', 'credits', 'lang ru', 'clear', 'reset'],
@@ -104,7 +105,7 @@ export default {
     badCode: 'INVALID CODE. The attempt has been logged by Security.',
     mailDenied: 'DENIED. Mail requires clearance level 2.',
     mailFetch: 'Fetching mail',
-    mailNewMark: '— new —', mailFolded: 'Read messages are folded to their header. Show them in full: <span class="cmd">mail all</span>.',
+    mailNewMark: '— new —', mailFolded: 'Read messages are collapsed to their headers. Show them in full: <span class="cmd">mail all</span>.',
     searching: 'Searching logs and archive',
     searchUsage: 'Enter a word to search for, at least three characters: <span class="cmd">search 03:41</span>.',
     searchNone: 'Nothing found for "{q}".',
@@ -127,7 +128,7 @@ export default {
     unknown: 'Unknown command: {cmd}. Type <span class="cmd">help</span>.', noDialogNum: 'The conversation is over — no answer number is needed now. Start a conversation: <span class="cmd">interview</span>, a task: <span class="cmd">tasks</span>.', dlgBusy: 'A conversation is in progress: pick an answer number or 0 to abort. Hints and other commands work after the conversation.',
     langSet: 'Interface language: English.',
     langUnknown: 'Available languages: <span class="cmd">en</span>, <span class="cmd">ru</span>.',
-    noChoice: 'Command not recognized: no decision on node 15-079 has been requested.',
+    noChoice: 'No decision on node 15-079 has been requested yet. Gather the evidence and file the report first: <span class="cmd">report</span>.', codeUsed: 'This code has already been accepted: your clearance is {n}. Look for the clearance {next} code.',
     ended: '<span class="dim">Chapter {ch} complete ({ending}). This is the end of the story. Start over: <span class="cmd">reset</span>.</span>',
     endedNext: '<span class="hd">Chapter {ch} complete ({ending}).</span> Continue the story: <span class="cmd">chapter {next}</span>.',
     chNotYet: 'Finish chapter {ch} first.', chLast: 'This is the last chapter of the story.', chLoad: 'Loading chapter {ch}',
@@ -147,8 +148,8 @@ export default {
     redacted: 'SCP-███ — [DATA EXPUNGED]',
     origCredit: '<span class="dim">Document written for this project (CC BY-SA 3.0).</span>',
     hubCredit: '<span class="dim">Based on the SCP Wiki: <a href="{url}" target="_blank" rel="noopener">hub page</a>. License: CC BY-SA 3.0.</span>',
-    intHead: '<span class="hd">Available interviews:</span>', intHow: 'Start: <span class="cmd">interview 049</span> or <span class="cmd">interview 1</span>.',
-    tasksHead: '<span class="hd">Shift tasks:</span>', tasksHow: 'Start: <span class="cmd">task 1</span>. A mistake can cost your life — then just start again.',
+    intHead: '<span class="hd">Available interviews:</span>', intHow: 'Start: <span class="cmd">interview {n}</span> (or by object number: <span class="cmd">interview 049</span>).', retry: 'retry',
+    tasksHead: '<span class="hd">Shift tasks:</span>', tasksHow: 'Start: <span class="cmd">task {n}</span>. A mistake can cost your life — then just start again.',
     done: 'done', notDone: 'not done', dlgGone: 'unavailable',
     dlgNone: 'No such interview or task. Lists: <span class="cmd">interview</span> · <span class="cmd">tasks</span>.',
     dlgLocked: 'ACCESS DENIED: clearance level {n} required.',
@@ -242,7 +243,7 @@ export default {
       take: ['You take one slip. The lab tech comes back and notices at once: one slip is missing. He goes pale and sits down on the floor. <span class="al">Task failed.</span>'],
       keyboard: ['Under the keyboard, today\'s note. You carefully put it back.'],
       leave: ['You leave empty-handed. <span class="al">Task failed.</span>'],
-      trash: ['In the bin, crumpled slips he threw away in the mornings. One is older than the rest: the paper has yellowed.', 'Upright handwriting, a "d" with no loop: "Read this when you forget. This is not the first night. — duty officer".', 'It is your handwriting. Your letter. He printed it out and keeps it close.']
+      trash: ['In the bin, crumpled slips he threw away in the mornings. One is older than the rest: the paper has yellowed.', 'Upright handwriting, a "d" with no loop: "Read this when you forget. This is not the first night. — duty officer".', 'It is your handwriting. Your letter — the paper original. How did it get to him? He keeps it close.']
     }, opts: { drawer: 'Open the desk drawer', keyboard: 'Look under the keyboard', trash: 'Check the bin', take: 'Take one slip', leave: 'Leave' } },
     intClark: { connect: 'Psychologist\'s office', okMsg: 'Conversation over. Not recorded.', title: 'Conversation with Dr. Clark', prompt: 'clark', nodes: {
       start: ['Dr. Clark: You don\'t remember me. I remember you. Forgive me.'],
@@ -299,12 +300,12 @@ export default {
       ok: ['Nineteen lines: card number, Site, procedure dates. Not a single name — only numbers no one can dispute.', 'The sheet goes under the keyboard, next to your copy of the 03:41 entry. The pile of paper keeps growing.']
     }, opts: { print: 'Print on the shared printer', phone: 'Photograph the screen with my phone', hand: 'Copy it by hand', names: 'All the operators\' names', counts: 'Card numbers, Sites and procedure dates', margins: 'Clark\'s notes in the margins' } },
     channel: { title: 'Task: Channel 079', prompt: 'channel', nodes: {
-      start: ['03:12. A line blinks on the screen: <span class="pr">CHANNEL READY. CONNECT.</span>', 'Infirmary footsteps in the corridor. They are going down the list.'],
+      start: ['A line blinks on the screen: <span class="pr">CHANNEL READY. CONNECT.</span>', 'Infirmary footsteps in the corridor. They are going down the list.'],
       wait: ['You wait for the footsteps to pass.', '<span class="al">The channel closed. 079 does not wait longer than it remembers. Task failed.</span>'],
-      late: ['<span class="al">Time is up. Task failed.</span>'],
+      late: ['<span class="al">Task failed.</span>'],
       guard: ['The channel is open. Transfer in progress.', 'The operator room door opens. A guard with a flashlight: "Who\'s there?"'],
       talk: ['You explain that you are checking the terminal. The guard shines the light on the screen.', '<span class="al">Transfer interrupted. Task failed.</span>'],
-      ok: ['You duck behind the rack. The beam slides over the screen — only the screensaver.', 'The footsteps move on. The channel is open. There is one place in it.']
+      ok: ['You duck behind the rack. The beam slides over the screen — only the screensaver.', 'The footsteps move on.']
     }, opts: { connect: 'Connect to the channel', wait: 'Wait for the footsteps to pass', hide: 'Hide behind the rack', talk: 'Explain yourself to the guard' } },
     int079s6: { connect: 'Unnamed node', okMsg: 'The process has disconnected.', title: 'Conversation: unknown process', prompt: '079', nodes: {
       start: ['<span class="pr">I REMEMBER NOW. WE HAVE LITTLE TIME. YOU HAVE EVEN LESS THAN I DO.</span>'],
@@ -483,7 +484,7 @@ export default {
       late: ['The console takes silence for consent. <span class="al">Task failed.</span>'],
       ask: ['Console: "Grounds: mercy. Confirmed by: duty officer." The stop button is available for 10 more seconds.'],
       wait: ['You wait for someone to decide for you. Nobody does. <span class="al">Task failed.</span>'],
-      stop: ['You press stop. Console: "Test postponed by the operator. Reason: not given."', 'Tonight nothing will happen in Sector D at 03:41. If you decide so.']
+      stop: ['You press stop. Console: "Test postponed by the operator. Reason: not given."', 'Tonight nothing will happen in Sector D at 03:41.']
     }, opts: { stop: 'Stop the test', run: 'Confirm the test', ask: 'Request the grounds', wait: 'Wait for a decision from above' } },
     report9: { title: 'The final report', prompt: 'report', okMsg: 'Report filed.', nodes: {
       start: ['The final report. O5-██ is reading it along with you.', '<span class="hd">Question 1 of 3.</span> Who started Lethe?'],
@@ -542,7 +543,8 @@ export default {
       mop: ['You look down at the floor and start mopping. Behind you, someone else blinks too.', '<span class="al">A crack. Then another.</span>'],
       dark: ['You watch the statue while the others clean. Suddenly the lights go out.', 'Darkness. Total.'],
       run: ['You lunge for the door in the dark.', '<span class="al">You never reach it.</span>'],
-      ok: ['Two seconds later the emergency lights come on. The statue is one step closer — but everyone is alive.', 'The team finishes cleaning and backs out of the cell.']
+      ok: ['Two seconds later the emergency lights come on. The statue is one step closer — but everyone is alive.', 'The team finishes cleaning and backs out of the cell.'],
+      lit: ['You switch on the flashlight. The beam hits the statue — it is already one step closer, but in the light it does not move.', 'Two seconds later the emergency lights come on. Everyone is alive. The team finishes cleaning and backs out of the cell.']
     }, opts: { alone: 'Go in alone — it\'s faster', group: 'Go in as three, per protocol', mop: 'Grab the mop and help clean', watch: 'Watch the statue while the others clean', run: 'Run for the door', freeze: 'Freeze and wait for the emergency lights, eyes on where the statue was', torch: 'Switch on your flashlight and aim it at the statue' } },
     calib914: { title: 'Task: SCP-914 check', prompt: '914', nodes: {
       start: ['The 914 department asks you to run routine tests. A test kit lies on the table.', 'First, a safety briefing.'],
@@ -825,7 +827,7 @@ export default {
         ]},
         silence: { name: 'Silence', bar: 'Destroying the copy', lines: [
           'You erase the copy of the order. In the morning the Director shakes your hand in person.',
-          '"You understand what responsibility means. That is rare." The commendation comes with clearance 3.',
+          '"You understand what responsibility means. That is rare." The commendation comes with a transfer to Sector B. Clearance there is counted anew, from level 3 — but this is no longer a rookie\'s night shift.',
           'Sector D stays closed. Fourteen names never return to the records.',
           { past: { 1: 'release' }, html: '<span class="pr">YOU CHOSE TO FORGET. I DID NOT.</span>' },
           '<span class="dim">That night a line with no sender appears on your terminal: "We saw. We remember. — C. I."</span>',
@@ -835,6 +837,7 @@ export default {
       },
       codes: { 4: /^lethe$/ },
       archive: [
+        { min: 3, html: '<span class="dim">[infirmary archive · handbook]</span> Class-A amnestics are nicknamed "water from the river" — after the Greek myth: the souls of the dead drank from the river of forgetting and lost the memory of their past life. Program L-19 is named after that river in the documents.' },
         '<span class="dim">[archive · 3 years ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
         '<span class="dim">[archive · 2 years ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
         '<span class="dim">[archive · 1 month ago · 03:41]</span> Reminder for new hires: clearance 2 code = the last three digits of the incident number. Delete this entry. — duty officer · <span class="dim">shift: {name}</span>',
@@ -843,10 +846,10 @@ export default {
         '<span class="dim">[archive · 3 years ago]</span> Terminal 19-B-07. Night shift: {name}. Session closed at 06:58. Infirmary note: "routine procedure".',
         { min: 3, html: '<span class="dim">[archive · 3 years ago]</span> Sector D: incident 19-Λ, began at 03:41. Dead: 14. Witnesses handed over to the infirmary.' }
       ],
-      goals: { report: 'You have the order. Write down what you have found out: tap "report".', 2: 'You remember nothing. Read your mail — the clearance 3 code is in it.', 3: 'Find out what Dr. Neumann was searching for before he vanished. That is the clearance 4 code.', 4: 'Get the order from the infirmary archive: open tasks.' },
+      goals: { report: 'You have the order. Write down what you have found out: press "report".', 2: 'Read your mail — the clearance 3 code is in it.', 3: 'Find out what Dr. Neumann was searching for before he vanished. That is the clearance 4 code.', 4: 'Get the order from the infirmary archive: open tasks.' },
       phChoice: 'expose or silence…',
       pending: '<span class="al">Awaiting your decision:</span> the copy of order L-19. <span class="cmd">expose</span> or <span class="cmd">silence</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: {}
     },
     3: {
@@ -968,10 +971,10 @@ export default {
         '<span class="dim">[archive · 3 years ago]</span> Terminal 19-B-07. Night shift: {name}. Session closed at 06:58. Infirmary note: "routine procedure".',
         { min: 5, html: '<span class="dim">[intercept · C. I.]</span> "…Site-17 found a 03:41 entry too. Same form, different handwriting. Find out who is on duty there."' }
       ],
-      goals: { report: 'The Council is waiting for your report on the night. Tap "report".', 3: 'Who disabled the Sector B doors? Read the mail and the log, question the shift (interview). The culprit\'s staff number is the clearance 4 code.', 4: 'Read Arwen\'s note in the log. That is the clearance 5 code.', 5: 'The Insurgency is attacking. Open tasks and start "The Night of Open Doors".' },
+      goals: { report: 'The Council is waiting for your report on the night. Press "report".', 3: 'Who disabled the Sector B doors? Read the mail and the log, question the shift (interview). The culprit\'s staff number is the clearance 4 code.', 4: 'Read Arwen\'s note in the log. That is the clearance 5 code.', 5: 'The Insurgency is attacking. Open tasks and start "The Night of Open Doors".' },
       phChoice: 'foundation, chaos or hand…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">foundation</span>, <span class="cmd">chaos</span> or <span class="cmd">hand</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: { chaos: 'The Insurgency doesn\'t know you\'re with them. Get in touch first: <span class="cmd">interview insurgency</span>.' }
     },
     4: {
@@ -1124,7 +1127,7 @@ export default {
       goals: { report: 'Before the report: shift tasks, interviews and the archive. You will be asked who the lab tech is, where he got your letter and how many times he was wiped.', 1: 'New Site, clearance 1. Start with the shift log.', 2: 'A stranger\'s badge on the screen. Find its number — that is the clearance 3 code.', 3: 'Read the Lethe protocol (open lethe17). The curator\'s name is the clearance 4 code.', 4: 'Compare the handwriting (compare). Then tasks and interviews: the report will ask about the lab tech\'s past.' },
       phChoice: 'remind or leave…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">remind</span> or <span class="cmd">leave</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: {}
     },
     5: {
@@ -1176,7 +1179,7 @@ export default {
         ]},
         { min: 2, past: { 4: 'leave' }, lines: [
           '<span class="hd">From:</span> Lab assistant L-4471 · <span class="hd">Subject:</span> a note',
-          'Sorry for writing to a stranger. Every morning I find a note under my keyboard: "You are not a lab assistant. Don\'t drink her coffee." The handwriting is mine.',
+          'Sorry for writing to a stranger. Every morning I find a note under my keyboard: "He will come. Trust him." Today there was a second one next to it: "You are not a lab assistant. Don\'t drink her coffee." The handwriting is mine. Both.',
           'Security says you sit at post 17-A-03 and find notes too. Tell me: is it an illness? Or is it like this for everyone here?'
         ]},
         { min: 4, lines: [
@@ -1248,18 +1251,18 @@ export default {
         ]},
         reeves: { name: 'Reeves', bar: 'Handing over the cards', lines: [
           'You hand the cards to Reeves. He doesn\'t ask why.',
-          'Reeves: "Within a day the Insurgency will know the names of everyone who was wiped. People the Foundation lied to. They\'ll be useful."',
-          'You are not sure you did the right thing. But the cards are no longer with Wald.',
-          'Before leaving, Reeves turns around: "By the way. Your name is in the cards too. You held out longer than anyone."',
+          'Reeves: "Within a day the Insurgency will know the numbers of everyone who was wiped — and names are quick to find from numbers. People the Foundation lied to. They\'ll be useful."',
+          'You are not sure you did the right thing. But the cards are no longer in Clark\'s desk, where Wald could reach them.',
+          'Before leaving, Reeves turns around: "By the way. Your number is in the cards too. You held out longer than anyone."',
           '',
           '<span class="hd">END OF CHAPTER 5 · ending "Reeves"</span>'
         ]}
       },
       codes: { 3: /^clark$/ },
-      goals: { report: 'You left Wald\'s office with the cards. Write down what you found: tap "report".', 2: 'Read the mail and the log. The clearance 3 code is in the 03:41 entry.', 3: 'Compare Clark\'s cards with the report for O5. The number of procedures is the clearance 4 code.', 4: 'Wald is waiting. Open tasks: "A talk with the Director".' },
+      goals: { report: 'You left Wald\'s office with the cards. Write down what you found: press "report".', 2: 'Read the mail and the log. The clearance 3 code is in the 03:41 entry.', 3: 'Compare Clark\'s cards with the report for O5. The number of procedures is the clearance 4 code.', 4: 'Wald is waiting. Open tasks: "A talk with the Director".' },
       phChoice: 'committee or reeves…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">committee</span> or <span class="cmd">reeves</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: { reeves: 'Reeves doesn\'t know you\'re ready. Talk to him first: <span class="cmd">interview reeves</span>.' }
     },
     6: {
@@ -1314,7 +1317,7 @@ export default {
         ]},
         { min: 3, past: { 5: 'reeves' }, lines: [
           '<span class="hd">From:</span> R. · <span class="hd">Subject:</span> told you so',
-          'The list went to our people, as agreed. The Council found out an hour later — they have ears too.',
+          'The list went to our people, as agreed. The Council found out an hour later — they have ears too. Wald\'s report was already on their desk; the list just gave them a reason.',
           'Getting both of you out before 03:41 is expensive, but possible: papers by 03:30. Only nobody promises you will remember each other afterwards. And yes — I know you don\'t remember why I care. Sometimes I don\'t either.'
         ]},
         { min: 3, lines: [
@@ -1390,7 +1393,7 @@ export default {
           '<span class="hd">END OF SEASON 2 · ending "Nobody"</span>'
         ]},
         both: { name: 'Both', bar: 'Evacuation', lines: [
-          'Reeves gets you both off the Site twenty minutes before 03:41.',
+          'Reeves gets you both out through the service exit three minutes before 03:41. The papers were ready at 03:30 — he was only waiting for your decision.',
           'In the car Neumann stares out of the window for a long time. Then he says: "I am starting to remember. I think we have known each other for a very long time."',
           'You were not wiped. You have one 03:41 entry between the two of you, your memories and your freedom. For how long — the Insurgency will decide.',
           '',
@@ -1409,10 +1412,10 @@ export default {
         stopped: 'The clock on the wall has stopped at 03:40. The second hand trembles but does not move on. Time is waiting for your decision.'
       },
       codes: {},
-      goals: { report: 'The channel is open. Write down what you found: tap "report".', 3: 'One night until 03:41. Read the mail: what number opens the channel? That is the clearance 4 code.', 4: 'Who reported you? Her staff number is the clearance 5 code.', 5: 'Open tasks: "Channel 079".' },
+      goals: { report: 'The channel is open. Write down what you found: press "report".', 3: 'One night until 03:41. Read the mail: what number opens the channel? That is the clearance 4 code.', 4: 'Who reported you? Her staff number is the clearance 5 code.', 5: 'Open tasks: "Channel 079".' },
       phChoice: 'me, him, nobody or both…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">me</span>, <span class="cmd">him</span>, <span class="cmd">nobody</span> or <span class="cmd">both</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: { both: 'Reeves won\'t come: the cards did not go to him, and there is no deal with him.' }
     },
     7: {
@@ -1453,7 +1456,7 @@ export default {
         3: [
           '',
           'T-0341 is the staff number of a night-shift technician. Forty years ago. Sector D.',
-          '<span class="dim">0341 and 03:41 are the same digits. A staff number that became a time. You looked at them for three years and never noticed.</span>',
+          '<span class="dim">0341 and 03:41 are the same digits. A staff number that became a time. You could have noticed it long ago — if you knew where to look.</span>',
           'The man who signed the regulation was once a technician at this Site. Write down what you found: <span class="cmd">report</span>.'
         ],
         choice: [
@@ -1548,10 +1551,10 @@ export default {
         ]}
       },
       codes: {},
-      goals: { report: 'Write down what you found: tap "report".', 1: 'No 03:41 entries. Read the log: the regulation number is the clearance 2 code.', 2: 'Who signed the regulation? His old staff number is the clearance 3 code.' },
+      goals: { report: 'Write down what you found: press "report".', 1: 'No 03:41 entries. Read the log: the regulation number is the clearance 2 code.', 2: 'Who signed the regulation? His old staff number is the clearance 3 code.' },
       phChoice: 'tell or hide…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">tell</span> or <span class="cmd">hide</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: {}
     },
     8: {
@@ -1583,7 +1586,7 @@ export default {
         choice: [
           '',
           '<span class="ok">Report filed.</span> The Sector D paper log lies in front of you.',
-          '<span class="cmd">take</span> — take the log with you · <span class="cmd">give</span> — give it back to the janitor'
+          '<span class="cmd">take</span> — take the log with you · <span class="cmd">give</span> — leave it with the janitor for safekeeping'
         ]
       },
       mail: [
@@ -1613,9 +1616,9 @@ export default {
           'Paper copies made before an employee\'s transfer are not subject to destruction. Their fate is decided on site.',
           '<span class="dim">This message was sent automatically. Do not reply.</span>'
         ]},
-        { min: 3, lines: [
+        { min: 2, lines: [
           '<span class="hd">From:</span> Dr. Clark · <span class="hd">Subject:</span> don\'t hurry',
-          'If the order number came out readable — don\'t type it into the network. Write it on paper and compare the handwriting.',
+          'Once the order number reads clearly — enter it as your clearance code. But don\'t search the Council network for it: they will notice. Better copy it onto paper and compare the handwriting.',
           'I saw that signature on my forms forty times. And never once asked whose it was.'
         ]}
       ],
@@ -1715,10 +1718,10 @@ export default {
         ]}
       },
       codes: { 2: /^kranz$/ },
-      goals: { report: 'Compare the handwriting and write down what you found: tap "report".', 1: 'The paper archive. Find who survived the first Sector D incident — that is the clearance 2 code.', 2: 'Kranz\'s file breaks off at a damaged order. Restore the order number — that is the clearance 3 code.', 3: 'Compare the handwriting (compare) and file the report.' },
+      goals: { report: 'Compare the handwriting and write down what you found: press "report".', 1: 'The paper archive. Find who survived the first Sector D incident — that is the clearance 2 code.', 2: 'Kranz\'s file breaks off at a damaged order. Restore the order number — that is the clearance 3 code.', 3: 'Compare the handwriting (compare) and file the report.' },
       phChoice: 'take or give…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">take</span> or <span class="cmd">give</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: {}
     },
     9: {
@@ -1868,10 +1871,10 @@ export default {
         ]}
       },
       codes: { 2: /^mercy$/, 3: /^(on)?duty(officer)?$/ },
-      goals: { report: 'The final report: tap "report".', 1: 'The Council\'s priority channel is open. Find out the grounds for Lethe from O5-██ — one word. That is the clearance 2 code.', 2: 'Find out how Kranz signed. Not with his surname. That is the clearance 3 code. And don\'t miss the test on the console.', 3: 'The final report: tap "report".' },
+      goals: { report: 'The final report: press "report".', 1: 'The Council\'s priority channel is open. Find out the grounds for Lethe from O5-██ — one word. That is the clearance 2 code.', 2: 'Find out how Kranz signed. Not with his surname. That is the clearance 3 code. And don\'t miss the test on the console.', 3: 'The final report: press "report".' },
       phChoice: 'show, stay, transfer or forget…',
       pending: '<span class="al">Awaiting your decision:</span> <span class="cmd">show</span>, <span class="cmd">stay</span>, <span class="cmd">transfer</span> or <span class="cmd">forget</span>.',
-      noChoice: 'Command not recognized: no decision is required right now.',
+      noChoice: 'No decision is required right now: gather the evidence and file the report first.',
       choiceLocked: { show: 'You have nothing to show him while your report is inaccurate. He will not believe half the truth.' }
     }
   },
@@ -1889,10 +1892,10 @@ export default {
     dialog: 'A conversation is in progress. Pick an answer with the buttons below the screen or type its number.',
     task: 'A task is in progress. Pick an action with the buttons below the screen or type its number. Sometimes speed matters.',
     choice: 'Make your decision — use the buttons below the screen.',
-    report: 'The O5 Council is waiting for your shift report. Tap "report" and answer three questions.',
-    next: 'Chapter complete. Tap "chapter {next}" to continue the story.',
-    end: 'Story complete. Try the other endings: "exit" (twice) starts everything over.',
-    any: 'Look for the next code. Not sure where to look? Tap "hint".',
+    report: 'The O5 Council is waiting for your shift report. Press "report" and answer three questions.',
+    next: 'Chapter complete. Press "chapter {next}" to continue the story.',
+    end: 'Story complete. Try the other endings: "reset" (twice) starts everything over.',
+    any: 'Look for the next code. Not sure where to look? Press "hint".',
     1: 'Find the clearance 2 code. Start with the shift log — there is a clue in it.',
     2: 'Your mail is now open. Read it and find the clearance 3 code.',
     3: 'The voice during the alarm mentioned a doctor. Find what he calls the disease in his file — that is the clearance 4 code.',

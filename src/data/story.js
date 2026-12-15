@@ -94,8 +94,8 @@ export default {
     patrol173: { kind: 'task', min: 1, nodes: {
       start: { opts: ['alone', 'group'] },
       alone: { end: 'fail' }, inside: { opts: ['mop', 'watch'] }, mop: { end: 'fail' },
-      dark: { opts: ['run', 'freeze', 'torch'] }, run: { end: 'fail' }, ok: { end: 'ok' } },
-      opts: { alone: { go: 'alone' }, group: { go: 'inside' }, mop: { go: 'mop' }, watch: { go: 'dark' }, run: { go: 'run' }, freeze: { go: 'ok' }, torch: { go: 'ok' } } },
+      dark: { opts: ['run', 'freeze', 'torch'] }, run: { end: 'fail' }, ok: { end: 'ok' }, lit: { end: 'ok' } },
+      opts: { alone: { go: 'alone' }, group: { go: 'inside' }, mop: { go: 'mop' }, watch: { go: 'dark' }, run: { go: 'run' }, freeze: { go: 'ok' }, torch: { go: 'lit' } } },
     calib914: { kind: 'task', min: 1, nodes: {
       start: { opts: ['read', 'skip'] }, rules: { opts: ['open', 'guard'] }, open: { end: 'fail' }, ok: { end: 'ok' } },
       opts: { read: { go: 'rules' }, skip: { go: 'rules' }, open: { go: 'open' }, guard: { go: 'ok' } } },
@@ -217,7 +217,7 @@ export default {
     channel: { kind: 'task', ch: 6, only: true, min: 5, onOk: 'final', nodes: {
       start: { opts: ['connect', 'wait'], timer: 12, timeout: 'late' }, wait: { end: 'fail' }, late: { end: 'fail' },
       guard: { opts: ['hide', 'talk'], timer: 8, timeout: 'late' }, talk: { end: 'fail' }, ok: { end: 'ok' } },
-      opts: { connect: { go: 'guard' }, wait: { go: 'wait' }, hide: { go: 'ok' }, talk: { go: 'talk' } } },
+      opts: { connect: { go: 'guard' }, wait: { go: 'wait' }, hide: { go: 'ok', remember: true }, talk: { go: 'talk' } } }, // канал открыл сам 079 — сеанс он помнит
     report6: { kind: 'report', ch: 6, only: true, min: 5, need: 'done_channel', onOk: 'choice', lenient: true, okFlag: 'report6_ok', key: { start: 'aO5', q2: 'bWald', q3: 'cKeep' }, nodes: {
       start: { opts: ['aWald', 'aCommittee', 'aO5', 'a079'] }, q2: { opts: ['bClark', 'bWald', 'bReeves', 'bNeu'] }, q3: { opts: ['cErase', 'cO5', 'cNothing', 'cKeep'] },
       send: { end: 'report' } },

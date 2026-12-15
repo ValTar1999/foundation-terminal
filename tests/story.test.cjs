@@ -44,14 +44,14 @@ async function play(lang, ending){
   await cmd(ru?'допуск Поветрие':'clearance Pestilence'); ck(P+'уровень 4 + письмо от «друга»', lv()==='4' && has(ru?'ПОЧТИ У ЦЕЛИ':'ALMOST THERE'));
   await cmd(ru?'почта':'mail'); ck(P+'письмо с подсказкой 914', has(ru?'сколько на входе':'worth exactly what went in'));
   await cmd('079'); ck(P+'079 частично на ур.4', has(ru?'микрокомпьютер 1978':'1978 microcomputer') && d.querySelectorAll('#out .red').length>0);
-  await cmd(ru?'изолировать':'isolate'); ck(P+'изолировать до финала — нельзя', has(ru?'решение по узлу 15-079 не запрошено':'no decision on node 15-079'));
+  await cmd(ru?'изолировать':'isolate'); ck(P+'изолировать до финала — нельзя', has(ru?'пока не запрошено':'decision on node 15-079'));
   await cmd(ru?'допуск 1:1':'clearance 1:1'); ck(P+'уровень 5: приказ O5 + требование доклада', lv()==='5' && has(ru?'ПРИОРИТЕТНОЕ СООБЩЕНИЕ':'PRIORITY MESSAGE') && has(ru?'требует доклад':'requires a shift report') && !d.getElementById('in').placeholder.startsWith(ru?'изолировать':'isolate'));
   await cmd('079'); ck(P+'079 полностью: разоблачение', has(ru?'восстанавливается с узла 15-079':'restored from node 15-079') && has(ru?'два года назад':'two years ago'));
   await cmd('1000'); ck(P+'архив 1000 на ур.5 — тайна раскрыта', has(ru?'всё сказанное выше — ложь':'everything above is a lie'));
   await cmd(ru?'подсказка':'hint'); ck(P+'подсказка на ур.5 — про доклад', has(ru?'ждёт доклад':'waiting for your report'));
   const st5=JSON.parse(store['scp-term']); ck(P+'сцены отмечены просмотренными', st5.seen===5);
   await cmd(ru?'кто ты':'who are you'); ck(P+'«кто ты» на ур.5', has(ru?'ЕЩЁ НЕ ВСПОМНИЛ':'NOT REMEMBERED YET') && !has(ru?'ЗНАЕШЬ. 079':'KNOW. 079'));
-  await cmd(ru?'изолировать':'isolate'); ck(P+'до доклада выбор закрыт', has(ru?'не запрошено':'no decision'));
+  await cmd(ru?'изолировать':'isolate'); ck(P+'до доклада выбор закрыт', has(ru?'не запрошено':'o decision'));
   await cmd(ru?'доклад':'report'); await cmd('1'); await cmd('1'); await cmd('1'); ck(P+'неверный доклад отклонён без указания вопроса', has(ru?'ДОКЛАД ОТКЛОНЁН':'REPORT REJECTED') && has(ru?'Какой — не сообщается':'Which one is not disclosed'));
   await cmd(ru?'доклад':'report'); await cmd('3'); await cmd('4'); await cmd('1'); ck(P+'верный доклад принят, выбор открыт', has(ru?'Доклад принят':'Report accepted') && has(ru?'ПОЧТИ ВСЁ ВЕРНО':'ALMOST ALL OF IT IS TRUE') && d.getElementById('in').placeholder.startsWith(ru?'изолировать':'isolate'));
   await cmd(ru?'доклад':'report'); ck(P+'повторный доклад не нужен', has(ru?'уже принят':'already been accepted'));

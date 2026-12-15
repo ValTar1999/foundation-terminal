@@ -22,3 +22,9 @@ export const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
   remove(k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
+
+// латиница → кириллица для кодов, набранных транслитом: «povetrie» → «поветрие», «leta» → «лета»
+const TR = [['shch', 'щ'], ['sch', 'щ'], ['zh', 'ж'], ['ch', 'ч'], ['sh', 'ш'], ['ya', 'я'], ['yu', 'ю'], ['yo', 'ё'], ['ts', 'ц'], ['kh', 'х'],
+  ['a', 'а'], ['b', 'б'], ['v', 'в'], ['g', 'г'], ['d', 'д'], ['e', 'е'], ['z', 'з'], ['i', 'и'], ['j', 'й'], ['y', 'ы'], ['k', 'к'], ['l', 'л'], ['m', 'м'],
+  ['n', 'н'], ['o', 'о'], ['p', 'п'], ['r', 'р'], ['s', 'с'], ['t', 'т'], ['u', 'у'], ['f', 'ф'], ['h', 'х'], ['c', 'ц'], ['w', 'в'], ['x', 'кс'], ['q', 'к']];
+export const toCyr = s => { let o = '', i = 0; while (i < s.length) { const t = TR.find(([a]) => s.startsWith(a, i)); if (t) { o += t[1]; i += t[0].length; } else o += s[i++]; } return o; };

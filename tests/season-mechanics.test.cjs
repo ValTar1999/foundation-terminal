@@ -31,13 +31,13 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   const c={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:0,chCmd0:0})};
   const v=mk(c); await v.wake();
   o=await v.cmd('часы'); ck('часы: смена идёт с 22:00', o.includes('На часах смены: 22:0'));
-  const c2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:69,chCmd0:0})};
+  const c2={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:3,seen:3,cmds:69,chCmd0:0,clockWin:'l3',clockCmd0:0})};
   const x=mk(c2); await x.wake();
   o=await x.cmd('часы'); ck('часы: в 01:30 — обход медблока', o.includes('Медблок начал обход') && st(c2).flags.clock_6_1530===true);
-  const c3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,choice:true,cmds:200,chCmd0:0})};
+  const c3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,choice:true,cmds:200,chCmd0:0,clockWin:'choice',clockCmd0:0})};
   const y=mk(c3); await y.wake();
   o=await y.cmd('часы'); ck('часы: стоят на 03:40, игра не проиграна', o.includes('03:40') && !st(c3).ending);
-  const c4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,cmds:300,chCmd0:0})};
+  const c4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',ch:6,past:{1:'release',2:'expose',3:'foundation',4:'leave',5:'committee'},level:5,seen:5,cmds:300,chCmd0:0,clockWin:'l5',clockCmd0:0})};
   const z4=mk(c4); await z4.wake();
   o=await z4.cmd('часы'); ck('часы: на допуске 5 до канала не дальше 03:10 (сцена канала — 03:12)', o.includes('03:10'));
   o=await z4.cmd('журнал'); ck('журнал: записи по времени, без будущего (03:10 — только после канала)', !o.includes('[03:10]') && o.indexOf('[22:30]') < o.indexOf('[00:45]') && o.indexOf('[00:45]') < o.indexOf('[02:40]'));
@@ -69,5 +69,17 @@ const taskNo=(o,title)=>{const m=o.match(new RegExp('(\\d)\\. '+title));return m
   ck('ошибок JS нет (ввод)', !a1.errs.length);
   const u2={'scp-lang':'en','scp-term':JSON.stringify({name:'Kim',ch:9,past:{1:'isolate',2:'silence',3:'hand',4:'remind',5:'reeves',6:'both',7:'hide',8:'takebook'},level:2,seen:2})}; const a2=mk(u2); await a2.wake();
   o=await a2.cmd('clearance duty officer'); ck('EN гл.9: «clearance duty officer» принимается', a2.lv()==='3');
+  // ── повторный плейтест: кнопки по ситуации, коды ──
+  const u3={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',level:1,seen:1})}; const a3=mk(u3); await a3.wake();
+  const chips3=()=>[...a3.d.getElementById('dyn').querySelectorAll('button')].map(b=>b.textContent);
+  o=await a3.cmd('допуск412'); ck('«допуск412» слитно принимается', a3.lv()==='2');
+  o=await a3.cmd('допуск 412'); ck('старый код — «уже принят», не «НЕВЕРНЫЙ КОД»', o.includes('уже принят') && !o.includes('НЕВЕРНЫЙ'));
+  o=await a3.cmd('задания'); ck('список заданий даёт кнопки пунктов', chips3().some(c=>/^1\. /.test(c)));
+  o=await a3.cmd('1'); ck('«1» сразу после списка начинает первый пункт', !!st(u3).flags && a3.d.getElementById('prompt').textContent.startsWith('обход'));
+  o=await a3.cmd('1'); ck('после провала — кнопка «повторить»', chips3().includes('повторить') && (o.match(/Задание провалено/g)||[]).length===1);
+  o=await a3.cmd('подсказка'); await a3.cmd('подсказка'); o=await a3.cmd('подсказка'); ck('подсказка с ответом даёт кнопку команды', chips3().some(c=>c.startsWith('допуск')));
+  const u4={'scp-lang':'ru','scp-term':JSON.stringify({name:'Лев',level:3,seen:3})}; const a4=mk(u4); await a4.wake();
+  o=await a4.cmd('dopusk povetrie'); ck('код транслитом принимается (povetrie → поветрие)', a4.lv()==='4');
+  ck('ошибок JS нет (кнопки, коды)', !a3.errs.length);
   console.log(R.join('\n')); process.exit(0);
 })();

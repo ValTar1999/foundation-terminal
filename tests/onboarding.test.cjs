@@ -41,8 +41,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)); const R=[];const ck=(n,o)=>R.pu
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='подтвердить: изолировать'));
   ck('после концовки: кнопка «глава 2» и задача', chips().includes('глава 2') && goal().includes('глава 2'));
   await tap([...d.querySelectorAll('#dyn button')].find(b=>b.textContent==='глава 2')); await wait(500);
-  ck('глава 2 открывается кнопкой; задача главы 2', goal().includes('Вы ничего не помните'));
-  d.getElementById('lng').click(); await wait(500); ck('смена языка переводит задачу и кнопки', goal().includes('You remember nothing') && chips().includes('hint'));
+  ck('глава 2 открывается кнопкой; задача главы 2', goal().includes('Прочитайте почту'));
+  d.getElementById('lng').click(); await wait(500); ck('смена языка переводит задачу и кнопки', goal().includes('Read your mail') && chips().includes('hint'));
   ck('ошибок JS нет', !errs.length);
   console.log(R.join('\n')); process.exit(0);
 })();

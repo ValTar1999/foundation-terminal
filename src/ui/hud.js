@@ -74,10 +74,11 @@ export function renderChips() {
   if (S.step === 'standby') b.push([L().ui.connect, '', 'main']);
   else if (S.step === 'in' && S.dlg && S.dlg.node && !dnode(S.dlg.id, S.dlg.node).end) {
     // на кнопке — номер и начало ответа, как на экране: не нужно сверять цифры глазами
-    const short = t => { const p = String(t).replace(/<[^>]+>/g, '').trim(); return p.length > 34 ? p.slice(0, 33).trimEnd() + '…' : p; };
+    const short = t => { const p = String(t).replace(/<[^>]+>/g, '').trim().replace(/^\d+[.)]\s*/, ''); return p.length > 34 ? p.slice(0, 33).trimEnd() + '…' : p; };
     optsOf().forEach((o, i) => b.push([(i + 1) + '. ' + short(topt(S.dlg.id, o)), String(i + 1), 'opt']));
     b.push(['0. ' + M('dlgLeave'), '0', '']);
   } else if (S.step === 'in') {
+    rt.chips.forEach(([t, c]) => b.push([t, c, 'main']));
     if (S.ending && S.ch < lastCh()) b.push([cmdName('next') + ' ' + (S.ch + 1), cmdName('next') + ' ' + (S.ch + 1), 'main']);
     else if (S.choice && !S.ending && S.endArmed) b.push([fmt(L().ui.confirmEnd, { cmd: cmdName(S.endArmed) }), cmdName(S.endArmed), 'main alert'], [L().ui.cancelEnd, cmdName('hint'), '']);
     else if (S.choice && !S.ending) DC().choices.forEach(c => b.push([cmdName(c), cmdName(c), 'main']));

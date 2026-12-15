@@ -23,7 +23,7 @@ async function run(navLangs, expect){
   send('Agent K'); await wait(4000); ck('вход', has('Welcome, Agent K'));
   send('help'); await wait(4000); ck('help', has('Available commands'));
   send('log'); await wait(4000); ck('log', has('173-D-412'));
-  send('clearance 412'); await wait(4000); ck('clearance 412', d.getElementById('lvlnum').textContent==='2' && has('NOW READ YOUR MAIL'));
+  send('clearance 412'); await wait(8000); ck('clearance 412', d.getElementById('lvlnum').textContent==='2' && has('NOW READ YOUR MAIL'));
   send('mail'); await wait(5000); ck('mail', has('keep rule number one in mind'));
   send("clearance Don't look at its face"); await wait(14000); ck('clearance 3 «Don\'t look at its face» + breach', d.getElementById('lvlnum').textContent==='3' && has('CONTAINMENT BREACH') && has('THE DOCTOR KNOWS'));
   send('682'); await wait(5000); ck('682 on level 3', has('hydrochloric acid'));

@@ -6,7 +6,7 @@ import { esc, has, lev, normCode, store } from '../core/util.js';
 import { inp, promptEl } from '../dom.js';
 import { sfx } from '../audio/sound.js';
 import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
-import { hud, setLang } from '../ui/hud.js';
+import { hud, setLang, setGoal } from '../ui/hud.js';
 import { help, list, openFile, decrypt, credits } from './files.js';
 import { raise, decide, nextChapter, hint, tier, voice } from './story.js';
 import { startDialog, answer, endDialog, dlgList } from './dialogs.js';
@@ -14,7 +14,7 @@ import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
 import { search } from './search.js';
 import { compare } from './compare.js';
-import { network, clock, scans, tickClock } from './season.js';
+import { network, clock, scans, tickClock, clockMin } from './season.js';
 
 const who = () => line(M('who', { name: esc(S.name), level: esc(S.level) }));
 
@@ -64,7 +64,7 @@ export function exec(c) {
   if (S.step !== 'in' || !S.name) return exec0(c);
   S.cmds = (S.cmds || 0) + 1;
   const r = exec0(c);
-  if (r !== 'drop') { save(); if (!S.dlg) tickClock(); }
+  if (r !== 'drop') { save(); if (!S.dlg) { tickClock(); setGoal(); } }
   return r;
 }
 
@@ -78,6 +78,8 @@ function exec0(c) {
   // «кто ты?», «привет!» — знаки препинания по краям слов не мешают (код допуска «1:1» не трогаем)
   const parts = c.trim().toLowerCase().split(/\s+/).map(w => w.replace(/^[?!.,;«»"]+|[?!.,;«»"]+$/g, '')).filter(Boolean);
   let [word = '', ...rest] = parts;
+  // «допуск412», «clearance412» — код слитно с командой
+  { const m = /^(допуск|доступ|dopusk|clearance)(\S+)$/.exec(word); if (m) { word = m[1]; rest = [m[2], ...rest]; } }
   if (word === 'scp' && /^\d/.test(rest[0] || '')) { word = rest.shift(); } // «scp 173» = «173»
   const pad = n => /^\d{1,2}$/.test(n) ? n.padStart(3, '0') : n;         // «79» = «079»
   const num = pad(word.replace(/^scp-?/, ''));
@@ -89,6 +91,8 @@ function exec0(c) {
   if (key === 'number') {
     if (num === '914' && /[a-zа-яё]/i.test(rest.join(''))) return experiment(rest);
     // одна цифра вне разговора — скорее всего, номер ответа после конца диалога, а не объект SCP-00N
+    // «1» сразу после списка заданий или допросов — начать этот пункт
+    if (/^\d$/.test(word) && rt.prevList && !S.dlg) return startDialog(rt.prevList, word);
     if (/^\d$/.test(word) && !FILES(false).has(num)) return line(M('noDialogNum'), 'dim');
     return openFile(fileId(word) !== word ? fileId(word) : num);
   }
@@ -103,7 +107,11 @@ function exec0(c) {
     case 'help': return help();
     case 'list': return list();
     case 'open': { const raw = rest.join('').replace(/^scp-?/, ''); return !raw ? line(M('openNoArg'), 'dim') : openFile(fileId(raw) !== raw ? fileId(raw) : arg); }
-    case 'log': return lines(byTime(avail(CH().log).map(x => typeof x === 'string' ? x : x.html)).map(x => fmt(x)));
+    case 'log': {
+      // в главе с ночными часами журнал не показывает записей позже текущего времени
+      const now = clockMin(), all = byTime(avail(CH().log).map(x => typeof x === 'string' ? x : x.html));
+      return lines((now == null ? all : all.filter(h => { const t = stamp(h); return t == null || t <= now; })).map(x => fmt(x)));
+    }
     case 'search': return search(rest.join(' '));
     case 'compare': return compare(rest);
     case 'net': return network();
@@ -132,7 +140,7 @@ function exec0(c) {
     case 'kit': return kit();
     case 'hello': return voice(tier(sec.hello, [2, 4]));
     case 'sudo': return voice(sec.sudo);
-    case 'insult': return S.level >= 2 ? voice(sec.insult) : line(M('unknown', { cmd: esc(word) }), 'dim');
+    case 'insult': return S.level >= 2 ? voice(sec.insult) : line(M('unknown', { cmd: esc(word.length > 30 ? word.slice(0, 29) + '…' : word) }), 'dim');
     case 'lang':
       if (!arg || !setLang(arg.slice(0, 2))) return line(M('langUnknown'), 'dim');
       return line(M('langSet'), 'ok');
@@ -149,7 +157,7 @@ function exec0(c) {
       const ru = toRu(c.trim().toLowerCase());
       if (ru !== c.trim().toLowerCase() && ALIAS[ru.split(/\s+/)[0]]) return exec0(ru);
       const sug = suggest(word);
-      line(M('unknown', { cmd: esc(word) }) + (sug ? ' ' + M('didYouMean', { cmd: '<span class="cmd">' + sug + '</span>' }) : ''), 'dim');
+      line(M('unknown', { cmd: esc(word.length > 30 ? word.slice(0, 29) + '…' : word) }) + (sug ? ' ' + M('didYouMean', { cmd: '<span class="cmd">' + sug + '</span>' }) : ''), 'dim');
     }
   }
 }
@@ -157,8 +165,9 @@ function exec0(c) {
 // введённая строка: вход по имени, ответ в диалоге или команда
 export function run(raw) {
   const c = raw.trim(); if (!c || S.step === 'standby') return;
+  rt.prevList = rt.lastList; rt.lastList = null; rt.chips = []; // кнопки «по ситуации» живут до следующего ввода
   if (S.step === 'boot') { inp.value = c; return; } // терминал ещё занят — команда остаётся в строке ввода
-  line('<span class="dim">' + esc(promptEl.textContent) + '</span> <span class="typed">' + esc(c) + '</span>', '', true);
+  line('<span class="dim">' + esc(promptEl.textContent) + '</span> <span class="typed">' + esc(c.length > 160 ? c.slice(0, 159) + '…' : c) + '</span>', '', true);
   if (S.step === 'login') {
     const w = c.toLowerCase().split(/\s+/)[0];
     if (ALIAS[w] === 'lang') { call(() => exec(c)); return; } // язык можно сменить и до входа

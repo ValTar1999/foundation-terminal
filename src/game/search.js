@@ -32,9 +32,12 @@ export function search(q) {
   // досье, открытые на текущем допуске: скрытые [[N|…]] фрагменты остаются скрытыми
   FILES(false).forEach(f => {
     if (S.level < (f.min || 1)) return;
+    // название досье — одна находка; строки — по своему тексту; скрытые ████ строки не считаются
+    src.push({ tag: M('srcFile') + ' ' + esc(f.id), html: '<span class="hd">' + f.title + '</span>', text: plain(f.title) });
     f.body.filter(b => typeof b === 'string' || (S.ch >= b.ch[0] && S.ch <= b.ch[1])).forEach(b => {
-      const h = red(typeof b === 'string' ? b : b.html);
-      src.push({ tag: M('srcFile') + ' ' + esc(f.id), html: h, text: plain(f.title + ' ' + h) });
+      const h = red(typeof b === 'string' ? b : b.html), t = plain(h);
+      if ((t.match(/█/g) || []).length > t.length / 3) return;
+      src.push({ tag: M('srcFile') + ' ' + esc(f.id), html: h, text: t });
     });
   });
   let hits = src.filter(x => norm(x.text).includes(n));

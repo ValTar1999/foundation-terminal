@@ -3,7 +3,7 @@
 // Узел: { opts: [ид вариантов], timer: секунд, timeout: узел, end: 'ok'|'fail', set: флаг }
 // Вариант: { go: узел, need: флаг, not: флаг, min: уровень, set: флаг, remember: 079 снова помнит игрока }
 // Диалог: memory — с 079, начинается с узла forgot, если 079 забыл игрока (season.js)
-import { S, save, flag, setFlag } from '../core/state.js';
+import { S, rt, save, flag, setFlag } from '../core/state.js';
 import { D, L, M, fmt, ALIAS, cmdName } from '../core/i18n.js';
 import { CH, pastOk } from '../core/chapters.js';
 import { has } from '../core/util.js';
@@ -34,7 +34,14 @@ function listDialogs(kind) {
     const title = (i + 1) + '. ' + t.title;
     line('  ' + (dlgOk(id) ? '<span class="cmd" data-c="' + cmdName(kind === 'task' ? 'task' : 'interview') + ' ' + (i + 1) + '">' + title + '</span>' : title) + ' · ' + st);
   });
-  line(M(kind === 'task' ? 'tasksHow' : 'intHow'), 'dim');
+  // пример и кнопки — для пунктов, которые можно начать сейчас и которые ещё не сделаны
+  const cmd = cmdName(kind === 'task' ? 'task' : 'interview');
+  const open = ids.map((id, i) => ({ id, n: i + 1 })).filter(x => dlgOk(x.id) && !(D.dialogs[x.id].noAfterEnd && S.ending));
+  const todo = open.filter(x => !flag('done_' + x.id)), first = (todo[0] || open[0] || { n: 1 }).n;
+  line(M(kind === 'task' ? 'tasksHow' : 'intHow', { n: first }), 'dim');
+  rt.lastList = kind;
+  rt.chips = (todo.length ? todo : open).slice(0, 4).map(x => [x.n + '. ' + L().dialogs[x.id].title.replace(/^[^:]*:\s*/, ''), cmd + ' ' + x.n]);
+  renderChips();
 }
 
 export function startDialog(kind, arg) {
@@ -130,7 +137,9 @@ export function endDialog(kind) {
     setFlag('done_' + g.id); sfx.granted(); hud(); // флаг «выполнено» открывает доклад и меняет цель — обновить сразу
     // сцена после доклада сама начинается со строки «Доклад записан» — не повторять её
     const scene = d.onOk === 'final' ? CH().events.final : d.onOk === 'choice' && !S.choice ? (CH().events.choice || CH().events.final) : null;
-    if (!(scene && scene.some(l => String(l).includes('class="ok"')))) line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
+    // у доклада последний узел уже сказал «Доклад записан» — второй раз не нужно
+    const said = d.kind === 'report' && tnode(g.id, g.node).length;
+    if (!said && !(scene && scene.some(l => String(l).includes('class="ok"')))) line(L().dialogs[g.id].okMsg || M(d.kind === 'task' ? 'taskOk' : 'intOk'), 'ok');
     // задание, которое открывает финальный выбор главы
     // задание, после которого показывается сцена главы (final), и доклад, который открывает выбор (choice)
     if (d.onOk === 'final') { rule(); lines((CH().events.final || []).map(l => fmt(l))); return; }
@@ -139,7 +148,9 @@ export function endDialog(kind) {
     // узел провала уже сказал «Задание провалено» — осталось подсказать, как повторить
     const failWord = M('taskFail').replace(/<[^>]+>/g, '').split('.')[0]; // «Задание провалено»
     const said = d.kind === 'task' && tnode(g.id, g.node).some(l => String(l).includes(failWord));
-    sfx.denied(); line(M(d.kind === 'task' ? (said ? 'taskRetry' : 'taskFail') : 'intFail', { n: dlgList(d.kind).indexOf(g.id) + 1 }), said ? 'dim' : 'al');
+    const n = dlgList(d.kind).indexOf(g.id) + 1;
+    sfx.denied(); line(M(d.kind === 'task' ? (said ? 'taskRetry' : 'taskFail') : 'intFail', { n }), said ? 'dim' : 'al');
+    rt.chips = [[M('retry'), cmdName(d.kind === 'task' ? 'task' : 'interview') + ' ' + n]]; // кнопка «повторить»
   } else line(M('dlgQuit'), 'dim');
   hud(); rule();
 }
