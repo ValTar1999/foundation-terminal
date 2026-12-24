@@ -3,6 +3,7 @@
 import { S, flag, SAVE_KEY } from './state.js';
 import { TF, D, LANGS, L, fmt } from './i18n.js';
 import { esc, store } from './util.js';
+import { chReady } from './packs.js';
 
 export const DC = () => S.ch > 1 ? D.ch[S.ch] : D;              // структура текущей главы
 export const chOf = lng => S.ch > 1 ? lng.ch[S.ch] : lng;       // тексты текущей главы на языке lng
@@ -11,7 +12,8 @@ export const CH = () => chOf(L());
 // код уровня: общий (цифры) или словесный на любом из языков
 export const codeOk = (lvl, code) => (DC().codes[lvl] && DC().codes[lvl].test(code)) || LANGS.some(c => chOf(TF[c]).codes[lvl] && chOf(TF[c]).codes[lvl].test(code));
 export const hasCode = lvl => lvl <= DC().maxLevel && (!!DC().codes[lvl] || LANGS.some(c => !!chOf(TF[c]).codes[lvl]));
-export const lastCh = () => { let n = 1; while (D.ch && D.ch[n + 1] && LANGS.every(c => TF[c].ch && TF[c].ch[n + 1])) n++; return n; };
+// последняя глава истории. В открытой сборке глав 4–9 нет, но история на главе 3 не заканчивается (D.total)
+export const lastCh = () => { if (D.total) return D.total; let n = 1; while (D.ch && D.ch[n + 1] && LANGS.every(c => TF[c].ch && TF[c].ch[n + 1])) n++; return n; };
 
 // условие строки/диалога: { past: {1:'release'} или {6:['keepself','both']}, flag, noflag }
 export const pastOk = c => Object.keys(c.past || {}).every(k => Array.isArray(c.past[k]) ? c.past[k].includes(S.past[k]) : S.past[k] === c.past[k]) && (!c.flag || flag(c.flag)) && (!c.noflag || !flag(c.noflag));
@@ -48,6 +50,7 @@ export function parseSave(d) {
     Object.keys(d.past && typeof d.past === 'object' ? d.past : {}).forEach(k => {
       if (/^\d$/.test(k) && +k < ch && typeof d.past[k] === 'string' && /^\w{1,20}$/.test(d.past[k])) past[k] = d.past[k];
     });
+    if (!chReady(ch)) return null; // глава ещё не загружена: boot.js сначала получает пакет
     const dc = ch > 1 ? D.ch[ch] : D;
     const level = Math.min(dc.maxLevel, Math.max(ch > 1 ? dc.start : 1, parseInt(d.level, 10) || 1));
     const seen = Math.min(level, Math.max(1, parseInt(d.seen, 10) || level)); // старые сохранения без seen считаем просмотренными
@@ -58,6 +61,7 @@ export function parseSave(d) {
       secret: d.secret === true,
       flags: Object.fromEntries(Object.keys(d.flags && typeof d.flags === 'object' ? d.flags : {}).filter(k => /^[\w-]{1,40}$/.test(k)).map(k => [k, true])),
       found: Array.isArray(d.found) ? d.found.filter(x => typeof x === 'string' && /^[\w:.-]{1,40}$/.test(x)).slice(0, 200) : [],
+      seed: Number.isInteger(d.seed) && d.seed > 0 && d.seed <= 0x7fffffff ? d.seed : 0,
       t: Number.isFinite(d.t) ? d.t : 0,
       cmds: Number.isInteger(d.cmds) && d.cmds >= 0 ? d.cmds : 0,
       mem079: Number.isInteger(d.mem079) && d.mem079 >= 0 ? d.mem079 : null,

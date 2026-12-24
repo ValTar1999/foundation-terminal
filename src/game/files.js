@@ -61,7 +61,7 @@ export const whoWrote = a => { const u = L().ui; return !a.length ? u.byUnknown 
 export function credits() {
   line(L().creditsHead);
   D.order.forEach(k => {
-    const f = D.files[k]; if (f.orig) return;
+    const f = D.files[k]; if (!f || f.orig) return;
     const t = (L().files[k] || {}).title || 'SCP-' + k;
     line('  <a href="' + (f.url || D.url(k)) + '" target="_blank" rel="noopener">' + t + '</a> — ' + (f.url ? 'SCP Wiki' : whoWrote(f.authors)));
   });

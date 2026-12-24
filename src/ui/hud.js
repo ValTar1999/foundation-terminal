@@ -3,8 +3,10 @@
 import { S, rt } from '../core/state.js';
 import { D, LANGS, L, M, fmt, cmdName, switchLang } from '../core/i18n.js';
 import { DC, CH, lastCh } from '../core/chapters.js';
+import { chReady } from '../core/packs.js';
 import { esc } from '../core/util.js';
 import { $, out, inp, promptEl, screenEl, dynEl, goalEl, sndBtn, ambBtn, lngBtn } from '../dom.js';
+import { cloudOn } from '../cloud/cloud.js';
 import { isMuted } from '../audio/sound.js';
 import { isAmbOn } from '../audio/ambient.js';
 import { optsOf, dlgList, dlgOk, dnode, topt } from '../game/dialogs.js';
@@ -16,14 +18,17 @@ export function hud() {
   $('lvlnum').textContent = S.level;
   $('lvlbar').innerHTML = [1, 2, 3, 4, 5].map(i => '<i class="' + (i <= S.level ? 'on' : '') + '"></i>').join('');
   const short = (S.name || '').toLowerCase().replace(/\s+/g, '.').slice(0, 12);
-  promptEl.textContent = S.dlg ? (L().dialogs[S.dlg.id].prompt || '?') + ' >' : S.step === 'in' ? short + '@z' + (DC().site || '19') + ' >' : S.step === 'login' ? 'ID:' : '>';
+  promptEl.textContent = rt.acct ? L().ui[rt.acct.step === 'code' ? 'prCode' : 'prEmail'] + ' >' : S.dlg ? (L().dialogs[S.dlg.id].prompt || '?') + ' >' : S.step === 'in' ? short + '@z' + (DC().site || '19') + ' >' : S.step === 'login' ? 'ID:' : '>';
   inp.setAttribute('aria-label', L().ui[S.step === 'login' ? 'ariaName' : 'ariaCmd']);
   inp.placeholder = L().ui[S.dlg ? 'phDialog' : S.step === 'standby' ? 'phStandby' : S.step === 'login' ? 'phLogin' : S.choice && !S.ending ? 'phChoice' : 'phIn'];
   if (S.choice && !S.ending && !S.dlg && S.step === 'in' && CH().phChoice) inp.placeholder = CH().phChoice;
-  $('chnum').textContent = S.ch;
+  if (rt.acct) inp.placeholder = L().ui[rt.acct.step === 'code' ? 'phCode' : 'phEmail'];
+  // почта длиннее имени: на время входа снимаем ограничение длины
+  if (S.step === 'login') inp.setAttribute('maxlength', rt.acct ? '254' : '24');
+  $('chnum').textContent = rt.held ? rt.held.ch : S.ch;
   // терминал зависит от Зоны: цвет экрана, табличка модели и записка на мониторе
   // до входа (заставка, загрузка) — по сохранённой главе, чтобы терминал сразу был «своим»
-  const n = S.step === 'in' ? S.ch : (rt.peekCh || 1), dc = n > 1 ? D.ch[n] : D, ch = n > 1 ? L().ch[n] : L();
+  const n = S.step === 'in' ? S.ch : (rt.peekCh || 1), ok = n > 1 && chReady(n), dc = ok ? D.ch[n] : D, ch = ok ? L().ch[n] : L();
   document.body.classList.toggle('site17', dc.site === '17');
   $('t-note').textContent = ch.note || L().ui.note; $('t-model').textContent = ch.model || L().ui.model;
 }
@@ -59,7 +64,7 @@ export function goalText() {
   if (S.step === 'standby') return G.standby;
   if (S.step === 'login' || S.step === 'boot' && !S.name) return G.login;
   if (S.dlg) return D.dialogs[S.dlg.id].kind === 'task' ? G.task : G.dialog;
-  if (S.ending) return S.ch < lastCh() ? fmt(G.next, { next: S.ch + 1 }) : G.end;
+  if (S.ending) return S.ch < lastCh() ? fmt(G.next, { next: rt.held ? rt.held.ch : S.ch + 1 }) : G.end;
   if (S.choice) return C.choice || G.choice;
   if (dlgList('report').some(dlgOk)) return C.report || G.report;
   return C[S.level] || G.any;
@@ -71,7 +76,11 @@ export function setGoal() { const t = goalText() && withClock(goalText()); goalE
 // кнопки под экраном меняются по ситуации
 export function renderChips() {
   const b = []; // [подпись, команда, класс]
-  if (S.step === 'standby') b.push([L().ui.connect, '', 'main']);
+  if (rt.acct) {
+    if (rt.acct.step === 'code') b.push([L().ui.again[0], L().ui.again[0], '']);
+    if (rt.acct.step !== 'wait') b.push(['0. ' + L().ui.cancelEnd, '0', '']);
+  } else if (S.step === 'standby') b.push([L().ui.connect, '', 'main']);
+  else if (S.step === 'login' && cloudOn()) b.push([cmdName('login'), cmdName('login'), '']);
   else if (S.step === 'in' && S.dlg && S.dlg.node && !dnode(S.dlg.id, S.dlg.node).end) {
     // на кнопке — номер и начало ответа, как на экране: не нужно сверять цифры глазами
     const short = t => { const p = String(t).replace(/<[^>]+>/g, '').trim().replace(/^\d+[.)]\s*/, ''); return p.length > 34 ? p.slice(0, 33).trimEnd() + '…' : p; };
@@ -79,7 +88,7 @@ export function renderChips() {
     b.push(['0. ' + M('dlgLeave'), '0', '']);
   } else if (S.step === 'in') {
     rt.chips.forEach(([t, c]) => b.push([t, c, 'main']));
-    if (S.ending && S.ch < lastCh()) b.push([cmdName('next') + ' ' + (S.ch + 1), cmdName('next') + ' ' + (S.ch + 1), 'main']);
+    if (S.ending && S.ch < lastCh()) { const n = cmdName('next') + ' ' + (rt.held ? rt.held.ch : S.ch + 1); b.push([n, n, 'main']); }
     else if (S.choice && !S.ending && S.endArmed) b.push([fmt(L().ui.confirmEnd, { cmd: cmdName(S.endArmed) }), cmdName(S.endArmed), 'main alert'], [L().ui.cancelEnd, cmdName('hint'), '']);
     else if (S.choice && !S.ending) DC().choices.forEach(c => b.push([cmdName(c), cmdName(c), 'main']));
     const rep = !S.choice && !S.ending && dlgList('report').some(dlgOk);

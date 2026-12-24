@@ -12,7 +12,7 @@ function loadCloud() {
   const code = esbuild.buildSync({
     stdin: { contents: "export * from './src/cloud/merge.js'; export * from './src/cloud/cloud.js';", resolveDir: path.resolve(__dirname, '..') },
     bundle: true, format: 'cjs', platform: 'node', write: false,
-    define: { 'import.meta.env.VITE_SUPABASE_URL': '""', 'import.meta.env.VITE_SUPABASE_ANON_KEY': '""' }
+    define: { 'import.meta.env.VITE_SUPABASE_URL': '""', 'import.meta.env.VITE_SUPABASE_ANON_KEY': '""', 'import.meta.env.VITE_TURNSTILE_KEY': '""' }
   }).outputFiles[0].text;
   const m = { exports: {} }; new Function('module', 'exports', 'require', code)(m, m.exports, require); return m.exports;
 }

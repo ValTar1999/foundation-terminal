@@ -23,12 +23,20 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # пакеты платных глав уходят в закрытое хранилище раньше, чем новая версия сайта
+      - if: vars.VITE_GATE == '1'
+        run: npm run packs && node tools/upload-packs.mjs
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       - run: npm run build
         env:
           SITE_URL: https://valtar1999.github.io/foundation-terminal/
           # публичные ключи Supabase: Settings → Secrets and variables → Actions → Variables
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_KEY: ${{ vars.VITE_TURNSTILE_KEY }}
+          VITE_GATE: ${{ vars.VITE_GATE }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

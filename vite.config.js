@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildPages } from './tools/pages.mjs';
+import { loadSources, split, toSource } from './tools/split.mjs';
 
 // Адрес сайта для превью в соцсетях и поисковиков: SITE_URL=https://example.com/ npm run build
 // Без него сайт работает, но превью ссылки в Telegram/Facebook не покажет картинку.
@@ -36,8 +38,39 @@ function siteMeta() {
   };
 }
 
+// VITE_GATE=1: главы 4–9 вырезаются из сборки, остаётся открытая часть (tools/split.mjs)
+function gate() {
+  let base = null;
+  const FILES = { 'src/data/story.js': 'D', 'src/lang/en.js': 'en', 'src/lang/ru.js': 'ru' };
+  return {
+    name: 'gate', enforce: 'pre',
+    async buildStart() {
+      if (!process.env.VITE_SUPABASE_URL || !process.env.VITE_SUPABASE_ANON_KEY) throw new Error('VITE_GATE=1 требует VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY: иначе главы 4–9 не откроются никому');
+      base = split(await loadSources()).base;
+    },
+    load(id) {
+      const rel = path.relative(process.cwd(), id.split('?')[0]).replace(/\\/g, '/');
+      return FILES[rel] ? 'export default ' + toSource(base[FILES[rel]]) : null;
+    }
+  };
+}
+
+// страницы авторов и условий кладутся рядом с игрой
+function pages() {
+  let out = 'dist';
+  return {
+    name: 'pages', apply: 'build',
+    configResolved(c) { out = path.resolve(c.root, c.build.outDir); },
+    async closeBundle() {
+      const { ready } = await buildPages(out);
+      // с подключённым облаком сайт собирает почту и прогресс — без политики конфиденциальности так нельзя
+      if (!ready && process.env.VITE_SUPABASE_URL) throw new Error('Заполните src/pages/owner.json (имя и почта): без них нет страницы конфиденциальности');
+    }
+  };
+}
+
 export default defineConfig({
   base: './', // сайт работает из любой папки: корень домена, GitHub Pages, подпапка
-  plugins: [siteMeta()],
+  plugins: [siteMeta(), pages(), ...(process.env.VITE_GATE === '1' ? [gate()] : [])],
   build: { target: 'es2019', assetsInlineLimit: 0 }
 });

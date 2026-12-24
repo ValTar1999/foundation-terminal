@@ -19,7 +19,7 @@ const refocus = () => { if (document.activeElement === inp || (window.matchMedia
 // нажатие кнопки: команда целиком — выполняется; команда с <…> — подставляется в строку для дописывания
 function press(c) {
   if (S.step === 'standby') { wake(); return; }
-  if (S.step !== 'in') return;
+  if (S.step !== 'in' && !(S.step === 'login' && c)) return;
   sfx.key('Enter');
   if (/[<…]|&lt;/.test(c)) { inp.value = c.replace(/&lt;.*|<.*|…/, '').trim() + ' '; inp.focus(); return; }
   skip(); run(c); refocus();

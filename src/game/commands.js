@@ -12,6 +12,10 @@ import { raise, decide, nextChapter, hint, tier, voice, forceEnding } from './st
 import { startDialog, answer, endDialog, dlgList } from './dialogs.js';
 import { experiment, kit } from './scp914.js';
 import { bootSequence } from './boot.js';
+import { account, login, logout, erase, acctInput } from './account.js';
+import { cloudOn } from '../cloud/cloud.js';
+import { newSeed } from '../core/personal.js';
+import { personalize } from '../core/packs.js';
 import { search } from './search.js';
 import { compare } from './compare.js';
 import { network, clock, scans, tickClock, clockMin, netTick, clockOver } from './season.js';
@@ -51,7 +55,7 @@ export function suggest(w) {
 function reset() {
   store.remove(SAVE_KEY);
   hooks.reset.forEach(f => { try { f(); } catch (e) {} });
-  rt.cloudSave = null; rt.cloudRaw = null; // облачная копия стёрта — ждать её при загрузке не нужно
+  rt.held = null; rt.cloudSave = null; rt.cloudRaw = null; // облачная копия стёрта — ждать её при загрузке не нужно
   sfx.stopAlarm();
   endDialog(null);
   Object.assign(S, fresh(), { step: 'boot' }); rt.peekCh = null;
@@ -87,6 +91,7 @@ function exec0(c) {
   const arg = pad(rest.join('').replace(/^scp-?/, ''));
   const key = /^\d{1,4}$/.test(num) ? 'number' : has(SECRET_WORDS, word) ? 'secret' : ALIAS[word];
   if (key !== 'reset') S.exitArmed = false; // подтверждение сброса действует только на следующую команду
+  if (key !== 'erase') S.eraseArmed = false;
   if (S.endArmed && key !== S.endArmed) { S.endArmed = null; hud(); } // подтверждение финала — тоже
 
   if (key === 'number') {
@@ -147,6 +152,10 @@ function exec0(c) {
       return line(M('langSet'), 'ok');
     case 'clear': clearScreen(); return;
     // «выход» вне разговора ничего не стирает: прогресс и так сохраняется сам. Стирание — отдельная команда «сброс».
+    case 'account': return account();
+    case 'login': return login();
+    case 'logout': return cloudOn() ? logout() : line(M('exitInfo'), 'dim');
+    case 'erase': return erase();
     case 'exit': return line(M('exitInfo'), 'dim');
     case 'reset':
       if (!S.exitArmed) { S.exitArmed = true; return line(M('exitWarn')); } // прогресс стирается только после подтверждения
@@ -169,10 +178,13 @@ export function run(raw) {
   rt.prevList = rt.lastList; rt.lastList = null; rt.chips = []; // кнопки «по ситуации» живут до следующего ввода
   if (S.step === 'boot') { inp.value = c; return; } // терминал ещё занят — команда остаётся в строке ввода
   line('<span class="dim">' + esc(promptEl.textContent) + '</span> <span class="typed">' + esc(c.length > 160 ? c.slice(0, 159) + '…' : c) + '</span>', '', true);
+  if (rt.acct) { call(() => rt.acct ? acctInput(c) : exec(c)); return; } // вход по почте: ввод — адрес или код
   if (S.step === 'login') {
     const w = c.toLowerCase().split(/\s+/)[0];
     if (ALIAS[w] === 'lang') { call(() => exec(c)); return; } // язык можно сменить и до входа
+    if (cloudOn() && ALIAS[w] === 'login') { call(login); return; } // новое устройство: войти в свой аккаунт до ввода имени
     if (has(ALIAS, w) && ALIAS[w] !== 'whoami') { line(M('loginFirst'), 'dim'); return; }
+    S.seed = cloudOn() ? newSeed() : 0; personalize(S.seed); // свои номера в кодах — только когда подключено облако
     S.name = c.slice(0, 24); S.step = 'boot'; hud(); inp.removeAttribute('maxlength');
     line(M('ident'), 'dim'); pause(1100);
     call(() => { S.level = 1; S.seen = 1; S.step = 'in'; save(); hud(); sfx.granted(); });

@@ -2,10 +2,12 @@
 import { S, rt, save, flag, setFlag } from '../core/state.js';
 import { D, L, M, fmt, cmdName } from '../core/i18n.js';
 import { DC, CH, hasCode, codeOk, lastCh, avail, pastOk } from '../core/chapters.js';
+import { chReady } from '../core/packs.js';
+import { loadSeason, lockedLines, packBar, restore } from './access.js';
 import { sfx } from '../audio/sound.js';
-import { toCyr } from '../core/util.js';
+import { esc, toCyr } from '../core/util.js';
 import { flicker } from '../audio/ambient.js';
-import { line, lines, pause, call, bar, clearScreen } from '../ui/output.js';
+import { line, lines, pause, call, bar, clearScreen, waitFor } from '../ui/output.js';
 import { hud } from '../ui/hud.js';
 import { dlgList, dlgOk } from './dialogs.js';
 
@@ -102,8 +104,24 @@ export function endedMsg() {
   return S.ch < lastCh() ? fmt(M('endedNext', { ch: S.ch, ending: name, next: S.ch + 1 })) : fmt(M('ended', { ch: S.ch, ending: name }));
 }
 
+function openSeason(ch) {
+  let state = 'net';
+  bar(packBar(ch), 900);
+  waitFor(loadSeason(ch).then(s => { state = s; }), 15000);
+  call(() => {
+    if (state !== 'ok') { sfx.denied(); return lockedLines(state, ch); }
+    if (!rt.held) return nextChapter();
+    // главы открылись: возвращается сохранение, которое ждало
+    Object.assign(S, restore(rt.held.raw)); save(); clearScreen(); hud(); sfx.granted();
+    lines([M('restored', { name: esc(S.name), level: esc(S.level), ch: S.ch }), '']); replayMissed();
+  });
+}
+
 // переход к следующей главе: начало зависит от концовки предыдущей
 export function nextChapter() {
+  // глава платного сезона: сначала доступ и загрузка
+  const to = rt.held ? rt.held.ch : S.ch + 1;
+  if (S.ending && to <= lastCh() && !chReady(to)) return openSeason(to);
   if (!S.ending) { line(M('chNotYet', { ch: S.ch }), 'dim'); return; }
   if (S.ch >= lastCh()) { line(M('chLast'), 'dim'); return; }
   S.past[S.ch] = S.ending; S.ch++; rt.hintStep = { at: null, n: 0 };

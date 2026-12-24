@@ -9,10 +9,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "pages": "node tools/pages.mjs",
+    "packs": "node tools/build-packs.mjs",
     "test": "node tests/run.cjs"
   },
   "license": "SEE LICENSE IN LICENSE.md",
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@fontsource/caveat": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",

@@ -1,5 +1,7 @@
 node_modules/
 dist/
+packs/
+pages-preview/
 *.log
 .DS_Store
 .env
